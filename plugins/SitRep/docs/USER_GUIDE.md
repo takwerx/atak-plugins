@@ -149,16 +149,37 @@ section says "No public call feed here".
 Places show only at the zoom you set in Settings, so the map stays readable.
 The status line says when places are hidden.
 
+## Earthquakes
+
+The **Earthquakes** section lists quakes from the USGS catalog:
+
+- **Last 48 hours:** every quake that counts here, newest first.
+- **Last 30 days, M2.5 and up:** how many, and the 10 largest.
+- **Biggest and most damaging since 1900:** up to 5 quakes, ranked by USGS
+  significance (magnitude, how many people felt it, estimated impact). Each
+  line says how many people reported feeling it, when USGS knows.
+
+A quake counts where it can be felt, so a big quake counts from farther away:
+M3 within 30 mi, M4 within 60 mi, M5 within 120 mi, M6 within 250 mi, M7 and up
+within 400 mi. Smaller quakes count within the Nearby distance. Tap a quake to
+open its USGS page. **Open in Atmosphere** shows them on the map.
+
 ## Share a report as PDF
 
-Tap **Share** (the share icon) on a report to send it to your team as a PDF.
+Tap **Share** (the PDF icon) on a report to send it to your team as a PDF.
 
-![ATAK's send window with a Sit Rep PDF](screenshots/19_share.png)
-
+- When the live sections (alerts, weather, fires, roads, calls) are more than
+  an hour old, Share says how old and offers **Refresh**, **Share as is** or
+  **Cancel**. Refresh, wait for the sections, then tap Share again.
 - Sit Rep makes a PDF of the report as it is now: the area, its center
   (latitude, longitude and MGRS), its size, the time, your callsign, and every
   section with the same answers the report shows.
+- When it is ready: **Read it** opens the PDF in the device's PDF viewer (come
+  back and the choice is still there), **Send** sends it, **Cancel** stops.
 - The PDF is a snapshot. It does not update. Every page says when it was made.
+
+![ATAK's send window with a Sit Rep PDF](screenshots/19_share.png)
+
 - ATAK's own send window opens. Pick **Contact** for people or teams,
   **Select Server** or **Data Sync** for a TAK server, or **Export** to keep a
   copy on this device.

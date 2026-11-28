@@ -252,14 +252,29 @@ the text.
 ]
 
 #tak-slide[
+= Earthquakes
+
+From the USGS catalog: the last 48 hours, the last 30 days at M2.5 and up,
+and the biggest and most damaging quakes since 1900, ranked by magnitude,
+felt reports and estimated impact.
+
+A quake counts where it can be felt: M3 within 30 mi, M4 within 60 mi, M5
+within 120 mi, M6 within 250 mi, M7 and up within 400 mi; smaller ones
+within Nearby. Tap a quake for its USGS page. *Open in Atmosphere* shows
+them on the map.
+]
+
+#tak-slide[
 = Share a report as PDF
 
 #toolbox.side-by-side(columns: (1fr, 1fr))[
   #image("19.png", width: 100%)
 ][
-Tap *Share* on a report. Sit Rep makes a read-only PDF of it: the area, its
+Tap *Share* on a report. If the live sections are more than an hour old,
+it offers *Refresh* first. Sit Rep makes a read-only PDF: the area, its
 center in latitude, longitude and MGRS, the time, your callsign, and every
 section as the report shows it. It is a snapshot and does not update.
+*Read it* opens the PDF; *Send* sends it.
 
 ATAK's send window opens: *Contact* for people or teams, *Select Server* or
 *Data Sync* for a TAK server, *Export* to keep a copy. It goes as a data

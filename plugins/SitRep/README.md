@@ -49,12 +49,23 @@ and others), with an Open or Get button.
 _________________________________________________________________
 STATUS
 
-Version 0.9: Share as PDF. The Share button on a report makes a read-only
-PDF of it, a snapshot of one area at one time, and sends it as an ATAK data
-package through ATAK's own send window (contacts, teams, TAK servers, Data
-Sync, Export). It is made on the device with no network. It never carries
-shelter contact details or anything marked CUI. Shelter rows no longer say
-"Pets: null" when the shelter list leaves that field blank.
+Version 0.9: Share as PDF and Earthquakes.
+
+Share as PDF: the Share button on a report makes a read-only PDF of it, a
+snapshot of one area at one time. Read it first, then send it as an ATAK
+data package through ATAK's own send window (contacts, teams, TAK servers,
+Data Sync, Export). It is made on the device with no network. When the live
+sections are more than an hour old, Share offers to refresh them first. The
+PDF never carries shelter contact details or anything marked CUI.
+
+Earthquakes: a new section from the USGS catalog. The last 48 hours, the
+last 30 days at M2.5 and up, and the biggest and most damaging quakes since
+1900, with felt reports. A quake counts where it can be felt: the bigger the
+quake, the farther out it is counted. Open in Atmosphere shows them on the
+map.
+
+Shelter rows no longer say "Pets: null" when the shelter list leaves that
+field blank.
 
 Version 0.8: All ON / OFF replaces the Areas switch. It turns every
 report's Map switch on or off at once, outline and places together. When
