@@ -71,7 +71,7 @@ public final class QuakesOverlay extends OutlookOverlay {
         PLATES_LEGEND[Plates.CLASSES.length] =
                 new String[] { "Plate outline", String.valueOf(Plates.OUTLINE_COLOR | 0xFF000000) };
         PLATES_LEGEND[Plates.CLASSES.length + 1] =
-                new String[] { "Orogen (diffuse deformation)",
+                new String[] { "Collision zone: plates crumpling into mountains",
                         String.valueOf(Plates.OROGEN_STROKE | 0xFF000000) };
     }
 
@@ -144,13 +144,17 @@ public final class QuakesOverlay extends OutlookOverlay {
                     color = Plates.OUTLINE_COLOR;
                     d.append("Plate outline");
                 } else {
-                    label = "Orogen";
+                    label = "Collision zone";
                     color = Plates.OROGEN_STROKE;
-                    d.append("Orogen: deformation spread over a region, not a single line");
+                    d.append("A wide zone where plates collide and the crust buckles into")
+                            .append(" mountains. Earthquakes can happen anywhere in it, not")
+                            .append(" only on one line.");
                 }
                 d.append("\nBoundary positions are approximate, to tens of kilometers.")
                         .append("\nFrom: Peter Bird, PB2002 plate model (2003)");
-                held.add(new Area(1, f.name, label, color, f.geometry, d.toString(), "", f));
+                final String title = f.kind == Plates.OROGEN && !f.name.isEmpty()
+                        ? f.name + " collision zone" : f.name;
+                held.add(new Area(1, title, label, color, f.geometry, d.toString(), "", f));
             }
             plateAreas = held;
         }

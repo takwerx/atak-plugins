@@ -514,8 +514,9 @@ beneath the quakes: the PB2002 model (Peter Bird, 2003), the standard digital
 model of the plate boundaries, every boundary colored by what it does —
 subduction zones red, convergent boundaries orange, spreading ridges green and
 continental rifts a lighter green, transform faults yellow and amber — with the
-plate outlines in white and the orogens,
-the regions deforming too broadly for a single line, as a faint amber wash. The
+plate outlines in white, each plate named inside it, and the collision zones
+(wide areas where plates crumple into mountains, such as Tibet) as a faint amber
+wash. The
 key appears under the button while it is on. Tap a line for the plate pair, the
 boundary class. A string of quakes along
 a boundary explains itself; a quake far from every line stands out for the same
