@@ -1067,25 +1067,38 @@ classes, lower 48 only.
 #tak-slide[
 = Earthquakes
 
-#toolbox.side-by-side(columns: (5fr, 7fr))[
+#toolbox.side-by-side(columns: (3fr, 3fr, 5fr))[
   #image("100.png", width: 100%)
-  #image("104.jpg", width: 100%)
-  #image("105.jpg", width: 100%)
+][
+  #image("135.png", width: 100%)
 ][
   *Earthquakes* draws the USGS feed the way USGS's own map does: a circle
   sized by magnitude, colored by age (past hour red, past day orange, past
   week yellow, older white), the magnitude in the pill on every one. The first
-  row picks the past hour, day, week or month (the month feed carries M2.5 and up
-  only); *Magnitude* picks All, M1+, M2.5+ or M4.5+.
+  row picks the past hour, day, week or month (the month feed carries M2.5 and
+  up only); *Magnitude* picks All, M1+, M2.5+ or M4.5+. The status line names
+  the largest quake within 250 mi of the device, and the largest in the world.
 
   For up to five of the largest quakes of M4.5 or more, the ShakeMap's
   intensity contours are drawn in USGS's intensity colors with their Roman
   numeral: how hard the ground shook at that place, not the magnitude.
-  Shaking rings ON / OFF turns them on and off, and its key lists each
-  numeral with its plain number (V / 5), its color and what it feels like. Tap a quake for the magnitude, the place, the time, the depth, how
-  many felt it and how hard, the PAGER impact level, a tsunami flag, whether a
-  seismologist has reviewed it, and the USGS event page. Worldwide, every five
-  minutes.
+  *Shaking rings ON / OFF* turns them on and off, and its key lists each
+  numeral with its plain number (V / 5), its color and what it feels like.
+]
+]
+
+#tak-slide[
+= Earthquakes on the map
+
+#toolbox.side-by-side(columns: (5fr, 5fr, 4fr))[
+  #image("104.jpg", width: 100%)
+][
+  #image("105.jpg", width: 100%)
+][
+  Tap a quake for the magnitude, the place, the time, the depth, how many
+  felt it and how hard, the PAGER impact level, a tsunami flag, whether a
+  seismologist has reviewed it, and the USGS event page. Worldwide, every
+  five minutes.
 ]
 ]
 
