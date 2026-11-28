@@ -3,6 +3,8 @@ package com.atakmap.android.atmosphere.overlay;
 import android.content.Context;
 
 import com.atakmap.android.atmosphere.compat.GeneratedFiles;
+import com.atakmap.android.atmosphere.compat.MapCompat;
+import com.atakmap.coremap.maps.coords.GeoPoint;
 import com.atakmap.android.atmosphere.data.Quakes;
 import com.atakmap.android.atmosphere.net.EgressPolicy;
 import com.atakmap.android.maps.MapView;
@@ -23,7 +25,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * Earthquakes on the map, the way USGS draws them: a circle sized by magnitude and
  * colored by age, the magnitude in the pill on every one, and for the largest, the
- * ShakeMap's intensity contours with their Roman numerals. The day row picks the
+ * ShakeMap's intensity contours with their intensity numbers. The day row picks the
  * feed (past day, week or month); a second row picks the smallest magnitude shown.
  *
  * <p>One national feed every five minutes, then for up to five of the largest quakes
@@ -162,10 +164,10 @@ public final class QuakesOverlay extends OutlookOverlay {
                 if (q.felt > 0)
                     d.append("\nFelt: ").append(q.felt).append(q.felt == 1 ? " report" : " reports")
                             .append(Double.isNaN(q.cdi) ? ""
-                                    : ", intensity " + Quakes.roman(q.cdi) + " ("
+                                    : ", intensity " + Quakes.intensity(q.cdi) + " ("
                                             + Quakes.shaking(q.cdi) + ")");
                 if (!Double.isNaN(q.mmi))
-                    d.append("\nShaking estimated: ").append(Quakes.roman(q.mmi)).append(" (")
+                    d.append("\nShaking estimated: ").append(Quakes.intensity(q.mmi)).append(" (")
                             .append(Quakes.shaking(q.mmi)).append(") at the strongest");
                 if (!q.alert.isEmpty())
                     d.append("\nPAGER impact: ").append(q.alert);
@@ -206,9 +208,9 @@ public final class QuakesOverlay extends OutlookOverlay {
             return out;
         }
         for (Quakes.Contour c : Quakes.parseContours(body)) {
-            final String roman = Quakes.roman(c.mmi);
-            out.add(new Area(1, roman, SHAKING, Quakes.mmiColor(c.mmi), c.geometry,
-                    "Shaking intensity " + roman + ": " + Quakes.shaking(c.mmi)
+            final String level = Quakes.intensity(c.mmi);
+            out.add(new Area(1, level, SHAKING, Quakes.mmiColor(c.mmi), c.geometry,
+                    "Shaking intensity " + level + ": " + Quakes.shaking(c.mmi)
                             + "\nFrom the USGS ShakeMap, modeled from the instruments and the"
                             + " reports, not a survey",
                     "", c));
@@ -239,7 +241,16 @@ public final class QuakesOverlay extends OutlookOverlay {
     protected String summary(List<Area> areas) {
         final double floor = Quakes.FLOOR_MAG[choice()];
         int n = 0, big = 0, maps = 0;
-        Quakes.Quake largest = null;
+        Quakes.Quake largest = null, nearby = null;
+        double nearbyMi = 0;
+        // The worldwide largest alone hid an M5.0 off Manhattan Beach behind an M5.5
+        // off New Zealand (S10 dev 3, 2026-11-28: "its on the map but not listed").
+        // So the largest near the device is named too, from its own position, or the
+        // map's center when it has no fix. Not "in view": this line is written once
+        // per poll and would go stale on the first pan.
+        GeoPoint from = MapCompat.selfPoint();
+        if (from == null)
+            from = MapCompat.mapCenter();
         for (Area a : areas) {
             if (a.extra instanceof Quakes.Contour) {
                 maps++;
@@ -255,6 +266,13 @@ public final class QuakesOverlay extends OutlookOverlay {
                 big++;
             if (largest == null || q.mag > largest.mag)
                 largest = q;
+            if (from != null) {
+                final double mi = miles(from.getLatitude(), from.getLongitude(), q.lat, q.lon);
+                if (mi <= NEARBY_MI && (nearby == null || q.mag > nearby.mag)) {
+                    nearby = q;
+                    nearbyMi = mi;
+                }
+            }
         }
         final StringBuilder b = new StringBuilder(dayLabel(window)).append(": ");
         if (n == 0)
@@ -267,7 +285,13 @@ public final class QuakesOverlay extends OutlookOverlay {
             if (big > 0 && floor < 4.5)
                 b.append(", ").append(big).append(" at M4.5+");
             b.append('.');
-            if (largest != null)
+            if (nearby != null)
+                b.append(" Within ").append((int) NEARBY_MI).append(" mi: ")
+                        .append(nearby.magnitude())
+                        .append(nearby.place.isEmpty() ? "" : ", " + nearby.place).append(", ")
+                        .append(StormReportsOverlay.ago(nearby.time)).append(", ")
+                        .append(Math.round(nearbyMi)).append(" mi away.");
+            if (largest != null && largest != nearby)
                 b.append(" Largest: ").append(largest.magnitude())
                         .append(largest.place.isEmpty() ? "" : ", " + largest.place).append(", ")
                         .append(StormReportsOverlay.ago(largest.time)).append('.');
@@ -276,8 +300,21 @@ public final class QuakesOverlay extends OutlookOverlay {
         }
         if (window == 4)
             b.append("\nThe month feed carries M2.5 and up only.");
-        b.append("\nFrom USGS, worldwide; times are this phone's.");
+        b.append("\nFrom USGS, worldwide; times are this device's.");
         return b.toString();
+    }
+
+    /** How far from the device a quake is named on the status line. */
+    private static final double NEARBY_MI = 250;
+
+    /** Great-circle miles. */
+    private static double miles(double lat1, double lon1, double lat2, double lon2) {
+        final double r = 3958.8;
+        final double dLat = Math.toRadians(lat2 - lat1), dLon = Math.toRadians(lon2 - lon1);
+        final double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
+                        * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return 2 * r * Math.asin(Math.min(1, Math.sqrt(a)));
     }
 
     @Override

@@ -493,8 +493,8 @@ older white), the magnitude in the pill on every one. The first row picks the
 past hour, day, week or month (the month feed carries M2.5 and up only); the second
 row, **Magnitude**, picks All, M1+, M2.5+ or M4.5+, M2.5+ on a new
 install. For up to five of the largest quakes of M4.5 or more, the ShakeMap's
-intensity contours are drawn in USGS's intensity colors with their Roman
-numeral, VI "Strong" and so on. Tap a quake for the magnitude and its type, the
+intensity contours are drawn in USGS's intensity colors with their intensity
+as a number, 6 "Strong" and so on. Tap a quake for the magnitude and its type, the
 place, the time and how long ago, the depth, how many people reported feeling
 it and how hard, the PAGER impact level, whether USGS flagged a tsunami, whether
 a seismologist has reviewed it, and the USGS event page. Worldwide, every five

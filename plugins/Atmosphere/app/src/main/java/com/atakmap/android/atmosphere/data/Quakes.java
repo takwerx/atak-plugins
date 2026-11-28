@@ -13,7 +13,7 @@ import java.util.List;
  *
  * <p>Drawn the way USGS's own map draws them: a circle sized by magnitude, colored
  * by age (past hour red, past day orange, past week yellow, older white); the
- * contours in the ShakeMap's intensity colors, with the Roman numeral.
+ * contours in the ShakeMap's intensity colors, with the intensity as a number.
  *
  * <p>No Android types.
  */
@@ -58,17 +58,19 @@ public final class Quakes {
     /** The ShakeMap intensity colors, I to X+, as USGS prints them. */
     private static final int[] MMI_COLORS = { 0xFFFFFFFF, 0xFFBFCCFF, 0xFFBFCCFF, 0xFFA0E6FF,
             0xFF80FFFF, 0xFF7AFF93, 0xFFFFFF00, 0xFFFFC800, 0xFFFF9100, 0xFFFF0000 };
-    private static final String[] ROMAN = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII",
-            "IX", "X" };
 
     public static int mmiColor(double mmi) {
         final int i = Math.max(1, Math.min(10, (int) Math.round(mmi)));
         return MMI_COLORS[i - 1];
     }
 
-    public static String roman(double mmi) {
+    /**
+     * The intensity as a plain number, 1 to 10+. USGS prints Roman numerals; the
+     * operator asked for the regular number (2026-11-28).
+     */
+    public static String intensity(double mmi) {
         final int i = Math.max(1, Math.min(10, (int) Math.round(mmi)));
-        return ROMAN[i - 1] + (mmi >= 10.5 ? "+" : "");
+        return i + (mmi >= 10.5 ? "+" : "");
     }
 
     /** What an intensity feels like, USGS's words. */

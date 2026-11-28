@@ -102,6 +102,13 @@ public abstract class OutlookOverlay {
     /** 0 draws every day; 1 to {@link #days()} one day. Three days stacked hid each other (2026-09-26). */
     private int day = 1;
     private Listener listener;
+    /**
+     * The last status line, handed to a listener that connects after it was written.
+     * The pane is built when it first opens, and a layer that drew before that left
+     * its line empty until the next poll: Earthquakes showed a blank gap under the
+     * Magnitude row for five minutes after a restart (S10 dev 3, 2026-11-28).
+     */
+    private String lastStatus;
     /** Told on main whenever what is drawn changed: a fetch landed, a filter moved, the layer went off. */
     private Runnable dataListener;
     private boolean started, on, inFlight;
@@ -443,6 +450,8 @@ public abstract class OutlookOverlay {
 
     public void setListener(Listener l) {
         listener = l;
+        if (l != null && lastStatus != null)
+            l.onStatus(lastStatus);
     }
 
     public void setDataListener(Runnable r) {
@@ -839,6 +848,7 @@ public abstract class OutlookOverlay {
     }
 
     private void status(String s) {
+        lastStatus = s;
         if (listener != null)
             listener.onStatus(s);
     }
