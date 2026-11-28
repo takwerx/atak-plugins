@@ -517,11 +517,10 @@ continental rifts a lighter green, transform faults yellow and amber — with th
 plate outlines in white and the orogens,
 the regions deforming too broadly for a single line, as a faint amber wash. The
 key appears under the button while it is on. Tap a line for the plate pair, the
-boundary class and the model's source for that segment. A string of quakes along
+boundary class. A string of quakes along
 a boundary explains itself; a quake far from every line stands out for the same
-reason. The model is carried inside the plugin and never fetched — it is the one
-layer here that touches no network at all. Off on a new install; boundary
-positions are tens-of-kilometres honest, not survey data.
+reason. It draws with no network. Off on a new install. Boundary positions are
+approximate, to tens of kilometers, not survey data.
 
 ## 10. Rain Totals and Rain Gauges
 

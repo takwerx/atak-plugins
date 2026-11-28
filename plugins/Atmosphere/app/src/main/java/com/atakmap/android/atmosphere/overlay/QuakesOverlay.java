@@ -144,10 +144,8 @@ public final class QuakesOverlay extends OutlookOverlay {
                     color = Plates.OROGEN_STROKE;
                     d.append("Orogen: deformation spread over a region, not a single line");
                 }
-                d.append("\nModel: PB2002 (Peter Bird, 2003); boundary positions carry")
-                        .append(" tens-of-km uncertainty by nature")
-                        .append("\nFrom: github.com/fraxen/tectonicplates, bundled with the")
-                        .append(" plugin; nothing is fetched");
+                d.append("\nBoundary positions are approximate, to tens of kilometers.")
+                        .append("\nFrom: Peter Bird, PB2002 plate model (2003)");
                 held.add(new Area(1, f.name, label, color, f.geometry, d.toString(), "", f));
             }
             plateAreas = held;
@@ -453,8 +451,6 @@ public final class QuakesOverlay extends OutlookOverlay {
         if (window == 4)
             b.append("\nThe month feed carries M2.5 and up only.");
         b.append("\nFrom USGS, worldwide; times are this device's.");
-        if (platesOn())
-            b.append("\nPlate boundaries from the PB2002 model inside the plugin.");
         return b.toString();
     }
 
@@ -475,10 +471,9 @@ public final class QuakesOverlay extends OutlookOverlay {
     protected String failedLine(String failure, List<Area> shown) {
         if (!platesOn())
             return failure;
-        // The feed is gone, but the plates are in the APK and are on the map: say so,
-        // so the line never reads as though the world went quiet.
-        return failure + "\nPlate boundaries drawn from the bundled PB2002 model; nothing"
-                + " fetched.";
+        // The feed is gone, but the plates are on the map: say so, so the line never
+        // reads as though the world went quiet.
+        return failure + "\nPlate boundaries are still drawn.";
     }
 
     @Override

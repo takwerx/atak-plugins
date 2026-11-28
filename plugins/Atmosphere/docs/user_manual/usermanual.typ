@@ -1110,8 +1110,8 @@ classes, lower 48 only.
   *Plate boundaries ON / OFF*, under Context, draws the tectonic plate edges
   from the PB2002 model (Peter Bird, 2003) under the quakes: subduction zones
   red, convergent orange, spreading ridges green, rifts light green, transform
-  faults yellow and amber. The model is inside the plugin, so it draws with no
-  network. Tap a line for the two plates and the kind of boundary.
+  faults yellow and amber. It draws with no network. Tap a line for the two
+  plates and the kind of boundary.
 ]
 ]
 

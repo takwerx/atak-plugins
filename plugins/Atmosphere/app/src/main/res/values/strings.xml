@@ -169,7 +169,7 @@
     <string name="plates_heading">Context</string>
     <string name="plates_on">Plate boundaries ON</string>
     <string name="plates_off">Plate boundaries OFF</string>
-    <string name="credit_plates">Plate boundaries from the PB2002 model (Peter Bird, 2003), via the GeoJSON conversion at github.com/fraxen/tectonicplates (ODC-By 1.0), bundled with the plugin</string>
+    <string name="credit_plates">Plate boundaries: PB2002 model (Peter Bird, 2003), GeoJSON by fraxen/tectonicplates (ODC-By 1.0)</string>
     <string name="fuel_on">Fuel Moisture ON</string>
     <string name="fuel_off">Fuel Moisture OFF</string>
     <string name="fuel_allow_title">Show fuel moisture samples?</string>
@@ -217,6 +217,10 @@
     <string name="damareas_allow_title">Show dam failure areas?</string>
     <string name="damareas_allow_text">Atmosphere will download California\'s dam failure maps for the area the map shows and keep them on this device, so they still draw with no network. Nothing about this device or its position is sent.\n\nServer: mapdepot.takwerx.org</string>
     <string name="damareas_note">From the state\'s July 2020 copy of these maps: dams mapped since then are not shown. An area with nothing drawn is not an area that is safe from a dam failure.</string>
+    <string name="shade_on">Terrain Shade ON</string>
+    <string name="shade_off">Terrain Shade OFF</string>
+    <string name="shade_time_heading">Time</string>
+    <string name="shade_now">Now</string>
     <string name="tsunami_on">Tsunami Hazard Zones ON</string>
     <string name="tsunami_off">Tsunami Hazard Zones OFF</string>
     <string name="tsunami_what">Where the states plan tsunami evacuations: California, Oregon and Hawaii. A planning map, not a warning. Washington and Alaska are not in yet.</string>
