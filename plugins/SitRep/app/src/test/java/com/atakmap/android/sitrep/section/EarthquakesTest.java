@@ -42,6 +42,16 @@ public class EarthquakesTest {
         assertEquals("M6.6", Earthquakes.mag(top.get(1)));
     }
 
+    @Test
+    public void reachGrowsWithMagnitude() {
+        final double mi = 1609.344, nearby = 5 * mi;
+        // The Manhattan Beach M5.0, about 12 mi from Santa Monica, counts.
+        org.junit.Assert.assertTrue(Earthquakes.reach(5.01, nearby) >= 12 * mi);
+        assertEquals(nearby, Earthquakes.reach(2.1, nearby), 0.1);
+        assertEquals(400 * mi, Earthquakes.reach(7.3, nearby), 0.1);
+        assertEquals(30 * mi, Earthquakes.reach(3.0, nearby), 0.1);
+    }
+
     @Test(expected = java.io.IOException.class)
     public void notJsonIsAPlainFailure() throws Exception {
         Earthquakes.parse("<html>Request Rejected</html>");

@@ -62,26 +62,41 @@ public final class Earthquakes extends Section {
     @Override
     public Result fetch(Area area, int nearbyMiles) throws Exception {
         final long now = System.currentTimeMillis();
-        final double reach = nearbyMiles * 1609.344;
-        final String box = box(area, reach);
-
-        final List<Quake> recent = near(area, reach,
-                parse(Http.get(QUERY + box + "&orderby=time&limit=500&starttime=" + iso(now - 48L * 3600_000))));
+        final double nearby = nearbyMiles * 1609.344;
+        // A quake counts where it can be felt, not only within Nearby: the M5.0 off
+        // Manhattan Beach (2026-11-28) was 12 mi from a Santa Monica report with
+        // Nearby at 5 mi and the report said none (operator). The boxes are as wide
+        // as the farthest reach each query can need.
+        // Two small queries, not every tiny quake 400 mi out: M3 and up as far as any
+        // can be felt, everything smaller within Nearby only.
+        final String since48 = "&starttime=" + iso(now - 48L * 3600_000);
+        final List<Quake> recent = near(area, nearby, parse(Http.get(QUERY + box(area, reach(9, nearby))
+                + "&orderby=time&limit=1000&minmagnitude=3" + since48)));
+        for (Quake q : near(area, nearby, parse(Http.get(QUERY + box(area, nearby)
+                + "&orderby=time&limit=1000&maxmagnitude=2.99" + since48))))
+            if (q.mag < 3)
+                recent.add(q);
+        Collections.sort(recent, new Comparator<Quake>() {
+            @Override
+            public int compare(Quake a, Quake b) {
+                return Long.compare(b.time, a.time);
+            }
+        });
         List<Quake> month = null, record = null;
         try {
-            month = near(area, reach, parse(Http.get(QUERY + box
-                    + "&orderby=magnitude&limit=200&minmagnitude=2.5&starttime=" + iso(now - 30L * 24 * 3600_000))));
+            month = near(area, nearby, parse(Http.get(QUERY + box(area, reach(9, nearby))
+                    + "&orderby=magnitude&limit=500&minmagnitude=2.5&starttime=" + iso(now - 30L * 24 * 3600_000))));
         } catch (java.io.IOException e) {
             // said below in one line
         }
         try {
-            record = distinct(near(area, reach, parse(Http.get(QUERY + box
-                    + "&orderby=magnitude&limit=60&minmagnitude=4&starttime=1900-01-01"))), RECORD);
+            record = distinct(near(area, nearby, parse(Http.get(QUERY + box(area, reach(9, nearby))
+                    + "&orderby=magnitude&limit=300&minmagnitude=4&starttime=1900-01-01"))), RECORD);
         } catch (java.io.IOException e) {
             // said below in one line
         }
 
-        final String within = nearbyMiles > 0 ? " in or within " + nearbyMiles + " mi" : " in the area";
+        final String within = " near enough to be felt here";
         final StringBuilder v = new StringBuilder();
         v.append(recent.isEmpty() ? "None in 48 h" : recent.size() + " in 48 h");
         final Quake top = largest(record);
@@ -124,6 +139,7 @@ public final class Earthquakes extends Section {
                     r.line("    " + impact);
             }
         }
+        r.line(RULE);
         return r;
     }
 
@@ -173,16 +189,42 @@ public final class Earthquakes extends Section {
         return out;
     }
 
-    /** The quakes inside the area or within reach of it, with their distance, in feed order. */
-    private static List<Quake> near(Area area, double reach, List<Quake> in) {
+    /** The quakes inside the area or near enough to be felt in it, with their distance, in feed order. */
+    private static List<Quake> near(Area area, double nearby, List<Quake> in) {
         final List<Quake> out = new ArrayList<>();
         for (Quake q : in) {
             q.d = area.contains(q.lat, q.lon) ? 0 : area.distanceMeters(q.lat, q.lon);
-            if (q.d <= reach)
+            if (q.d <= reach(q.mag, nearby))
                 out.add(q);
         }
         return out;
     }
+
+    /**
+     * How far from the area a quake of this magnitude counts, in meters: about where
+     * it is still felt. Under M3 only within Nearby; M3 30 mi, M4 60 mi, M5 120 mi,
+     * M6 250 mi, M7 and up 400 mi; never less than Nearby.
+     */
+    static double reach(double mag, double nearbyMeters) {
+        final double mi;
+        if (mag >= 7)
+            mi = 400;
+        else if (mag >= 6)
+            mi = 250;
+        else if (mag >= 5)
+            mi = 120;
+        else if (mag >= 4)
+            mi = 60;
+        else if (mag >= 3)
+            mi = 30;
+        else
+            mi = 0;
+        return Math.max(nearbyMeters, mi * 1609.344);
+    }
+
+    /** The counting rule in words, for the report. */
+    static final String RULE = "Counted where they can be felt: M3 within 30 mi, M4 within 60 mi, M5 within 120 mi, "
+            + "M6 within 250 mi, M7 and up within 400 mi; smaller ones within Nearby.";
 
     /**
      * The biggest and most damaging quakes, one per event, by USGS significance
