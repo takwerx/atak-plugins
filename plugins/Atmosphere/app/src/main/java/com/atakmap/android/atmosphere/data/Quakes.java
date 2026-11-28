@@ -79,11 +79,12 @@ public final class Quakes {
 
     /**
      * The shaking key, {text, color}: II to X+ as the rings draw them (I is "not
-     * felt" and never drawn; II and III share USGS's color and word).
+     * felt" and never drawn; II and III share USGS's color and word). Each numeral
+     * carries its plain number, "V / 5" (operator, 2026-11-28).
      */
     public static String[][] shakingKey() {
         final String[][] out = new String[9][];
-        out[0] = new String[] { "II-III  Weak: felt by a few people at rest",
+        out[0] = new String[] { "II-III / 2-3  Weak: felt by a few people at rest",
                 String.valueOf(MMI_COLORS[1]) };
         final String[] what = { "Light: felt indoors by most, dishes rattle",
                 "Moderate: felt by nearly everyone, some dishes break",
@@ -93,7 +94,8 @@ public final class Quakes {
                 "Violent: heavy damage, buildings shift off foundations",
                 "Extreme: most masonry structures destroyed" };
         for (int i = 4; i <= 10; i++)
-            out[i - 3] = new String[] { ROMAN[i - 1] + (i == 10 ? "+" : "") + "  " + what[i - 4],
+            out[i - 3] = new String[] { ROMAN[i - 1] + (i == 10 ? "+" : "") + " / " + i
+                    + (i == 10 ? "+" : "") + "  " + what[i - 4],
                     String.valueOf(MMI_COLORS[i - 1]) };
         out[8] = new String[] { "Rings show how hard the ground shook at that place (intensity),"
                 + " not the magnitude. From the USGS ShakeMap, for the largest quakes.", "0" };

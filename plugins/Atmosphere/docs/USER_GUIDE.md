@@ -496,8 +496,8 @@ install. For up to five of the largest quakes of M4.5 or more, the ShakeMap's
 intensity contours are drawn in USGS's intensity colors with their Roman
 numeral, VI "Strong" and so on. The numeral is how hard the ground shook at
 that place, not the magnitude. **Shaking rings ON / OFF** under the key turns
-the rings on and off, and its own key lists each numeral with its color and
-what it feels like. Tap a quake for the magnitude and its type, the
+the rings on and off, and its own key lists each numeral with its plain
+number (V / 5), its color and what it feels like. Tap a quake for the magnitude and its type, the
 place, the time and how long ago, the depth, how many people reported feeling
 it and how hard, the PAGER impact level, whether USGS flagged a tsunami, whether
 a seismologist has reviewed it, and the USGS event page. Worldwide, every five
