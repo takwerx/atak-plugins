@@ -217,8 +217,9 @@ opening the plugin.
 <td><img src="screenshots/22_wind.jpg" width="420"><br>Wind around the same hurricane</td></tr>
 <tr><td><img src="screenshots/32_rain.jpg" width="420"><br>Rain, the model's forecast, where no radar reaches</td>
 <td><img src="screenshots/24_firewx.jpg" width="420"><br>Fire weather outlook, Day 2 Elevated</td></tr>
-<tr><td><img src="screenshots/124_temperature_conus.jpg" width="420"><br>Air Temperature over the lower 48, in five-degree bands with each band named on its patch</td>
+<tr><td><img src="screenshots/124_temperature_conus.jpg" width="420"><br>Air Temperature over California near the ground, each band named on its patch, with the Height button and the heights to pick from</td>
 <td><img src="screenshots/125_temperature_globe.jpg" width="420"><br>Air Temperature from a hemisphere away: the picture drapes on the globe and stops at the horizon</td></tr>
+<tr><td><img src="screenshots/136_clouds_map.jpg" width="420"><br>Clouds over the Great Lakes, all decks, with the key and the cover "Here"</td><td></td></tr>
 <tr><td><img src="screenshots/26_smoke.jpg" width="420"><br>Smoke at the ground</td>
 <td><img src="screenshots/30_flash_flood.jpg" width="420"><br>Flash flood outlook, Day 2</td></tr>
 <tr><td><img src="screenshots/36_flooded_ground.jpg" width="420"><br>Flooded ground along a river at major flood</td>

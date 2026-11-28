@@ -116,7 +116,7 @@ Capabilities:
 _________________________________________________________________
 STATUS
 
-0.25, for ATAK-CIV 5.6, 5.7 and 5.8: a new Air Temperature layer under Wind. It
+0.26, for ATAK-CIV 5.6, 5.7 and 5.8: a new Air Temperature layer under Wind. It
 shows the NOAA GFS model's temperature for the current model hour, near the
 ground or at 2,500, 5,000, 10,000, 18,000, 30,000 or 34,000 ft, shaded in
 five-degree bands in the units the plugin is set to (°F or °C). Each patch of a
@@ -134,7 +134,8 @@ names the largest quake within 250 mi of the device as well as the largest in
 the world, and its ShakeMap rings have their own switch and a key giving each
 Roman numeral its plain number and what it feels like. A refused connection
 reads as a sentence, not the host's error, and address lookups work on
-FirstNet.
+FirstNet. (0.25 was signed for ATAK 5.8 only, to take the manual's map
+pictures, and was never released.)
 0.24, for ATAK-CIV 5.6, 5.7 and 5.8: the Forecast page has a Show light
 button under the hourly table. It opens a bar of the day's light from midnight
 to midnight (night, the three twilights and day, the hours the moon is up, and
