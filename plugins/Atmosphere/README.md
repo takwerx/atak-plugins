@@ -132,7 +132,9 @@ group. Air Temperature's height button names the height being drawn. Wind no
 longer asks NOAA for the same wind again on every settled map move. Earthquakes
 names the largest quake within 250 mi of the device as well as the largest in
 the world, and its ShakeMap rings have their own switch and a key giving each
-Roman numeral its plain number and what it feels like. A refused connection
+Roman numeral its plain number and what it feels like. Plate boundaries
+(PB2002), off by default under Earthquakes, draw from a model inside the plugin,
+with no network; contributed by Eric Muehlstein (takwerx/atmosphere#12, #13). A refused connection
 reads as a sentence, not the host's error, and address lookups work on
 FirstNet. (0.25 was signed for ATAK 5.8 only, to take the manual's map
 pictures, and was never released.)

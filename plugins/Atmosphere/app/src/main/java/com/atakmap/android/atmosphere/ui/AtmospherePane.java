@@ -6853,7 +6853,8 @@ public final class AtmospherePane {
 
     /** The switches named "_toggle" that are a setting inside a layer, not a layer. */
     private static final java.util.Set<String> SETTING_TOGGLES = new java.util.HashSet<>(
-            java.util.Arrays.asList("stations_guide_toggle", "wind_heat_toggle"));
+            java.util.Arrays.asList("stations_guide_toggle", "wind_heat_toggle",
+                    "plates_toggle"));
 
     /** A layer's own switch: "<layer>_toggle" on the Layers page, so a new layer counts. */
     private boolean isLayerSwitch(View v) {

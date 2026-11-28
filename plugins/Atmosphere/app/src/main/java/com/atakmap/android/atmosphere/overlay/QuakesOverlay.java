@@ -408,7 +408,7 @@ public final class QuakesOverlay extends OutlookOverlay {
             b.append("\nThe month feed carries M2.5 and up only.");
         b.append("\nFrom USGS, worldwide; times are this device's.");
         if (platesOn())
-            b.append("\nPlate boundaries drawn from the bundled PB2002 model; nothing fetched.");
+            b.append("\nPlate boundaries from the PB2002 model inside the plugin.");
         return b.toString();
     }
 
