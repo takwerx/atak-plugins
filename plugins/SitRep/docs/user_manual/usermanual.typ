@@ -254,6 +254,9 @@ the text.
 #tak-slide[
 = Earthquakes
 
+#toolbox.side-by-side(columns: (1fr, 1fr))[
+  #image("20.png", width: 100%)
+][
 From the USGS catalog: the last 48 hours, the last 30 days at M2.5 and up,
 and the biggest and most damaging quakes since 1900, ranked by magnitude,
 felt reports and estimated impact.
@@ -262,6 +265,7 @@ A quake counts where it can be felt: M3 within 30 mi, M4 within 60 mi, M5
 within 120 mi, M6 within 250 mi, M7 and up within 400 mi; smaller ones
 within Nearby. Tap a quake for its USGS page. *Open in Atmosphere* shows
 them on the map.
+]
 ]
 
 #tak-slide[

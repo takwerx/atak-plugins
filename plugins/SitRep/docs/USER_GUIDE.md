@@ -153,6 +153,8 @@ The status line says when places are hidden.
 
 The **Earthquakes** section lists quakes from the USGS catalog:
 
+![The Earthquakes section, last 48 hours](screenshots/20_quakes.png)
+
 - **Last 48 hours:** every quake that counts here, newest first.
 - **Last 30 days, M2.5 and up:** how many, and the 10 largest.
 - **Biggest and most damaging since 1900:** up to 5 quakes, ranked by USGS
