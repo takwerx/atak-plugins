@@ -1056,6 +1056,22 @@ temperature as a picture, with its scale in both units.
 ]
 
 #tak-slide[
+= Tsunami Hazard Zones
+
+  *Tsunami Hazard Zones*, in the Ocean group, draws where the states plan
+  tsunami evacuations: California's hazard area, Oregon's local and distant
+  zones and Hawaii's evacuation and extreme zones. Evacuation zones are
+  red-orange: leave them after strong shaking near the coast or for a
+  warning. Distant and extreme zones are yellow: leave them when officials
+  call for it. Tap a zone for what to do and which agency drew it.
+
+  It is a planning map, not a warning: tsunami warnings come from the Weather
+  Service, and IPAWS Alerts draws them. An area with nothing drawn is not an
+  area that is safe. The maps are kept on the device, so they draw with no
+  network. Washington and Alaska are not in yet.
+]
+
+#tak-slide[
 = Snow
 
 *Avalanche Zones* draws the avalanche centers' forecast zones, filled by

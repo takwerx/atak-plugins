@@ -57,6 +57,7 @@ import com.atakmap.android.atmosphere.overlay.HighFlowOverlay;
 import com.atakmap.android.atmosphere.overlay.FloodedGroundOverlay;
 import com.atakmap.android.atmosphere.overlay.FloodZoneOverlay;
 import com.atakmap.android.atmosphere.overlay.DamAreaOverlay;
+import com.atakmap.android.atmosphere.overlay.TsunamiZoneOverlay;
 import com.atakmap.android.atmosphere.overlay.SatelliteOverlay;
 import com.atakmap.android.atmosphere.overlay.SnowOverlay;
 import com.atakmap.android.atmosphere.overlay.SstOverlay;
@@ -434,6 +435,16 @@ public final class AtmospherePane {
     private final TextView damareasGateText;
     private DamAreaOverlay damareas;
     private boolean damareasOpen = true;
+    private static final String PREF_TSUNAMI_OPEN = "weather.tsunami.open";
+    private final LinearLayout tsunamiSettings;
+    private final ImageButton tsunamiExpand;
+    private final Button tsunamiToggle;
+    private final TextView tsunamiStatus;
+    private final LinearLayout tsunamiLegend;
+    private final LinearLayout tsunamiGateRow;
+    private final TextView tsunamiGateText;
+    private TsunamiZoneOverlay tsunami;
+    private boolean tsunamiOpen = true;
     private static final String PREF_SATELLITE_OPEN = "weather.satellite.open";
     private final LinearLayout satelliteSettings;
     private final ImageButton satelliteExpand;
@@ -1103,6 +1114,13 @@ public final class AtmospherePane {
         damareasLegend = find(R.id.damareas_legend);
         damareasGateRow = find(R.id.damareas_gate_row);
         damareasGateText = find(R.id.damareas_gate_text);
+        tsunamiSettings = find(R.id.tsunami_settings);
+        tsunamiExpand = find(R.id.tsunami_expand);
+        tsunamiToggle = find(R.id.tsunami_toggle);
+        tsunamiStatus = find(R.id.tsunami_status);
+        tsunamiLegend = find(R.id.tsunami_legend);
+        tsunamiGateRow = find(R.id.tsunami_gate_row);
+        tsunamiGateText = find(R.id.tsunami_gate_text);
         satelliteSettings = find(R.id.satellite_settings);
         satelliteExpand = find(R.id.satellite_expand);
         satelliteToggle = find(R.id.satellite_toggle);
@@ -1329,6 +1347,15 @@ public final class AtmospherePane {
             public void onClick(View v) {
                 damareasOpen = !damareasOpen;
                 rememberFold(PREF_DAMAREAS_OPEN, damareasOpen);
+                updateLayerControls();
+            }
+        });
+        tsunamiOpen = prefs == null || prefs.getBoolean(PREF_TSUNAMI_OPEN, true);
+        tsunamiExpand.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                tsunamiOpen = !tsunamiOpen;
+                rememberFold(PREF_TSUNAMI_OPEN, tsunamiOpen);
                 updateLayerControls();
             }
         });
@@ -1807,6 +1834,8 @@ public final class AtmospherePane {
             floodzones.refresh();
         if (damareas != null && damareas.isOn())
             damareas.refresh();
+        if (tsunami != null && tsunami.isOn())
+            tsunami.refresh();
         if (satellite != null && satellite.isOn())
             satellite.refresh(false);
         if (snow != null && snow.isOn())
@@ -2345,6 +2374,23 @@ public final class AtmospherePane {
         damareasLegend.removeAllViews();
         for (String[] row : DamAreaOverlay.LEGEND)
             damareasLegend.addView(legendLine(row[0], Integer.parseInt(row[1])));
+        updateLayerControls();
+    }
+
+    public void setTsunami(TsunamiZoneOverlay overlay) {
+        tsunami = overlay;
+        if (tsunami == null)
+            return;
+        tsunami.setListener(new TsunamiZoneOverlay.Listener() {
+            @Override
+            public void onStatus(String status) {
+                tsunamiStatus.setText(status);
+                tsunamiStatus.setVisibility(status.isEmpty() ? View.GONE : View.VISIBLE);
+            }
+        });
+        tsunamiLegend.removeAllViews();
+        for (String[] row : TsunamiZoneOverlay.LEGEND)
+            tsunamiLegend.addView(legendLine(row[0], Integer.parseInt(row[1])));
         updateLayerControls();
     }
 
@@ -3474,6 +3520,22 @@ public final class AtmospherePane {
                     updateLayerControls();
                 } else {
                     askToAllowDamAreas();
+                }
+            }
+        });
+        tsunamiToggle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (tsunami == null)
+                    return;
+                if (tsunami.isOn()) {
+                    tsunami.setOn(false);
+                    updateLayerControls();
+                } else if (egress.isLayerEnabled(TsunamiZoneOverlay.LAYER_ID)) {
+                    tsunami.setOn(true);
+                    updateLayerControls();
+                } else {
+                    askToAllowTsunami();
                 }
             }
         });
@@ -5165,6 +5227,10 @@ public final class AtmospherePane {
             damareas.setOn(on);
         else if (damareas != null && on)
             blocked++;
+        if (tsunami != null && (!on || allowed(TsunamiZoneOverlay.LAYER_ID)))
+            tsunami.setOn(on);
+        else if (tsunami != null && on)
+            blocked++;
         if (satellite != null && (!on || allowed(SatelliteOverlay.LAYER_ID)))
             satellite.setOn(on);
         else if (satellite != null && on)
@@ -5444,6 +5510,19 @@ public final class AtmospherePane {
             damareasGateText.setText(damareasGateText.getText()
                     + "  \u2014 hidden, the view is too wide; areas draw at "
                     + damareas.widestBar() + " or closer");
+    }
+    private void buildTsunamiGateRow() {
+        gateRow(tsunamiGateRow, tsunamiGateText, "Tsunami zones", tsunami.gate(),
+                new Gate() {
+                    @Override
+                    public void set(double gsd) {
+                        tsunami.setGate(gsd);
+                    }
+                });
+        if (tsunami.tooWide())
+            tsunamiGateText.setText(tsunamiGateText.getText()
+                    + "  \u2014 hidden, the view is too wide; zones draw at "
+                    + tsunami.widestBar() + " or closer");
     }
 
     /** Feature Layer's ladder, as scale-bar readings in the operator's big unit. */
@@ -6203,6 +6282,27 @@ public final class AtmospherePane {
                                 egress.setLayerEnabled(DamAreaOverlay.LAYER_ID, true);
                                 if (damareas != null)
                                     damareas.setOn(true);
+                                updateLayerControls();
+                            }
+                        })
+                .setNegativeButton(pluginContext.getString(R.string.close), null)
+                .show();
+    }
+
+    private void askToAllowTsunami() {
+        final Context ctx = MapCompat.atakContext();
+        if (ctx == null)
+            return;
+        new AlertDialog.Builder(ctx)
+                .setTitle(pluginContext.getString(R.string.tsunami_allow_title))
+                .setMessage(pluginContext.getString(R.string.tsunami_allow_text))
+                .setPositiveButton(pluginContext.getString(R.string.allow),
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                egress.setLayerEnabled(TsunamiZoneOverlay.LAYER_ID, true);
+                                if (tsunami != null)
+                                    tsunami.setOn(true);
                                 updateLayerControls();
                             }
                         })
@@ -7261,6 +7361,15 @@ public final class AtmospherePane {
             buildDamAreasGateRow();
         final boolean satelliteOn = satellite != null && satellite.isOn();
         satelliteToggle.setText(satelliteOn ? R.string.satellite_on : R.string.satellite_off);
+        final boolean tsunamiOn = tsunami != null && tsunami.isOn();
+        tsunamiToggle.setText(tsunamiOn ? R.string.tsunami_on : R.string.tsunami_off);
+        tsunamiToggle.setTextColor(pluginContext.getResources().getColor(
+                tsunamiOn ? R.color.state_on : R.color.state_off));
+        tsunamiExpand.setVisibility(tsunamiOn ? View.VISIBLE : View.GONE);
+        tsunamiExpand.setRotation(tsunamiOpen ? 180f : 0f);
+        tsunamiSettings.setVisibility(tsunamiOn && tsunamiOpen ? View.VISIBLE : View.GONE);
+        if (tsunamiOn && stationLayer != null)
+            buildTsunamiGateRow();
         satelliteToggle.setTextColor(pluginContext.getResources().getColor(
                 satelliteOn ? R.color.state_on : R.color.state_off));
         satelliteExpand.setVisibility(satelliteOn ? View.VISIBLE : View.GONE);
@@ -7619,6 +7728,11 @@ public final class AtmospherePane {
             if (out.length() > 0)
                 out.append('\n');
             out.append(pluginContext.getString(R.string.credit_damareas, DamAreaOverlay.HOST));
+        }
+        if (tsunami != null && tsunami.isOn()) {
+            if (out.length() > 0)
+                out.append('\n');
+            out.append(pluginContext.getString(R.string.credit_tsunami, TsunamiZoneOverlay.HOST));
         }
         if (satellite != null && satellite.isOn()) {
             if (out.length() > 0)

@@ -217,6 +217,14 @@
     <string name="damareas_allow_title">Show dam failure areas?</string>
     <string name="damareas_allow_text">Atmosphere will download California\'s dam failure maps for the area the map shows and keep them on this device, so they still draw with no network. Nothing about this device or its position is sent.\n\nServer: mapdepot.takwerx.org</string>
     <string name="damareas_note">From the state\'s July 2020 copy of these maps: dams mapped since then are not shown. An area with nothing drawn is not an area that is safe from a dam failure.</string>
+    <string name="tsunami_on">Tsunami Hazard Zones ON</string>
+    <string name="tsunami_off">Tsunami Hazard Zones OFF</string>
+    <string name="tsunami_what">Where the states plan tsunami evacuations: California, Oregon and Hawaii. A planning map, not a warning. Washington and Alaska are not in yet.</string>
+    <string name="tsunami_gate_heading">Draw zones at this zoom or closer</string>
+    <string name="tsunami_allow_title">Show tsunami hazard zones?</string>
+    <string name="tsunami_allow_text">Atmosphere will download the states\' tsunami evacuation maps for the area the map shows and keep them on this device, so they still draw with no network. Nothing about this device or its position is sent.\n\nServer: mapdepot.takwerx.org</string>
+    <string name="tsunami_note">An area with nothing drawn is not an area that is safe from a tsunami. After strong shaking near the coast, go to high ground without waiting for a warning.</string>
+    <string name="credit_tsunami">Tsunami zones from the California Geological Survey, Oregon DOGAMI and the Hawaii Statewide GIS Program, served from (%1$s)</string>
     <string name="credit_damareas">Dam failure areas from California DWR\'s Division of Safety of Dams, the State Water Board\'s 2020 copy, served from (%1$s)</string>
     <string name="highflow_on">Streams Running High ON</string>
     <string name="highflow_off">Streams Running High OFF</string>

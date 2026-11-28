@@ -202,6 +202,7 @@ opening the plugin.
 | Ocean | Beach Forecast | Beach areas colored by rip current risk |
 | Ocean | Sea Temperature | Sea surface temperature as a picture |
 | Ocean | Hurricanes | Active storms: track, cone, wind fields, advisory; a storm NHC no longer forecasts shows only where it is |
+| Ocean | Tsunami Hazard Zones | Where the states plan tsunami evacuations: California's hazard area, Oregon's local and distant zones, Hawaii's evacuation and extreme zones; evacuation zones red-orange, distant and extreme yellow; kept on the device for use with no network. A planning map, not a warning (IPAWS Alerts draws tsunami warnings). Washington and Alaska are not in yet |
 | Snow | Avalanche | Forecast zones by danger rating, travel advice behind a tap |
 | Snow | Snow Stations | Mountain snow stations: depth, water equivalent, temperature |
 | Snow | Snow Depth | The daily snow analysis as a picture |
