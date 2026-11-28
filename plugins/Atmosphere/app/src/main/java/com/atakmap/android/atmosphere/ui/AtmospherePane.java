@@ -331,6 +331,8 @@ public final class AtmospherePane {
     private final Button quakesToggle;
     private final TextView quakesStatus;
     private final LinearLayout quakesLegend;
+    private final Button quakesShaking;
+    private final LinearLayout quakesShakingLegend;
     private final LinearLayout quakesDayRow;
     private final LinearLayout quakesChoiceRow;
     private QuakesOverlay quakes;
@@ -1017,6 +1019,17 @@ public final class AtmospherePane {
         quakesToggle = find(R.id.quakes_toggle);
         quakesStatus = find(R.id.quakes_status);
         quakesLegend = find(R.id.quakes_legend);
+        quakesShaking = find(R.id.quakes_shaking);
+        quakesShakingLegend = find(R.id.quakes_shaking_legend);
+        quakesShaking.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (quakes == null)
+                    return;
+                quakes.setShaking(!quakes.isShakingOn());
+                updateShakingSwitch();
+            }
+        });
         quakesDayRow = find(R.id.quakes_day_row);
         quakesChoiceRow = find(R.id.quakes_choice_row);
         fuelSettings = find(R.id.fuel_settings);
@@ -2933,6 +2946,15 @@ public final class AtmospherePane {
         updateLayerControls();
     }
 
+    /** The Shaking rings switch reads its state, and its key shows only while it is on. */
+    private void updateShakingSwitch() {
+        final boolean on = quakes == null || quakes.isShakingOn();
+        quakesShaking.setText(on ? "Shaking rings  ON" : "Shaking rings  OFF");
+        quakesShaking.setTextColor(pluginContext.getResources().getColor(
+                on ? R.color.state_on : R.color.state_off));
+        quakesShakingLegend.setVisibility(on ? View.VISIBLE : View.GONE);
+    }
+
     /** Earthquakes: the status line under the switch and the key. */
     public void setQuakes(QuakesOverlay overlay) {
         quakes = overlay;
@@ -2948,6 +2970,10 @@ public final class AtmospherePane {
         quakesLegend.removeAllViews();
         for (String[] row : QuakesOverlay.LEGEND)
             quakesLegend.addView(legendLine(row[0], Integer.parseInt(row[1])));
+        quakesShakingLegend.removeAllViews();
+        for (String[] row : com.atakmap.android.atmosphere.data.Quakes.shakingKey())
+            quakesShakingLegend.addView(legendLine(row[0], Integer.parseInt(row[1])));
+        updateShakingSwitch();
         buildDayRow(quakesDayRow, quakes);
         buildChoiceRow(quakesChoiceRow, quakes);
         updateLayerControls();

@@ -13,7 +13,7 @@ import java.util.List;
  *
  * <p>Drawn the way USGS's own map draws them: a circle sized by magnitude, colored
  * by age (past hour red, past day orange, past week yellow, older white); the
- * contours in the ShakeMap's intensity colors, with the intensity as a number.
+ * contours in the ShakeMap's intensity colors, with the Roman numeral.
  *
  * <p>No Android types.
  */
@@ -64,13 +64,40 @@ public final class Quakes {
         return MMI_COLORS[i - 1];
     }
 
+    private static final String[] ROMAN = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII",
+            "IX", "X" };
+
     /**
-     * The intensity as a plain number, 1 to 10+. USGS prints Roman numerals; the
-     * operator asked for the regular number (2026-11-28).
+     * The intensity in Roman numerals, as USGS prints it. Roman on purpose: it keeps
+     * a ring's intensity from reading as a magnitude beside an "M 5.0" pill (operator
+     * kept them, 2026-11-28, with the rings on their own switch and key).
      */
-    public static String intensity(double mmi) {
+    public static String roman(double mmi) {
         final int i = Math.max(1, Math.min(10, (int) Math.round(mmi)));
-        return i + (mmi >= 10.5 ? "+" : "");
+        return ROMAN[i - 1] + (mmi >= 10.5 ? "+" : "");
+    }
+
+    /**
+     * The shaking key, {text, color}: II to X+ as the rings draw them (I is "not
+     * felt" and never drawn; II and III share USGS's color and word).
+     */
+    public static String[][] shakingKey() {
+        final String[][] out = new String[9][];
+        out[0] = new String[] { "II-III  Weak: felt by a few people at rest",
+                String.valueOf(MMI_COLORS[1]) };
+        final String[] what = { "Light: felt indoors by most, dishes rattle",
+                "Moderate: felt by nearly everyone, some dishes break",
+                "Strong: felt by all, furniture moves, slight damage",
+                "Very strong: damage in poorly built structures",
+                "Severe: considerable damage, chimneys fall",
+                "Violent: heavy damage, buildings shift off foundations",
+                "Extreme: most masonry structures destroyed" };
+        for (int i = 4; i <= 10; i++)
+            out[i - 3] = new String[] { ROMAN[i - 1] + (i == 10 ? "+" : "") + "  " + what[i - 4],
+                    String.valueOf(MMI_COLORS[i - 1]) };
+        out[8] = new String[] { "Rings show how hard the ground shook at that place (intensity),"
+                + " not the magnitude. From the USGS ShakeMap, for the largest quakes.", "0" };
+        return out;
     }
 
     /** What an intensity feels like, USGS's words. */

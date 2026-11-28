@@ -3448,6 +3448,25 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="6dp"
                     android:orientation="vertical" />
+
+                <!-- The ShakeMap rings on a switch of their own, with their own key:
+                     the Roman numeral is intensity, not magnitude (operator, 2026-11-28). -->
+                <Button
+                    android:id="@+id/quakes_shaking"
+                    style="@style/TakwerxButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical|left"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:id="@+id/quakes_shaking_legend"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="6dp"
+                    android:orientation="vertical" />
             </LinearLayout>
         </LinearLayout>
 

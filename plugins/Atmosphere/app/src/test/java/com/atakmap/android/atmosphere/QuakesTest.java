@@ -47,8 +47,11 @@ public class QuakesTest {
         assertEquals(1, Quakes.age(now - 5 * 3600 * 1000L, now));
         assertEquals(2, Quakes.age(now - 3 * 86400 * 1000L, now));
         assertEquals(3, Quakes.age(now - 20 * 86400 * 1000L, now));
-        assertEquals("6", Quakes.intensity(6.2));
-        assertEquals("10+", Quakes.intensity(10.6));
+        assertEquals("VI", Quakes.roman(6.2));
+        assertEquals("X+", Quakes.roman(10.6));
+        assertEquals(9, Quakes.shakingKey().length);
+        assertTrue(Quakes.shakingKey()[1][0].startsWith("IV  Light"));
+        assertTrue(Quakes.shakingKey()[7][0].startsWith("X+  Extreme"));
         assertEquals("Strong", Quakes.shaking(6.2));
         assertEquals(0xFFFF0000, Quakes.mmiColor(10));
         assertEquals(0xFFFFFF00, Quakes.mmiColor(7));

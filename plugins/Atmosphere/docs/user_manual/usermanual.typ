@@ -1070,8 +1070,10 @@ classes, lower 48 only.
   only); *Magnitude* picks All, M1+, M2.5+ or M4.5+.
 
   For up to five of the largest quakes of M4.5 or more, the ShakeMap's
-  intensity contours are drawn in USGS's intensity colors with their intensity
-  as a number. Tap a quake for the magnitude, the place, the time, the depth, how
+  intensity contours are drawn in USGS's intensity colors with their Roman
+  numeral: how hard the ground shook at that place, not the magnitude.
+  Shaking rings ON / OFF turns them on and off, and its key lists each
+  numeral with its color and what it feels like. Tap a quake for the magnitude, the place, the time, the depth, how
   many felt it and how hard, the PAGER impact level, a tsunami flag, whether a
   seismologist has reviewed it, and the USGS event page. Worldwide, every five
   minutes.

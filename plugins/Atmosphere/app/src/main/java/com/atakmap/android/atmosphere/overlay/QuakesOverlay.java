@@ -25,7 +25,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * Earthquakes on the map, the way USGS draws them: a circle sized by magnitude and
  * colored by age, the magnitude in the pill on every one, and for the largest, the
- * ShakeMap's intensity contours with their intensity numbers. The day row picks the
+ * ShakeMap's intensity contours with their Roman numerals, on a switch of their own. The day row picks the
  * feed (past day, week or month); a second row picks the smallest magnitude shown.
  *
  * <p>One national feed every five minutes, then for up to five of the largest quakes
@@ -49,7 +49,9 @@ public final class QuakesOverlay extends OutlookOverlay {
             { "Past day", String.valueOf(Quakes.AGE_COLORS[1]) },
             { "Past week", String.valueOf(Quakes.AGE_COLORS[2]) },
             { "Older", String.valueOf(Quakes.AGE_COLORS[3]) },
-            { "Circle size: magnitude. Lines: how hard the ground shook, from the ShakeMap", "0" } };
+            { "Circle size: magnitude", "0" } };
+
+    private static final String PREF_SHAKING = "weather.layer." + LAYER_ID + ".shaking";
 
     private final DotIcons icons;
     private final List<String> chain = new CopyOnWriteArrayList<>();
@@ -129,8 +131,23 @@ public final class QuakesOverlay extends OutlookOverlay {
         return 2;
     }
 
+    /** Whether the ShakeMap rings draw: a switch of their own under Earthquakes, on by default. */
+    public boolean isShakingOn() {
+        final android.content.SharedPreferences p = MapCompat.prefs();
+        return p == null || p.getBoolean(PREF_SHAKING, true);
+    }
+
+    public void setShaking(boolean on) {
+        final android.content.SharedPreferences p = MapCompat.prefs();
+        if (p != null)
+            p.edit().putBoolean(PREF_SHAKING, on).apply();
+        redraw();
+    }
+
     @Override
     protected boolean shown(Area a, int showDay) {
+        if (a.extra instanceof Quakes.Contour)
+            return isShakingOn();
         if (a.extra instanceof Quakes.Quake)
             return ((Quakes.Quake) a.extra).mag >= Quakes.FLOOR_MAG[choice()];
         return true;
@@ -164,10 +181,10 @@ public final class QuakesOverlay extends OutlookOverlay {
                 if (q.felt > 0)
                     d.append("\nFelt: ").append(q.felt).append(q.felt == 1 ? " report" : " reports")
                             .append(Double.isNaN(q.cdi) ? ""
-                                    : ", intensity " + Quakes.intensity(q.cdi) + " ("
+                                    : ", intensity " + Quakes.roman(q.cdi) + " ("
                                             + Quakes.shaking(q.cdi) + ")");
                 if (!Double.isNaN(q.mmi))
-                    d.append("\nShaking estimated: ").append(Quakes.intensity(q.mmi)).append(" (")
+                    d.append("\nShaking estimated: ").append(Quakes.roman(q.mmi)).append(" (")
                             .append(Quakes.shaking(q.mmi)).append(") at the strongest");
                 if (!q.alert.isEmpty())
                     d.append("\nPAGER impact: ").append(q.alert);
@@ -208,7 +225,7 @@ public final class QuakesOverlay extends OutlookOverlay {
             return out;
         }
         for (Quakes.Contour c : Quakes.parseContours(body)) {
-            final String level = Quakes.intensity(c.mmi);
+            final String level = Quakes.roman(c.mmi);
             out.add(new Area(1, level, SHAKING, Quakes.mmiColor(c.mmi), c.geometry,
                     "Shaking intensity " + level + ": " + Quakes.shaking(c.mmi)
                             + "\nFrom the USGS ShakeMap, modeled from the instruments and the"
@@ -295,8 +312,8 @@ public final class QuakesOverlay extends OutlookOverlay {
                 b.append(" Largest: ").append(largest.magnitude())
                         .append(largest.place.isEmpty() ? "" : ", " + largest.place).append(", ")
                         .append(StormReportsOverlay.ago(largest.time)).append('.');
-            if (maps > 0)
-                b.append(" Shaking drawn for the largest.");
+            if (maps > 0 && isShakingOn())
+                b.append(" Shaking rings drawn for the largest.");
         }
         if (window == 4)
             b.append("\nThe month feed carries M2.5 and up only.");
