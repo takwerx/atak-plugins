@@ -109,6 +109,7 @@ public final class ReportShare {
             @Override
             public void run() {
                 Throwable error = null;
+                int pageCount = 0;
                 try {
                     sweep(dir);
                     final Report copy = Report.fromJson(new JSONObject(json));
@@ -127,6 +128,7 @@ public final class ReportShare {
                             });
                         }
                     });
+                    pageCount = pages.size();
                     Log.d(TAG, "PDF made: " + pages.size() + " pages, " + pdf.length() + " bytes, "
                             + doc.cuiLeftOut + " CUI rows and " + doc.contactsLeftOut + " shelter contact details left out");
                 } catch (Throwable e) {
@@ -134,6 +136,7 @@ public final class ReportShare {
                     Log.w(TAG, "could not make the PDF", e);
                 }
                 final boolean ok = error == null;
+                final int made = pageCount;
                 main.post(new Runnable() {
                     @Override
                     public void run() {
@@ -144,7 +147,7 @@ public final class ReportShare {
                             // the pane was closed under it
                         }
                         if (ok)
-                            send(pdf, base.substring(0, base.length() - 4));
+                            ready(pdf, base.substring(0, base.length() - 4), made);
                         else
                             failed();
                     }
@@ -154,6 +157,53 @@ public final class ReportShare {
         if (!queued) {
             busy = false;
             progress.dismiss();
+        }
+    }
+
+    /**
+     * The PDF is made: read it first, send it, or stop. Read it opens the PDF in the
+     * device's PDF viewer and leaves this window up for when the user comes back.
+     */
+    private void ready(final File pdf, final String name, int pages) {
+        final AlertDialog d = new AlertDialog.Builder(mapView.getContext()).setTitle("Share as PDF")
+                .setMessage("The PDF is ready: " + pages + (pages == 1 ? " page." : " pages.")
+                        + " Read it first, or send it.")
+                .setNeutralButton("Read it", null)
+                .setPositiveButton("Send", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface di, int which) {
+                        send(pdf, name);
+                    }
+                })
+                .setNegativeButton("Cancel", null).create();
+        d.setOnShowListener(new android.content.DialogInterface.OnShowListener() {
+            @Override
+            public void onShow(android.content.DialogInterface di) {
+                // Set here so the tap does not close the window.
+                d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(new android.view.View.OnClickListener() {
+                    @Override
+                    public void onClick(android.view.View v) {
+                        read(pdf);
+                    }
+                });
+            }
+        });
+        d.show();
+    }
+
+    /** Opens the PDF in the device's PDF viewer, as ATAK opens one from a data package. */
+    private void read(File pdf) {
+        try {
+            final android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+            com.atakmap.android.util.FileProviderHelper.setDataAndType(mapView.getContext(), i, pdf,
+                    "application/pdf");
+            i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            mapView.getContext().startActivity(i);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "no PDF viewer", e);
+            new AlertDialog.Builder(mapView.getContext()).setTitle("Share as PDF")
+                    .setMessage("This device has no app that opens a PDF. You can still send it.")
+                    .setPositiveButton("OK", null).show();
         }
     }
 
