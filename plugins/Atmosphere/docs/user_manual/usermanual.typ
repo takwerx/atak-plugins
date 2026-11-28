@@ -363,7 +363,7 @@ it is a direction.
   #image("134.jpg", width: 100%)
 ][
   *Air Temperature*, under Wind, shades the NOAA GFS model's temperature in
-  five-degree bands, in °F or °C as the units button says. Each patch of a
+  five-degree bands, in Fahrenheit or Celsius as the units button says. Each patch of a
   band in view carries a pill in its color naming it, so the key is on the
   map. It is an estimate from the model, not a station measurement. Turning
   it on sends the area of the map you are viewing to NOAA; your position is
