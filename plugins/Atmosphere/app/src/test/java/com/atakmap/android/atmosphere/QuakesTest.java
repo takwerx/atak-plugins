@@ -47,7 +47,8 @@ public class QuakesTest {
         assertEquals(1, Quakes.age(now - 5 * 3600 * 1000L, now));
         assertEquals(2, Quakes.age(now - 3 * 86400 * 1000L, now));
         assertEquals(3, Quakes.age(now - 20 * 86400 * 1000L, now));
-        assertEquals("VI", Quakes.roman(6.2));
+        assertEquals("6", Quakes.intensity(6.2));
+        assertEquals("10+", Quakes.intensity(10.6));
         assertEquals("Strong", Quakes.shaking(6.2));
         assertEquals(0xFFFF0000, Quakes.mmiColor(10));
         assertEquals(0xFFFFFF00, Quakes.mmiColor(7));
