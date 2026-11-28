@@ -77,6 +77,18 @@ public final class QuakesOverlay extends OutlookOverlay {
     private final Context pluginContext;
     private final List<String> chain = new CopyOnWriteArrayList<>();
     private volatile int window = 2;
+
+    /**
+     * USGS PAGER per quake id, kept across polls: a quake's details page gains the
+     * section once its pager.xml has come (operator, 2026-11-28, holding the PAGER
+     * one-pager of the Manhattan Beach M5.1). Asked again only after PAGER_MS, so a
+     * five-minute poll does not fetch five 28 KB files each time on FirstNet.
+     */
+    private final java.util.Map<String, Quakes.Pager> pagers = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<String, Long> pagerAsked = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<String, String> detailToId = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<String, String[]> pagerToId = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final long PAGER_MS = 30 * 60 * 1000L;
     /** The bundled model, read once on the worker the first time it is drawn. */
     private volatile List<Area> plateAreas;
 
@@ -238,6 +250,38 @@ public final class QuakesOverlay extends OutlookOverlay {
     }
 
     @Override
+    protected List<Area> parse(int index, String url, String body) {
+        final String[] pager = url == null ? null : pagerToId.remove(url);
+        if (pager != null) {
+            final Quakes.Pager p = Quakes.parsePager(body, pager[1]);
+            if (p != null)
+                pagers.put(pager[0], p);
+            return new ArrayList<>();
+        }
+        final String id = url == null ? null : detailToId.remove(url);
+        if (id != null && body != null && body.contains("\"products\"")) {
+            final Long asked = pagerAsked.get(id);
+            final String[] urls = Quakes.pagerUrls(body);
+            if (urls != null && (asked == null || System.currentTimeMillis() - asked > PAGER_MS)) {
+                pagerAsked.put(id, System.currentTimeMillis());
+                pagerToId.put(urls[0], new String[] { id, urls[1] });
+                chain.add(urls[0]);
+            }
+        }
+        return parse(index, body);
+    }
+
+    @Override
+    protected String details(Area a) {
+        if (a.extra instanceof Quakes.Quake) {
+            final Quakes.Pager p = pagers.get(((Quakes.Quake) a.extra).id);
+            if (p != null)
+                return a.details + p.text();
+        }
+        return a.details;
+    }
+
+    @Override
     protected List<Area> parse(int index, String body) {
         final List<Area> out = new ArrayList<>();
         final long now = System.currentTimeMillis();
@@ -293,8 +337,10 @@ public final class QuakesOverlay extends OutlookOverlay {
                     return Double.compare(b.mag, a.mag);
                 }
             });
-            for (int i = 0; i < Math.min(MAX_SHAKEMAPS, big.size()); i++)
+            for (int i = 0; i < Math.min(MAX_SHAKEMAPS, big.size()); i++) {
+                detailToId.put(big.get(i).detail, big.get(i).id);
                 chain.add(big.get(i).detail);
+            }
             return out;
         }
         if (body != null && body.contains("\"products\"")) {

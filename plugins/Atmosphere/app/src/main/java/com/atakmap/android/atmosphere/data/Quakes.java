@@ -250,6 +250,178 @@ public final class Quakes {
         }
     }
 
+    /**
+     * From a quake's detail document, its PAGER files: {pager.xml, onepager.pdf}, or
+     * null when USGS ran no PAGER for it. Only URLs on USGS's own host are taken.
+     */
+    public static String[] pagerUrls(String detailBody) {
+        if (detailBody == null || detailBody.isEmpty())
+            return null;
+        try {
+            final JSONObject products = new JSONObject(detailBody).getJSONObject("properties")
+                    .getJSONObject("products");
+            final JSONArray lp = products.optJSONArray("losspager");
+            if (lp == null || lp.length() == 0)
+                return null;
+            final JSONObject contents = lp.getJSONObject(0).optJSONObject("contents");
+            if (contents == null)
+                return null;
+            final String xml = urlOf(contents, "pager.xml");
+            if (xml == null)
+                return null;
+            return new String[] { xml, urlOf(contents, "onepager.pdf") };
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String urlOf(JSONObject contents, String name) {
+        final JSONObject c = contents.optJSONObject(name);
+        final String url = c == null ? null : c.optString("url", null);
+        return url != null && url.startsWith("https://" + HOST + "/") ? url : null;
+    }
+
+    /**
+     * USGS PAGER, read from {@code pager.xml}: the alert levels, how many people were in
+     * each intensity, the cities in the strongest shaking and USGS's own sentences.
+     */
+    public static final class Pager {
+        public String fatalityLevel = "", economicLevel = "";
+        public String impact = "", structures = "", history = "";
+        /** People at intensity 1 to 10, index 0 unused. */
+        public final long[] exposure = new long[11];
+        public final List<String[]> cities = new ArrayList<>();
+        public String onePager;
+
+        /** The section the quake's details page shows. */
+        public String text() {
+            final StringBuilder b = new StringBuilder("\n\nPAGER, USGS's estimate of the impact");
+            if (!fatalityLevel.isEmpty() || !economicLevel.isEmpty())
+                b.append("\nAlert: ").append(word(fatalityLevel)).append(" for deaths, ")
+                        .append(word(economicLevel)).append(" for losses");
+            if (!impact.isEmpty())
+                b.append("\n").append(impact);
+            boolean header = false;
+            for (int i = 10; i >= 2; i--) {
+                long n = exposure[i];
+                if (i == 2)
+                    continue;
+                if (i == 3)
+                    n += exposure[2];
+                if (n <= 0)
+                    continue;
+                if (!header) {
+                    b.append("\nPeople in the shaking:");
+                    header = true;
+                }
+                b.append("\n  ").append(i == 3 ? "II-III / 2-3  Weak" : roman(i) + " / " + i
+                        + (i == 10 ? "+" : "") + "  " + shaking(i)).append(": ")
+                        .append(String.format(java.util.Locale.US, "%,d", n));
+            }
+            if (!cities.isEmpty()) {
+                b.append("\nStrongest shaking in:");
+                for (String[] c : cities)
+                    b.append("\n  ").append(c[0]).append(", ").append(c[1]).append(" (")
+                            .append(c[2]).append(" people)");
+            }
+            if (!structures.isEmpty())
+                b.append("\nBuildings: ").append(structures);
+            if (!history.isEmpty())
+                b.append("\nBefore: ").append(history);
+            if (onePager != null)
+                b.append("\nPAGER report: ").append(onePager);
+            return b.toString();
+        }
+
+        private static String word(String level) {
+            return level.isEmpty() ? "no level" : level;
+        }
+    }
+
+    private static final java.util.regex.Pattern ALERT = java.util.regex.Pattern.compile(
+            "<alert\\s+type=\"(fatality|economic)\"\\s+level=\"([a-z]+)\"");
+    private static final java.util.regex.Pattern EXPOSURE = java.util.regex.Pattern.compile(
+            "<exposure\\s+dmin=\"([0-9.]+)\"\\s+dmax=\"[0-9.]+\"\\s+exposure=\"([0-9]+)\"");
+    private static final java.util.regex.Pattern CITY = java.util.regex.Pattern.compile(
+            "<city\\s+name=\"([^\"<>]{1,80})\"[^>]*?population=\"([0-9]+)\"\\s+mmi=\"([0-9.]+)\"");
+    /** Cities the details page names. */
+    private static final int PAGER_CITIES = 6;
+
+    public static Pager parsePager(String xml, String onePager) {
+        if (xml == null || !xml.contains("<pager"))
+            return null;
+        final Pager p = new Pager();
+        java.util.regex.Matcher m = ALERT.matcher(xml);
+        while (m.find()) {
+            if ("fatality".equals(m.group(1)))
+                p.fatalityLevel = m.group(2);
+            else
+                p.economicLevel = m.group(2);
+        }
+        m = EXPOSURE.matcher(xml);
+        while (m.find()) {
+            try {
+                final int i = (int) Math.round(Double.parseDouble(m.group(1)) + 0.5);
+                if (i >= 1 && i <= 10)
+                    p.exposure[i] = Long.parseLong(m.group(2));
+            } catch (NumberFormatException ignored) {
+                // one bad bin is left out
+            }
+        }
+        m = CITY.matcher(xml);
+        final List<double[]> order = new ArrayList<>();
+        final List<String[]> all = new ArrayList<>();
+        while (m.find()) {
+            try {
+                final double mmi = Double.parseDouble(m.group(3));
+                final long pop = Long.parseLong(m.group(2));
+                all.add(new String[] { unescape(m.group(1)), roman(mmi),
+                        String.format(java.util.Locale.US, "%,d", pop) });
+                order.add(new double[] { mmi, pop, all.size() - 1 });
+            } catch (NumberFormatException ignored) {
+                // a city with a bad number is left out
+            }
+        }
+        java.util.Collections.sort(order, new java.util.Comparator<double[]>() {
+            @Override
+            public int compare(double[] a, double[] b) {
+                final int c = Double.compare(b[0], a[0]);
+                return c != 0 ? c : Double.compare(b[1], a[1]);
+            }
+        });
+        for (int i = 0; i < Math.min(PAGER_CITIES, order.size()); i++)
+            p.cities.add(all.get((int) order.get(i)[2]));
+        p.impact = sentence(between(xml, "impact_comment"));
+        p.structures = sentence(between(xml, "structcomment"));
+        p.history = sentence(between(xml, "alertcomment"));
+        p.onePager = onePager;
+        return p;
+    }
+
+    private static String between(String xml, String tag) {
+        final int a = xml.indexOf("<" + tag + ">");
+        if (a < 0)
+            return "";
+        final int b = xml.indexOf("</" + tag + ">", a);
+        return b < 0 ? "" : xml.substring(a + tag.length() + 2, b);
+    }
+
+    /** USGS joins two sentences with '#' and pads with spaces; one clean line. */
+    private static String sentence(String raw) {
+        final StringBuilder b = new StringBuilder();
+        for (String part : unescape(raw).split("#")) {
+            final String t = part.trim().replaceAll("\\s+", " ");
+            if (!t.isEmpty())
+                b.append(b.length() == 0 ? "" : " ").append(t);
+        }
+        return b.toString();
+    }
+
+    private static String unescape(String s) {
+        return s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
+                .replace("&apos;", "'").replace("&amp;", "&");
+    }
+
     /** One intensity contour. */
     public static final class Contour {
         public final double mmi;

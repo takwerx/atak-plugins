@@ -324,6 +324,15 @@ public abstract class OutlookOverlay {
     protected abstract List<Area> parse(int index, String body);
 
     /**
+     * The details page text for an area, read when the layer draws. By default the
+     * text the area was parsed with; a layer adds what arrived later in the chain
+     * (Earthquakes adds a quake's PAGER, which comes after the feed).
+     */
+    protected String details(Area a) {
+        return a.details;
+    }
+
+    /**
      * Thrown by {@link #parse(int, String)} for an answer that is not the data: the
      * request is then a failed one, and what is drawn stays with the status saying so.
      * An empty list would read as "none", and on 2026-10-16 PSPS said "Power off:
@@ -802,7 +811,7 @@ public abstract class OutlookOverlay {
                     if (g == null)
                         continue;
                     final AttributeSet s = new AttributeSet();
-                    s.setAttribute("_details", a.details);
+                    s.setAttribute("_details", details(a));
                     s.setAttribute("Outlook", a.title);
                     if (!a.ref.isEmpty())
                         s.setAttribute("_ref", a.ref);
