@@ -19,6 +19,7 @@ public final class Sections {
         s.add(new Calls());
         s.add(new Fires());
         s.add(new Earthquakes());
+        s.add(new Tsunami());
         s.add(new Evacuations());
         s.add(new Roads());
         s.add(new Airspace());
