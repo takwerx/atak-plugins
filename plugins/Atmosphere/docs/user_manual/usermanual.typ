@@ -307,6 +307,15 @@ it is a direction.
 ]
 
 #tak-slide[
+= Clouds
+
+  *Clouds* is in the *Sky* group, with Satellite. It draws NOAA's forecast of
+  how much of the sky is covered, hour by hour on the same time strip as the
+  wind. Pick *All* for every deck, or *Low*, *Middle* or *High* for one deck
+  on its own. Cloud is white, thinning to gray where the sky is clearer, and
+  the percent and a word ("mostly cloudy") show for the point you picked. It
+  works anywhere in the world, not only the lower 48.
+
 = Wind
 
 #toolbox.side-by-side(columns: (4fr, 4fr, 4fr))[

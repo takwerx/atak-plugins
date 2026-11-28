@@ -24,6 +24,7 @@
     <string name="heading_layers">Layers</string>
     <string name="group_points">Spot Forecasts and Stations</string>
     <string name="group_wind">Wind</string>
+    <string name="group_sky">Sky</string>
     <string name="group_fire">Fire</string>
     <string name="group_rain">Rain and rivers</string>
     <string name="group_ocean">Ocean</string>

@@ -171,11 +171,10 @@ opening the plugin.
 |---|---|---|
 | | Spot Weather Forecast | Every open spot forecast request, with the office's forecast behind a tap |
 | | Weather Stations | The stations around you, wind barb and readings, colored against the Red Flag criteria for their zone; in California, the utilities' stations too |
-| Wind | Radar | The NWS radar mosaics over the US, Environment Canada's over Canada, and RainViewer's composite of the world's public radars everywhere else, whichever the map is over, with a time scrubber, Play to loop the last two hours and see which way the cells move, and a transparency slider |
-| Wind | Satellite | The newest GOES picture, infrared (day and night) or visible; reaches the open ocean where no radar does |
-| Wind | Rain | The model's rain rate, light to violent, hour by hour for five days with the rate "Here"; a forecast, not radar |
 | Wind | Air Temperature | NOAA GFS estimated air temperature for the current model hour, near the ground or at a height you pick (2,500 ft to 34,000 ft, the standard pressure surfaces, so the freezing level is a tap away), shaded in five-degree bands (°F or °C, whichever the units are set to); each patch of a band in view carries a pill in its color naming the band ("65–70 °F"), so the key is on the map; a transparency slider; works anywhere on the globe, a continent at a time |
 | Wind | Wind | The forecast wind as moving streaks colored by speed, or as a heat map under them in the same colors, with a time scrubber, heights to the jet stream, and the wind "Here". Runs together with Radar; the heat map and Radar take turns |
+| Sky | Clouds | NOAA's forecast of how much of the sky is covered, hour by hour on the same time strip as the wind: all cloud, or the low, middle or high deck on its own, drawn white thinning to gray, with the percent and a word ("mostly cloudy") "Here". Works anywhere in the world, not only the lower 48. A view wider than about 60 by 40 degrees is drawn for its middle |
+| Sky | Satellite | The newest GOES picture, infrared (day and night) or visible; reaches the open ocean where no radar does |
 | Storms | Storm Reports | Every report the NWS offices logged in the last 24, 48 or 72 hours: tornado, wind, hail, flood, rain, snow and ice, landslide; the type and size in the pill, the remarks behind a tap |
 | Storms | Tornado Paths | The tracks NWS survey teams walked in the last 2 days, 7 days, 30 days or year, each line in its EF rating's color with a pill at the touchdown; length, width, peak wind, injuries, deaths and the survey behind a tap |
 | Fire | Fire Weather Outlook | Elevated, critical and extreme areas and dry thunderstorms, Day 1, 2, 3 or all; from Day 3 as a chance of critical |
@@ -186,8 +185,9 @@ opening the plugin.
 | Fire | Lightning | NOAA's lightning strike density, the newest 15 minutes, in five bands from under 1 to over 150 strikes in a 5-mile square |
 | Fire | PSPS | California's Public Safety Power Shutoffs: counties warned, circuits watched, areas shut off, by utility |
 | Fire | Smoke | Forecast smoke at the ground or through the whole sky, with the amount "Here"; the same forecast at every zoom, so the smoke keeps its shape as you zoom |
-| Fire | Clouds | NOAA's forecast of how much of the sky is covered, hour by hour on the same time strip as the wind: all cloud, or the low, middle or high deck on its own, drawn white thinning to gray, with the percent and a word ("mostly cloudy") "Here". Works anywhere in the world, not only the lower 48. A view wider than about 60 by 40 degrees is drawn for its middle |
 | Fire | Air Quality | The EPA's air quality areas and the index "Here" |
+| Rain and rivers | Radar | The NWS radar mosaics over the US, Environment Canada's over Canada, and RainViewer's composite of the world's public radars everywhere else, whichever the map is over, with a time scrubber, Play to loop the last two hours and see which way the cells move, and a transparency slider |
+| Rain and rivers | Rain | The model's rain rate, light to violent, hour by hour for five days with the rate "Here"; a forecast, not radar |
 | Rain and rivers | Flash Flood Outlook | Excessive rainfall areas for three days, marginal to high |
 | Rain and rivers | River Gauges | Gauges colored by flood category; stage, flow and hydrograph behind a tap |
 | Rain and rivers | Flooded Ground | Where the river model puts water over the banks, now or at the worst of the next 5 days (experimental) |

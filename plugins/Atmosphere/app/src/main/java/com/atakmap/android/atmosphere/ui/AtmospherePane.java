@@ -6735,12 +6735,12 @@ public final class AtmospherePane {
      * be a very long side pane window"). The page is flat, a heading then its
      * blocks, so the members of a group are the siblings up to the next heading.
      */
-    private static final int[] GROUP_NAMES = { R.string.group_points, R.string.group_wind, R.string.group_storms,
+    private static final int[] GROUP_NAMES = { R.string.group_points, R.string.group_wind, R.string.group_sky, R.string.group_storms,
             R.string.group_fire, R.string.group_rain, R.string.group_ocean, R.string.group_snow,
             R.string.group_ground };
     /** Each group's icon, the one its first layer wears, so the heading reads like its rows. */
     private static final int[] GROUP_ICONS = { R.drawable.ic_layer_spot, R.drawable.ic_layer_wind,
-            R.drawable.ic_layer_reports, R.drawable.ic_layer_firewx, R.drawable.ic_layer_rain,
+            R.drawable.ic_layer_clouds, R.drawable.ic_layer_reports, R.drawable.ic_layer_firewx, R.drawable.ic_layer_rain,
             R.drawable.ic_layer_waves, R.drawable.ic_layer_snow, R.drawable.ic_layer_quakes };
     private final java.util.Map<Integer, TextView> groupHeads = new java.util.LinkedHashMap<>();
     private final java.util.Map<Integer, java.util.List<View>> groupMembers = new java.util.LinkedHashMap<>();

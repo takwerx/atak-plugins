@@ -669,6 +669,173 @@
             </LinearLayout>
 
 
+            <!-- Sky: what is overhead, the cloud forecast and the satellite picture
+                 (operator, 2026-11-28: "do we make a sky group?"). -->
+            <TextView
+                style="@style/TakwerxSectionHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/group_sky" />
+
+            <!-- Clouds: the model's cloud forecast (low, middle, high or all), a
+                 time-enabled layer like the smoke, so the time strip moves in here
+                 when it is on. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/cloud_icon"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginLeft="2dp"
+                    android:layout_marginRight="8dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_layer_clouds" />
+
+                <Button
+                    android:id="@+id/cloud_toggle"
+                    android:gravity="left|center_vertical"
+                    style="@style/TakwerxButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:text="@string/cloud_off" />
+
+                <ImageButton
+                    android:id="@+id/cloud_expand"
+                    style="@style/TakwerxIconButton"
+                    android:layout_width="44dp"
+                    android:layout_weight="0"
+                    android:contentDescription="@string/show_settings"
+                    android:src="@drawable/ic_expand"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/cloud_settings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <!-- The legend, added in code like the smoke's. -->
+                <LinearLayout
+                    android:id="@+id/cloud_scale_host"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingLeft="4dp"
+                    android:paddingRight="4dp"
+                    android:paddingTop="4dp" />
+
+                <!-- The cloud cover at the pane's own point, a number and words. -->
+                <TextView
+                    android:id="@+id/cloud_reading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
+                    android:text="" />
+
+                <TextView
+                    style="@style/TakwerxSectionHeading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/heading_clouds" />
+
+                <!-- Four presets: all the cloud, and the low, middle and high decks. -->
+                <LinearLayout
+                    android:id="@+id/cloud_layer_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </LinearLayout>
+
+            <!-- The GOES satellite picture, infrared or visible, the newest frame, as a
+                 picture on the map surface. Not time-enabled. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/satellite_icon"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginLeft="2dp"
+                    android:layout_marginRight="8dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_layer_satellite" />
+
+                <Button
+                    android:id="@+id/satellite_toggle"
+                    android:gravity="left|center_vertical"
+                    style="@style/TakwerxButton"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:text="@string/satellite_off" />
+
+                <ImageButton
+                    android:id="@+id/satellite_expand"
+                    style="@style/TakwerxIconButton"
+                    android:layout_width="44dp"
+                    android:layout_weight="0"
+                    android:contentDescription="@string/show_settings"
+                    android:src="@drawable/ic_expand"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/satellite_settings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/TakwerxSectionHeading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/satellite_band_heading" />
+
+                <LinearLayout
+                    android:id="@+id/satellite_band_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal" />
+
+                <TextView
+                    android:id="@+id/satellite_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="4dp"
+                    android:textColor="@color/white"
+                    android:textSize="13sp"
+                    android:text="" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="6dp"
+                    android:textSize="12sp"
+                    android:alpha="0.7"
+                    android:text="@string/satellite_note" />
+            </LinearLayout>
+
             <TextView
                 style="@style/TakwerxSectionHeading"
                 android:layout_width="match_parent"
@@ -1443,86 +1610,6 @@
                     android:orientation="horizontal" />
             </LinearLayout>
 
-            <!-- Clouds: the model's cloud forecast (low, middle, high or all), a
-                 time-enabled layer like the smoke, so the time strip moves in here
-                 when it is on. -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/cloud_icon"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_marginLeft="2dp"
-                    android:layout_marginRight="8dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_layer_clouds" />
-
-                <Button
-                    android:id="@+id/cloud_toggle"
-                    android:gravity="left|center_vertical"
-                    style="@style/TakwerxButton"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:layout_height="wrap_content"
-                    android:text="@string/cloud_off" />
-
-                <ImageButton
-                    android:id="@+id/cloud_expand"
-                    style="@style/TakwerxIconButton"
-                    android:layout_width="44dp"
-                    android:layout_weight="0"
-                    android:contentDescription="@string/show_settings"
-                    android:src="@drawable/ic_expand"
-                    android:visibility="gone" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/cloud_settings"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <!-- The legend, added in code like the smoke's. -->
-                <LinearLayout
-                    android:id="@+id/cloud_scale_host"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingLeft="4dp"
-                    android:paddingRight="4dp"
-                    android:paddingTop="4dp" />
-
-                <!-- The cloud cover at the pane's own point, a number and words. -->
-                <TextView
-                    android:id="@+id/cloud_reading"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:textColor="@color/white"
-                    android:textSize="15sp"
-                    android:text="" />
-
-                <TextView
-                    style="@style/TakwerxSectionHeading"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/heading_clouds" />
-
-                <!-- Four presets: all the cloud, and the low, middle and high decks. -->
-                <LinearLayout
-                    android:id="@+id/cloud_layer_row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </LinearLayout>
-
             <!-- Air quality: EPA AirNow's latest hour, not time-enabled, so it never
                  takes the strip and can be on beside any of the layers above. -->
             <LinearLayout
@@ -1685,84 +1772,6 @@
                     android:layout_marginTop="4dp"
                     android:layout_marginBottom="4dp"
                     android:max="90" />
-            </LinearLayout>
-
-            <!-- The GOES satellite picture, infrared or visible, the newest frame, as a
-                 picture on the map surface. Not time-enabled. -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/satellite_icon"
-                    android:layout_width="30dp"
-                    android:layout_height="30dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_marginLeft="2dp"
-                    android:layout_marginRight="8dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_layer_satellite" />
-
-                <Button
-                    android:id="@+id/satellite_toggle"
-                    android:gravity="left|center_vertical"
-                    style="@style/TakwerxButton"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:layout_height="wrap_content"
-                    android:text="@string/satellite_off" />
-
-                <ImageButton
-                    android:id="@+id/satellite_expand"
-                    style="@style/TakwerxIconButton"
-                    android:layout_width="44dp"
-                    android:layout_weight="0"
-                    android:contentDescription="@string/show_settings"
-                    android:src="@drawable/ic_expand"
-                    android:visibility="gone" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/satellite_settings"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    style="@style/TakwerxSectionHeading"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/satellite_band_heading" />
-
-                <LinearLayout
-                    android:id="@+id/satellite_band_row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:orientation="horizontal" />
-
-                <TextView
-                    android:id="@+id/satellite_status"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:layout_marginBottom="4dp"
-                    android:textColor="@color/white"
-                    android:textSize="13sp"
-                    android:text="" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginBottom="6dp"
-                    android:textSize="12sp"
-                    android:alpha="0.7"
-                    android:text="@string/satellite_note" />
             </LinearLayout>
 
             <!-- Rain: the global model's rain rate, a time-enabled layer like the
