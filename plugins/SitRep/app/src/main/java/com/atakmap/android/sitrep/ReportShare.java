@@ -52,8 +52,61 @@ public final class ReportShare {
         this.manager = manager;
     }
 
+    /** Live sections older than this get a "Refresh first?" before the share. */
+    private static final long STALE_MS = 3600_000L;
+
     /** Starts the share; call on main. */
-    public void share(Report r) {
+    public void share(final Report r) {
+        if (busy)
+            return;
+        final long oldest = oldestLive(r);
+        if (oldest > 0 && System.currentTimeMillis() - oldest > STALE_MS) {
+            new AlertDialog.Builder(mapView.getContext()).setTitle("Share as PDF")
+                    .setMessage("Live sections (alerts, weather, fires, roads, calls) are "
+                            + age(oldest) + " old. Refresh first, or share as is?")
+                    .setPositiveButton("Refresh", new android.content.DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(android.content.DialogInterface d, int which) {
+                            manager.refresh(r);
+                        }
+                    })
+                    .setNeutralButton("Share as is", new android.content.DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(android.content.DialogInterface d, int which) {
+                            shareNow(r);
+                        }
+                    })
+                    .setNegativeButton("Cancel", null).show();
+            return;
+        }
+        shareNow(r);
+    }
+
+    /** The oldest fetch time among the live sections that answered; 0 when none did. */
+    private static long oldestLive(Report r) {
+        long oldest = 0;
+        for (com.atakmap.android.sitrep.section.Section s : com.atakmap.android.sitrep.section.Sections.all()) {
+            final Report.Answer a = r.answer(s.key);
+            if (!s.live || a == null || a.at <= 0
+                    || (a.state != Report.State.OK && a.state != Report.State.NOT_HERE))
+                continue;
+            if (oldest == 0 || a.at < oldest)
+                oldest = a.at;
+        }
+        return oldest;
+    }
+
+    /** {@code 14 days}, {@code 3 hours}. */
+    private static String age(long at) {
+        final long min = Math.max(0, (System.currentTimeMillis() - at) / 60_000L);
+        if (min < 120)
+            return min + " minutes";
+        if (min < 48 * 60)
+            return (min / 60) + " hours";
+        return (min / (24 * 60)) + " days";
+    }
+
+    private void shareNow(final Report r) {
         if (busy)
             return;
         if (r.loading() > 0) {
