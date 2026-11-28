@@ -125,10 +125,16 @@ map. It has a transparency slider, works anywhere on the globe, and asks the
 operator once, by name, before it touches nomads.ncep.noaa.gov. Contributed by
 Eric Muehlstein (takwerx/atmosphere#8, #9). Every raster layer (radar, rain,
 temperature) now drapes on the globe and stops at the horizon. It also adds a
-Clouds layer next to Smoke (all cloud, or the low, middle or high deck, hour by
-hour on the time strip, with the percent "Here"), and low, mid and high cloud in
-the point forecast when the source is Open-Meteo. Wind no longer asks NOAA for
-the same wind again on every settled map move.
+Clouds layer (all cloud, or the low, middle or high deck, hour by hour on the
+time strip, with the percent "Here"), and low, mid and high cloud in the point
+forecast when the source is Open-Meteo. Clouds and Satellite share a new Sky
+group. Air Temperature's height button names the height being drawn. Wind no
+longer asks NOAA for the same wind again on every settled map move. Earthquakes
+names the largest quake within 250 mi of the device as well as the largest in
+the world, and its ShakeMap rings have their own switch and a key giving each
+Roman numeral its plain number and what it feels like. A refused connection
+reads as a sentence, not the host's error, and address lookups work on
+FirstNet.
 0.24, for ATAK-CIV 5.6, 5.7 and 5.8: the Forecast page has a Show light
 button under the hourly table. It opens a bar of the day's light from midnight
 to midnight (night, the three twilights and day, the hours the moon is up, and
