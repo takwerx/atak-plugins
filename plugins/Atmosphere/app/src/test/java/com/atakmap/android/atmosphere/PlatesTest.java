@@ -60,6 +60,8 @@ public class PlatesTest {
             } else if (f.kind == Plates.OUTLINE) {
                 outlines++;
                 assertFalse(f.name.isEmpty());
+            } else if (f.kind == Plates.NAME) {
+                assertEquals("Point", f.geometry.getString("type"));
             } else {
                 orogens++;
                 assertEquals("Polygon", f.geometry.getString("type"));
@@ -85,6 +87,8 @@ public class PlatesTest {
         // ATAK draws a −180°→+180° segment the long way round the globe; one such
         // segment smears the whole Pacific. The asset must be pre-split.
         for (Plates.Feature f : Plates.parse(asset())) {
+            if (f.kind == Plates.NAME)
+                continue;
             final String type = f.geometry.getString("type");
             final JSONArray coords = f.geometry.getJSONArray("coordinates");
             if ("LineString".equals(type))
@@ -128,5 +132,32 @@ public class PlatesTest {
         assertTrue(doc.getString("model").contains("Bird"));
         assertTrue(doc.getString("source").contains("fraxen/tectonicplates"));
         assertTrue(doc.getString("source").contains("ODC-By"));
+    }
+
+    @Test
+    public void everyPlateGetsANameInsideIt() throws Exception {
+        assertEquals("Pacific Plate", Plates.plateName("Pacific (PA)"));
+        assertEquals("North American Plate", Plates.plateName("North America (NA)"));
+        double[] pacific = null, northAmerica = null;
+        int names = 0;
+        for (Plates.Feature f : Plates.parse(asset())) {
+            if (f.kind != Plates.NAME)
+                continue;
+            names++;
+            final org.json.JSONArray c = f.geometry.getJSONArray("coordinates");
+            final double[] at = { c.getDouble(1), c.getDouble(0) };
+            if ("Pacific Plate".equals(f.name))
+                pacific = at;
+            if ("North American Plate".equals(f.name))
+                northAmerica = at;
+        }
+        org.junit.Assert.assertTrue("names " + names, names >= 40);
+        // The Pacific's label lands in the Pacific, across or near the date line.
+        org.junit.Assert.assertTrue(java.util.Arrays.toString(pacific),
+                pacific != null && Math.abs(pacific[0]) < 40
+                        && (pacific[1] > 140 || pacific[1] < -110));
+        org.junit.Assert.assertTrue(java.util.Arrays.toString(northAmerica),
+                northAmerica != null && northAmerica[0] > 30 && northAmerica[0] < 75
+                        && northAmerica[1] > -130 && northAmerica[1] < -40);
     }
 }

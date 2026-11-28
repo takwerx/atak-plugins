@@ -232,6 +232,16 @@ final class AtmosphereFeatures {
      * <p>ATAK does not label a line feature from its name the way it labels a point,
      * so a LabelPointStyle in the composite is what puts text on a line.
      */
+    /**
+     * Text alone at a point, white on a dark plate, drawn out to
+     * {@code labelMaxResolution} meters per pixel: a name that is the feature, as a
+     * tectonic plate's name inside it.
+     */
+    static Style text(String label, double labelMaxResolution) {
+        return new LabelPointStyle(label, 0xFFFFFFFF, 0x99000000,
+                LabelPointStyle.ScrollMode.DEFAULT, 0f, 0, 0, 0f, false, labelMaxResolution);
+    }
+
     static Style stroke(String name, int color, float weight, boolean labelled) {
         final Style stroked = new BasicStrokeStyle(color, weight);
         if (!labelled || name == null || name.isEmpty())

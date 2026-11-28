@@ -46,6 +46,8 @@ public final class Plates {
     public static final int BOUNDARY = 0;
     public static final int OUTLINE = 1;
     public static final int OROGEN = 2;
+    /** A plate's name, placed inside it (operator, 2026-11-28: "nothing labels the actual zone only the border"). */
+    public static final int NAME = 3;
 
     /** Boundary class codes, PB2002's own, in legend order. */
     public static final String[] CLASSES = { "SUB", "OCB", "CCB", "OSR", "CRB", "OTF", "CTF" };
@@ -176,6 +178,140 @@ public final class Plates {
         } catch (Exception e) {
             // An unreadable document yields what was read before it broke; see load().
         }
+        out.addAll(names(out));
         return out;
+    }
+
+    private static final String[][] ADJECTIVE = { { "North America", "North American" },
+            { "South America", "South American" }, { "Africa", "African" },
+            { "Eurasia", "Eurasian" }, { "Australia", "Australian" },
+            { "Antarctica", "Antarctic" }, { "India", "Indian" }, { "Arabia", "Arabian" },
+            { "Somalia", "Somali" }, { "Philippine Sea", "Philippine Sea" } };
+
+    /** "Pacific (PA)" as a map reads it: "Pacific Plate", "North American Plate". */
+    public static String plateName(String raw) {
+        String n = raw == null ? "" : raw.replaceAll("\\s*\\([A-Za-z0-9]{1,4}\\)\\s*$", "").trim();
+        for (String[] a : ADJECTIVE)
+            if (a[0].equals(n))
+                n = a[1];
+        return n.isEmpty() ? "" : n + " Plate";
+    }
+
+    /**
+     * One name label per plate, inside its largest outline piece: the outline's
+     * area-weighted center, with longitudes unwrapped across the date line. A piece
+     * that circles a pole (Antarctica) is labeled at its mean latitude.
+     */
+    static List<Feature> names(List<Feature> features) {
+        final java.util.Map<String, double[]> best = new java.util.LinkedHashMap<>();
+        for (Feature f : features) {
+            if (f.kind != OUTLINE)
+                continue;
+            final String name = plateName(f.name);
+            if (name.isEmpty())
+                continue;
+            final double[] fixed = PLACED.get(name);
+            final double[] c = fixed != null ? new double[] { fixed[0], fixed[1], 1e12 }
+                    : center(f.geometry);
+            if (c == null)
+                continue;
+            final double[] have = best.get(name);
+            if (have == null || c[2] > have[2])
+                best.put(name, c);
+        }
+        final List<Feature> out = new ArrayList<>();
+        for (java.util.Map.Entry<String, double[]> e : best.entrySet()) {
+            try {
+                final JSONObject g = new JSONObject();
+                g.put("type", "Point");
+                g.put("coordinates", new JSONArray().put(e.getValue()[1]).put(e.getValue()[0]));
+                out.add(new Feature(NAME, "", e.getKey(), "", "", g));
+            } catch (Exception ignored) {
+                // a name that cannot be placed is left out
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The two plates whose outlines reach a pole and come open, split at the date
+     * line: their labels are placed by hand, in the middle of the land a crew knows.
+     */
+    private static final java.util.Map<String, double[]> PLACED = new java.util.HashMap<>();
+    static {
+        PLACED.put("North American Plate", new double[] { 48, -100 });
+        PLACED.put("Antarctic Plate", new double[] { -80, 20 });
+    }
+
+    /**
+     * {lat, lon, area} of a closed line or polygon's outer ring, or null; for a
+     * multi-line (an outline split at the date line), its largest closed piece.
+     */
+    static double[] center(JSONObject g) {
+        JSONArray ring = null;
+        final String type = g.optString("type", "");
+        final JSONArray coords = g.optJSONArray("coordinates");
+        if (coords == null)
+            return null;
+        if ("MultiLineString".equals(type)) {
+            double[] best = null;
+            for (int i = 0; i < coords.length(); i++) {
+                try {
+                    final JSONObject part = new JSONObject();
+                    part.put("type", "LineString");
+                    part.put("coordinates", coords.optJSONArray(i));
+                    final double[] c = center(part);
+                    if (c != null && (best == null || c[2] > best[2]))
+                        best = c;
+                } catch (Exception ignored) {
+                    // a bad piece is skipped
+                }
+            }
+            return best;
+        }
+        if ("LineString".equals(type))
+            ring = coords;
+        else if ("Polygon".equals(type))
+            ring = coords.optJSONArray(0);
+        if (ring == null || ring.length() < 4)
+            return null;
+        final int n = ring.length();
+        final double[] x = new double[n], y = new double[n];
+        double prev = Double.NaN;
+        for (int i = 0; i < n; i++) {
+            final JSONArray p = ring.optJSONArray(i);
+            if (p == null)
+                return null;
+            double lon = p.optDouble(0, Double.NaN);
+            final double lat = p.optDouble(1, Double.NaN);
+            if (Double.isNaN(lon) || Double.isNaN(lat))
+                return null;
+            if (!Double.isNaN(prev) && Math.abs(lon - prev) > 180)
+                lon += lon > prev ? -360 * Math.round((lon - prev) / 360)
+                        : 360 * Math.round((prev - lon) / 360);
+            x[i] = lon;
+            y[i] = lat;
+            prev = lon;
+        }
+        // Only a closed ring has a center; an open piece is left to PLACED.
+        if (Math.abs(x[n - 1] - x[0]) > 1e-6 || Math.abs(y[n - 1] - y[0]) > 1e-6)
+            return null;
+        double a = 0, cx = 0, cy = 0;
+        for (int i = 0; i < n - 1; i++) {
+            final double k = x[i] * y[i + 1] - x[i + 1] * y[i];
+            a += k;
+            cx += (x[i] + x[i + 1]) * k;
+            cy += (y[i] + y[i + 1]) * k;
+        }
+        if (Math.abs(a) < 1e-6)
+            return null;
+        a /= 2;
+        final double lat = cy / (6 * a);
+        double lon = cx / (6 * a);
+        if (Double.isNaN(lon) || Double.isInfinite(lon) || Double.isNaN(lat)
+                || Math.abs(lat) > 90)
+            return null;
+        lon = ((lon + 180) % 360 + 360) % 360 - 180;
+        return new double[] { lat, lon, Math.abs(a) };
     }
 }

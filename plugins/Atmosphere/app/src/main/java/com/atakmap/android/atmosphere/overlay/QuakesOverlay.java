@@ -45,6 +45,8 @@ public final class QuakesOverlay extends OutlookOverlay {
     private static final int MAX_SHAKEMAPS = 5;
     private static final double SHAKEMAP_MIN_MAG = 4.5;
     private static final double LABEL_MIN_MAG = -10;
+    /** Plate names draw out to a globe view: meters per pixel. */
+    private static final double PLATE_LABEL_MAX_RES = 40_000;
 
     /** The plates sub-layer's own preference; the layer's data never leaves the APK. */
     private static final String PREF_PLATES = "weather.layer.quakes.plates.on";
@@ -132,9 +134,11 @@ public final class QuakesOverlay extends OutlookOverlay {
                     color = Plates.color(f.cls);
                     if (!f.pair.isEmpty())
                         d.append(f.pair).append('\n');
-                    d.append("Class: ").append(label);
-                    if (!f.source.isEmpty())
-                        d.append("\nSource: ").append(f.source);
+                    d.append(label);
+                } else if (f.kind == Plates.NAME) {
+                    label = f.name;
+                    color = 0xFFFFFFFF;
+                    d.append("The ").append(f.name);
                 } else if (f.kind == Plates.OUTLINE) {
                     label = "Plate outline";
                     color = Plates.OUTLINE_COLOR;
@@ -366,6 +370,9 @@ public final class QuakesOverlay extends OutlookOverlay {
                 return new AtmosphereFeatures.Drawn("Plate boundaries", a.title, g,
                         AtmosphereFeatures.area(Plates.OROGEN_STROKE, 1f, Plates.OROGEN_FILL),
                         s);
+            if (f.kind == Plates.NAME)
+                return new AtmosphereFeatures.Drawn("Plate boundaries", a.title, g,
+                        AtmosphereFeatures.text(f.name, PLATE_LABEL_MAX_RES), s);
             final float weight = f.kind == Plates.OUTLINE ? 1.2f : Plates.weight(f.cls);
             return new AtmosphereFeatures.Drawn("Plate boundaries", a.title, g,
                     AtmosphereFeatures.stroke(a.title, a.color, weight, false), s);
