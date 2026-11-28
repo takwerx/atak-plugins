@@ -462,7 +462,7 @@ public final class AtmospherePane {
     private final LinearLayout temperatureLevelRows;
     private final android.widget.SeekBar temperatureTransparency;
     private final TextView temperatureTransparencyLabel;
-    private final ImageButton temperatureExpand;
+    private final Button temperatureExpand;
     private final Button temperatureToggle;
     private final TextView temperatureStatus;
     private RainOverlay temperature;
@@ -2646,10 +2646,24 @@ public final class AtmospherePane {
         }
     }
 
+    /**
+     * The button beside Air Temperature names the height being drawn, "Height: 18,000
+     * ft", and opens the heights, slider and units (operator, 2026-11-28: "instead of
+     * that arrow it needs to say set height ... show the current height in that box").
+     */
+    private void updateTemperatureHeightButton() {
+        if (temperature == null)
+            return;
+        final NomadsWind.Level[] all = com.atakmap.android.atmosphere.rain.NomadsTemperature.LEVELS;
+        final int i = Math.max(0, Math.min(all.length - 1, temperature.levelIndex()));
+        temperatureExpand.setText("Height: " + all[i].shortLabel(units == UnitSystem.METRIC));
+    }
+
     /** Light the height being drawn, and relabel the rungs in the operator's unit. */
     private void updateTemperatureLevel() {
         if (temperature == null)
             return;
+        updateTemperatureHeightButton();
         final NomadsWind.Level[] all = com.atakmap.android.atmosphere.rain.NomadsTemperature.LEVELS;
         final int picked = temperature.levelIndex();
         for (int i = 0; i < temperatureLevelRows.getChildCount(); i++) {
@@ -7255,7 +7269,7 @@ public final class AtmospherePane {
         temperatureToggle.setTextColor(pluginContext.getResources().getColor(
             temperatureOn ? R.color.state_on : R.color.state_off));
         temperatureExpand.setVisibility(temperatureOn ? View.VISIBLE : View.GONE);
-        temperatureExpand.setRotation(temperatureOpen ? 180f : 0f);
+        updateTemperatureHeightButton();
         temperatureSettings.setVisibility(temperatureOn && temperatureOpen ? View.VISIBLE : View.GONE);
         final boolean beachOn = beach != null && beach.isOn();
         beachToggle.setText(beachOn ? R.string.beach_on : R.string.beach_off);

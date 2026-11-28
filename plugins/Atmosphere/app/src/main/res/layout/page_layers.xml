@@ -604,12 +604,15 @@
                     android:layout_height="wrap_content"
                     android:text="@string/temperature_off" />
 
-                <ImageButton
+                <!-- Says what it opens: the height, slider and units (operator,
+                     2026-11-28: "instead of that arrow it needs to say set height", showing
+                     the height in use). Text set in code: "Height: 18,000 ft". -->
+                <Button
                     android:id="@+id/temperature_expand"
-                    style="@style/TakwerxIconButton"
-                    android:layout_width="44dp"
-                    android:contentDescription="@string/show_settings"
-                    android:src="@drawable/ic_expand"
+                    style="@style/TakwerxButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="4dp"
                     android:visibility="gone" />
             </LinearLayout>
 
