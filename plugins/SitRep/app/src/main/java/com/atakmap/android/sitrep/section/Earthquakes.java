@@ -52,6 +52,12 @@ public final class Earthquakes extends Section {
         int felt;
         /** PAGER estimated impact: green, yellow, orange or red; null when none. */
         String alert;
+        /** USGS event id, for the event's PAGER and ShakeMap; null when unusable. */
+        String id;
+        /** ShakeMap's strongest intensity anywhere; 0 when there is no ShakeMap. */
+        double mmi;
+        /** USGS's flag for a large quake in an ocean region (not a tsunami or an alert). */
+        boolean tsunami;
     }
 
     @Override
@@ -90,8 +96,8 @@ public final class Earthquakes extends Section {
             // said below in one line
         }
         try {
-            record = distinct(near(area, nearby, parse(Http.get(QUERY + box(area, reach(9, nearby))
-                    + "&orderby=magnitude&limit=300&minmagnitude=4&starttime=1900-01-01"))), RECORD);
+            record = hardestHere(distinct(near(area, nearby, parse(Http.get(QUERY + box(area, reach(9, nearby))
+                    + "&orderby=magnitude&limit=300&minmagnitude=4&starttime=1900-01-01"))), 60), RECORD);
         } catch (java.io.IOException e) {
             // said below in one line
         }
@@ -99,11 +105,27 @@ public final class Earthquakes extends Section {
         final String within = " near enough to be felt here";
         final StringBuilder v = new StringBuilder();
         v.append(recent.isEmpty() ? "None in 48 h" : recent.size() + " in 48 h");
-        final Quake top = largest(record);
+        final Quake top = record == null || record.isEmpty() ? null : record.get(0);
         if (top != null)
-            v.append("; largest on record ").append(mag(top)).append(" (").append(year(top.time)).append(")");
+            v.append("; strongest here on record ").append(mag(top)).append(" (").append(year(top.time)).append(")");
         final Result r = new Result(v.toString(),
                 recent.isEmpty() ? null : recent.size() + (recent.size() == 1 ? " quake" : " quakes") + " in 48 h");
+
+        // What the biggest recent quakes did here: PAGER and ShakeMap, for up to two.
+        for (Quake q : impactful(recent, month)) {
+            r.line(GROUP + "Shaking here: " + mag(q) + (q.place.isEmpty() ? "" : ", " + q.place) + ", "
+                    + new SimpleDateFormat("MMM d", Locale.US).format(new Date(q.time)));
+            List<String> more;
+            try {
+                more = QuakeImpact.lines(q, area);
+            } catch (java.io.IOException e) {
+                more = java.util.Collections.singletonList("  USGS shaking details not available now.");
+            }
+            if (more.isEmpty())
+                r.line("  USGS has no shaking estimate for this quake.");
+            for (String l : more)
+                r.line(l);
+        }
 
         r.line(GROUP + "Last 48 hours: " + recent.size());
         if (recent.isEmpty())
@@ -128,12 +150,14 @@ public final class Earthquakes extends Section {
         if (record == null)
             r.line("Largest on record: not available now.");
         else {
-            r.line(GROUP + "Biggest and most damaging since 1900: "
-                    + (record.isEmpty() ? "none of M4 or more" : record.size() + ", largest " + mag(top)));
+            r.line(GROUP + "Hardest shaking here since 1900: "
+                    + (record.isEmpty() ? "none of M4 or more" : mag(top) + " (" + year(top.time) + ")"));
             if (record.isEmpty())
                 r.line("  No quake of M4 or more on record" + within + ".");
             for (Quake q : record) {
                 r.line(row(q, area, true));
+                final int lv = QuakeImpact.level(shakingAt(q.mag, q.d / 1000));
+                r.line("    Estimated shaking here: " + QuakeImpact.SHAKING[lv] + " (" + QuakeImpact.ROMAN[lv] + ").");
                 final String impact = impact(q);
                 if (impact != null)
                     r.line("    " + impact);
@@ -157,7 +181,7 @@ public final class Earthquakes extends Section {
     static List<Quake> parse(String body) throws java.io.IOException {
         final JSONArray f;
         try {
-            f = new JSONObject(body).optJSONArray("features");
+            f = new JSONObject(QuakeImpact.clean(body)).optJSONArray("features");
         } catch (org.json.JSONException e) {
             throw new java.io.IOException("the earthquake feed is not valid JSON");
         }
@@ -176,7 +200,8 @@ public final class Earthquakes extends Section {
             q.time = p.optLong("time", 0);
             if (!(Math.abs(q.lat) <= 90) || !(Math.abs(q.lon) <= 180) || !(q.mag > -5 && q.mag < 11) || q.time <= 0)
                 continue;
-            final String place = p.isNull("place") ? "" : p.optString("place", "").replaceAll("\\s+", " ").trim();
+            final String place = p.isNull("place") ? ""
+                    : p.optString("place", "").replaceAll("[\\p{Cntrl}\\s]+", " ").trim();
             q.place = place.length() > 80 ? place.substring(0, 80) : place;
             final String url = p.isNull("url") ? "" : p.optString("url", "");
             q.url = url.startsWith("https://" + HOST + "/earthquakes/eventpage/") && url.length() < 200 ? url : null;
@@ -184,6 +209,10 @@ public final class Earthquakes extends Section {
             q.felt = Math.max(0, Math.min(10_000_000, p.optInt("felt", 0)));
             final String alert = p.isNull("alert") ? "" : p.optString("alert", "");
             q.alert = alert.matches("green|yellow|orange|red") ? alert : null;
+            final String id = e.optString("id", "");
+            q.id = id.matches("[a-z0-9]{2,30}") ? id : null;
+            q.mmi = p.isNull("mmi") ? 0 : Math.max(0, Math.min(12, p.optDouble("mmi", 0)));
+            q.tsunami = p.optInt("tsunami", 0) == 1;
             out.add(q);
         }
         return out;
@@ -224,7 +253,8 @@ public final class Earthquakes extends Section {
 
     /** The counting rule in words, for the report. */
     static final String RULE = "Counted where they can be felt: M3 within 30 mi, M4 within 60 mi, M5 within 120 mi, "
-            + "M6 within 250 mi, M7 and up within 400 mi; smaller ones within Nearby.";
+            + "M6 within 250 mi, M7 and up within 400 mi; smaller ones within Nearby. Shaking here for past quakes is "
+            + "estimated from magnitude and distance.";
 
     /**
      * The biggest and most damaging quakes, one per event, by USGS significance
@@ -273,6 +303,59 @@ public final class Earthquakes extends Section {
                 : Units.distance(q.d) + " " + area.directionTo(q.lat, q.lon) + " of the area";
         final String text = "  " + mag(q) + (q.place.isEmpty() ? "" : ", " + q.place) + "; " + when + "; " + where;
         return q.url == null ? text : link(text, q.url);
+    }
+
+    /**
+     * The quakes that shook this place hardest: by the shaking each most likely gave
+     * the area, then by USGS significance. A far M7 shakes Santa Monica less than
+     * Northridge 11 mi away did, though USGS rates it higher overall (operator,
+     * 2026-11-28).
+     */
+    static List<Quake> hardestHere(List<Quake> in, int max) {
+        final List<Quake> sorted = new ArrayList<>(in);
+        Collections.sort(sorted, new Comparator<Quake>() {
+            @Override
+            public int compare(Quake a, Quake b) {
+                final int c = Double.compare(shakingAt(b.mag, b.d / 1000), shakingAt(a.mag, a.d / 1000));
+                return c != 0 ? c : b.sig - a.sig;
+            }
+        });
+        return new ArrayList<>(sorted.subList(0, Math.min(max, sorted.size())));
+    }
+
+    /**
+     * Estimated intensity (MMI) at a distance from a quake: Atkinson and Wald (2007),
+     * the California intensity prediction equation, with R the distance in km from
+     * the area to the epicenter and its 14 km term. An estimate from magnitude and
+     * distance only; east of the Rockies shaking reaches farther than this says.
+     */
+    static double shakingAt(double mag, double km) {
+        final double r = Math.sqrt(km * km + 14 * 14);
+        final double lr = Math.log10(r), b = Math.max(0, Math.log10(r / 50));
+        final double m = mag - 6;
+        return 12.27 + 2.270 * m + 0.1304 * m * m - 1.30 * lr - 0.0007070 * r + 1.95 * b - 0.577 * mag * lr;
+    }
+
+    /**
+     * The recent quakes worth a "shaking here" look: ones USGS made a PAGER or a
+     * ShakeMap of intensity IV or more for, most significant first, at most two.
+     */
+    static List<Quake> impactful(List<Quake> recent, List<Quake> month) {
+        final List<Quake> all = new ArrayList<>(recent);
+        if (month != null)
+            for (Quake q : month) {
+                boolean seen = false;
+                for (Quake k : all)
+                    if (q.id != null && q.id.equals(k.id))
+                        seen = true;
+                if (!seen)
+                    all.add(q);
+            }
+        final List<Quake> out = new ArrayList<>();
+        for (Quake q : distinct(all, 10))
+            if (q.id != null && (q.alert != null || q.mmi >= 3.5) && out.size() < 2)
+                out.add(q);
+        return out;
     }
 
     /** The highest magnitude in a list; null for none. */

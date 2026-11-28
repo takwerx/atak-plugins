@@ -52,6 +52,13 @@ public class EarthquakesTest {
         assertEquals(30 * mi, Earthquakes.reach(3.0, nearby), 0.1);
     }
 
+    @Test
+    public void nearbyQuakeShookHarderThanAFarBigOne() {
+        // Santa Monica: Northridge M6.7 at 18.5 km about VII; El Mayor M7.2 at 353 km about III.
+        assertEquals("VII", QuakeImpact.ROMAN[QuakeImpact.level(Earthquakes.shakingAt(6.7, 18.5))]);
+        assertEquals("III", QuakeImpact.ROMAN[QuakeImpact.level(Earthquakes.shakingAt(7.2, 353))]);
+    }
+
     @Test(expected = java.io.IOException.class)
     public void notJsonIsAPlainFailure() throws Exception {
         Earthquakes.parse("<html>Request Rejected</html>");
