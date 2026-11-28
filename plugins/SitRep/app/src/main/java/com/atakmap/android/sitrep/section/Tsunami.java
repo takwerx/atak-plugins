@@ -31,20 +31,21 @@ public final class Tsunami extends Section {
     static final String NWS = "https://api.weather.gov/alerts/active?event=Tsunami%20Warning,Tsunami%20Advisory,Tsunami%20Watch";
     static final String RUNUPS = "https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/tsunamis/runups";
     static final String EVENTS = "https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/tsunamis/events/";
-    /** State tsunami hazard zone layers: state, layer, who publishes it. */
-    static final String[][] ZONES = {
-            { "CA", "https://gis.conservation.ca.gov/server/rest/services/CGS/IW_Tsunami_Hazard_Area/FeatureServer/0",
-                    "California Geological Survey" },
-            { "OR", "https://gis.dogami.oregon.gov/arcgis/rest/services/Public/OTGC1/MapServer/12", "Oregon DOGAMI" },
-            { "HI", "https://geodata.hawaii.gov/arcgis/rest/services/Hazards/MapServer/2", "Hawaii Statewide GIS" } };
+    /**
+     * The states' tsunami hazard zones as Atmosphere hosts them (one host, already
+     * probed on FirstNet): California CGS, Oregon DOGAMI, Hawaii Statewide GIS. Built
+     * by notes tools/build_tsunami_pack.py; 0.5-degree files listed in the manifest.
+     */
+    static final String ZONES = "https://mapdepot.takwerx.org/atmosphere/tsunami/";
     /** Run-ups count this far from the area: the coast beside a drawn inland edge. */
     static final double RUNUP_REACH_M = 20 * 1609.344;
     static final int RECORD = 5;
 
     public Tsunami() {
         super("tsunami", "Tsunami", true,
-                "NWS tsunami messages (National Tsunami Warning Center); state tsunami hazard zones (California Geological "
-                        + "Survey, Oregon DOGAMI, Hawaii Statewide GIS); NOAA NCEI Global Historical Tsunami Database run-ups.");
+                "NWS tsunami messages (National Tsunami Warning Center); state tsunami evacuation zones (California Geological "
+                        + "Survey, Oregon DOGAMI, Hawaii Statewide GIS, as Atmosphere hosts them); NOAA NCEI Global Historical "
+                        + "Tsunami Database run-ups.");
     }
 
     @Override
@@ -84,25 +85,46 @@ public final class Tsunami extends Section {
 
         // 2. The state hazard zone.
         Boolean inZone = null;
-        String zoneBy = null;
+        final Set<String> zoneBy = new LinkedHashSet<>(), kinds = new LinkedHashSet<>();
         final List<String> zoneNotes = new ArrayList<>();
-        for (String st : states) {
-            String[] layer = null;
-            for (String[] z : ZONES)
-                if (z[0].equals(st))
-                    layer = z;
-            if (layer == null) {
-                if ("WA".equals(st) || "AK".equals(st))
+        try {
+            final JSONObject man = new JSONObject(Http.get(ZONES + "tsunami.json"));
+            final Set<String> covered = strings(man.optJSONArray("states")), notCovered = strings(man.optJSONArray("notCovered"));
+            final Set<String> tiles = strings(man.optJSONArray("tiles"));
+            final double size = man.optDouble("tile", 0.5);
+            boolean mapped = false;
+            for (String st : states) {
+                if (covered.contains(st))
+                    mapped = true;
+                else if (notCovered.contains(st))
                     zoneNotes.add(name(st) + " publishes no tsunami hazard zone layer Sit Rep can read yet.");
-                continue;
             }
-            try {
-                final boolean hit = Esri.count(layer[1], "1=1", area) > 0;
-                inZone = (inZone != null && inZone) || hit;
-                zoneBy = layer[2];
-            } catch (java.io.IOException e) {
-                zoneNotes.add(layer[2] + " tsunami hazard zones: not available now.");
+            if (mapped && size > 0) {
+                inZone = false;
+                for (int y = (int) Math.floor(area.south / size); y <= (int) Math.floor(area.north / size); y++)
+                    for (int x = (int) Math.floor(area.west / size); x <= (int) Math.floor(area.east / size); x++) {
+                        final String key = x + "_" + y;
+                        if (!tiles.contains(key))
+                            continue;
+                        final JSONArray f = new JSONObject(Http.getGzip(ZONES + "tiles/" + key + ".json.gz")).optJSONArray("f");
+                        for (int i = 0; f != null && i < f.length(); i++) {
+                            final JSONObject z = f.optJSONObject(i);
+                            if (z == null || !touches(area, z.optJSONArray("g")))
+                                continue;
+                            inZone = true;
+                            final String a = z.optString("a", "");
+                            if (a.length() > 0 && a.length() < 60)
+                                zoneBy.add(a);
+                            final String k = z.optString("k", "");
+                            if (k.matches("local|distant|extreme"))
+                                kinds.add(k);
+                        }
+                    }
+                if (zoneBy.isEmpty())
+                    zoneBy.add("the state");
             }
+        } catch (java.io.IOException | org.json.JSONException e) {
+            zoneNotes.add("State tsunami hazard zones: not available now.");
         }
 
         // 3. Run-ups on record near the area: the highest per tsunami.
@@ -143,9 +165,17 @@ public final class Tsunami extends Section {
 
         if (inZone != null) {
             r.line(GROUP + "Hazard zone: " + (inZone ? "part of the area is in it" : "the area is outside it"));
-            r.line("  " + (inZone
-                    ? "Part of the area is in the tsunami hazard zone mapped by the " + zoneBy + ": know the way to high ground."
-                    : "No part of the area is in the tsunami hazard zone mapped by the " + zoneBy + "."));
+            if (inZone) {
+                r.line("  Part of the area is in the state's tsunami evacuation zone: know the way to high ground.");
+                if (kinds.contains("local"))
+                    r.line("  Local zone: a tsunami from a nearby quake can arrive in minutes; leave when the ground shakes.");
+                if (kinds.contains("distant"))
+                    r.line("  Distant zone: a tsunami from far away gives hours; follow official messages.");
+                if (kinds.contains("extreme"))
+                    r.line("  Extreme zone: flooded only in the largest tsunamis.");
+                r.line("  Mapped by: " + join(zoneBy) + ".");
+            } else
+                r.line("  No part of the area is in the state's tsunami evacuation zone.");
         }
         for (String n : zoneNotes)
             r.line(n);
@@ -160,12 +190,47 @@ public final class Tsunami extends Section {
                         + (u.source != null ? "; from " + u.source : "")
                         + (u.mag > 0 ? String.format(Locale.US, " (M%.1f)", u.mag) : "") + ".");
                 if (u.deaths > 0)
-                    r.line("    " + u.deaths + (u.deaths == 1 ? " death" : " deaths") + " from this tsunami.");
+                    r.line("    " + String.format(Locale.US, "%,d", u.deaths) + (u.deaths == 1 ? " death" : " deaths")
+                            + " from this tsunami.");
             }
             r.line("  " + recorded + (recorded == 1 ? " run-up" : " run-ups") + " on record in or near the area.");
         } else if (coastal)
             r.line("No tsunami run-up on record in or near the area.");
         return r;
+    }
+
+    /** Whether any ring of a hosted zone ({@code [[ring, hole...], ...]}, rings flat lon, lat) touches the area. */
+    static boolean touches(Area area, JSONArray polys) {
+        for (int i = 0; polys != null && i < polys.length(); i++) {
+            final JSONArray poly = polys.optJSONArray(i);
+            final JSONArray flat = poly == null ? null : poly.optJSONArray(0);
+            if (flat == null || flat.length() < 6 || flat.length() > 400_000)
+                continue;
+            final JSONArray ring = new JSONArray();
+            try {
+                for (int k = 0; k + 1 < flat.length(); k += 2)
+                    ring.put(new JSONArray().put(flat.optDouble(k)).put(flat.optDouble(k + 1)));
+            } catch (org.json.JSONException e) {
+                continue;   // a ring with a bad number
+            }
+            if (area.touches(ring))
+                return true;
+        }
+        return false;
+    }
+
+    private static Set<String> strings(JSONArray a) {
+        final Set<String> out = new LinkedHashSet<>();
+        for (int i = 0; a != null && i < a.length() && i < 10_000; i++)
+            out.add(a.optString(i, ""));
+        return out;
+    }
+
+    private static String join(Set<String> s) {
+        final StringBuilder b = new StringBuilder();
+        for (String x : s)
+            b.append(b.length() == 0 ? "" : ", ").append(x);
+        return b.toString();
     }
 
     /** One measured run-up: the water's height above sea level where it reached land. */
@@ -198,7 +263,10 @@ public final class Tsunami extends Section {
         final List<Runup> out = new ArrayList<>();
         for (int i = 0; items != null && i < items.length() && i < 5000; i++) {
             final JSONObject o = items.optJSONObject(i);
-            if (o == null || o.isNull("runupHt") || "y".equalsIgnoreCase(o.optString("doubtful")))
+            // NOAA's event validity: 4 definite, 3 probable, 2 questionable, 1 very
+            // doubtful, 0 erroneous (Newport Beach 1934, 12 m, was a 0). Only 3 and 4.
+            if (o == null || o.isNull("runupHt") || "y".equalsIgnoreCase(o.optString("doubtful"))
+                    || o.optInt("sourceEventValidity", 0) < 3)
                 continue;
             final Runup u = new Runup();
             u.height = o.optDouble("runupHt", Double.NaN);
