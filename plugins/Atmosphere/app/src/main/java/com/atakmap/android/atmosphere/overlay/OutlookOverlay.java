@@ -114,6 +114,12 @@ public abstract class OutlookOverlay {
     private boolean started, on, inFlight;
     /** The answers are in and the map is being drawn from them. */
     private volatile boolean drawing;
+    /**
+     * The failure of the request the layer cannot do without, held so that what is drawn
+     * beside it — the bundled plate boundaries, say — still goes up with the failure on the
+     * status line rather than a summary reading "none". Cleared as a refresh begins.
+     */
+    private volatile String failure;
     private long lastPoll;
     private int generation;
     private List<Area> areas = new ArrayList<>();
@@ -355,6 +361,15 @@ public abstract class OutlookOverlay {
     /** What the status says while the first answer is on its way, and on failure. */
     protected abstract String noun();
 
+    /**
+     * The status line when the request the layer cannot do without failed, over whatever
+     * is still drawn. The failure itself by default; a layer that draws something of its
+     * own beside the feed says so here. Worker thread.
+     */
+    protected String failedLine(String failure, List<Area> shown) {
+        return failure;
+    }
+
     /** How often every request is made again while on; half an hour unless the source moves faster. */
     protected long pollMs() {
         return POLL_MS;
@@ -569,6 +584,7 @@ public abstract class OutlookOverlay {
             return;
         lastPoll = now;
         inFlight = true;
+        failure = null;
         onRefreshStart();
         status(areas.isEmpty() ? fetchingWords() : updatingWords());
         // Asked all at once where the layer allows it, then read in order as before.
@@ -732,8 +748,14 @@ public abstract class OutlookOverlay {
                     return;
                 }
                 inFlight = false;
-                if (mine == generation && on)
-                    status(capitalize(noun()) + ": " + error);
+                if (mine == generation && on) {
+                    // The request this layer cannot do without failed. What is held stays
+                    // drawn, and a rebuild still goes through so that anything the layer
+                    // draws beside the feed — the bundled plate boundaries — is on the map
+                    // with no network at all. The status line carries the failure.
+                    failure = capitalize(noun()) + ": " + error;
+                    rebuild(mine);
+                }
                 onRefreshDone();
             }
         };
@@ -753,7 +775,6 @@ public abstract class OutlookOverlay {
     private void rebuild(final int mine) {
         drawing = true;
         final List<Area> snapshot = new ArrayList<>(areas);
-        snapshot.addAll(extraAreas());
         worker.execute(new Runnable() {
             @Override
             public void run() {
@@ -761,6 +782,9 @@ public abstract class OutlookOverlay {
                     drawing = false;
                     return;
                 }
+                // On the worker: a layer may read a bundled file here the first time it
+                // draws, which is not work for the thread the pane answers on.
+                snapshot.addAll(extraAreas());
                 final List<AtmosphereFeatures.Drawn> drawn = new ArrayList<>();
                 final List<Area> drawnAreas = new ArrayList<>();
                 final List<Geometry> drawnShapes = new ArrayList<>();
@@ -796,7 +820,8 @@ public abstract class OutlookOverlay {
                     Log.w(tag, "could not draw the group labels", e);
                 }
                 features.rewrite(drawn);
-                final String line = summary(snapshot);
+                final String held = failure;
+                final String line = held != null ? failedLine(held, snapshot) : summary(snapshot);
                 mapView.post(new Runnable() {
                     @Override
                     public void run() {

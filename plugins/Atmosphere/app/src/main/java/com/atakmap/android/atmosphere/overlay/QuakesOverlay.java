@@ -426,6 +426,16 @@ public final class QuakesOverlay extends OutlookOverlay {
     }
 
     @Override
+    protected String failedLine(String failure, List<Area> shown) {
+        if (!platesOn())
+            return failure;
+        // The feed is gone, but the plates are in the APK and are on the map: say so,
+        // so the line never reads as though the world went quiet.
+        return failure + "\nPlate boundaries drawn from the bundled PB2002 model; nothing"
+                + " fetched.";
+    }
+
+    @Override
     protected String noun() {
         return "earthquakes";
     }

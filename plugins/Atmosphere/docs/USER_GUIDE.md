@@ -511,8 +511,9 @@ minutes.
 Under **Context**, the **Plate boundaries** button draws the tectonic plates
 beneath the quakes: the PB2002 model (Peter Bird, 2003), the standard digital
 model of the plate boundaries, every boundary colored by what it does —
-subduction zones red, spreading ridges green, transform faults cyan and amber,
-convergent boundaries blue — with the plate outlines in white and the orogens,
+subduction zones red, convergent boundaries orange, spreading ridges green and
+continental rifts a lighter green, transform faults yellow and amber — with the
+plate outlines in white and the orogens,
 the regions deforming too broadly for a single line, as a faint amber wash. The
 key appears under the button while it is on. Tap a line for the plate pair, the
 boundary class and the model's source for that segment. A string of quakes along
