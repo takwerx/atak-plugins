@@ -177,8 +177,7 @@ public final class Http {
         try {
             raw.connect(new java.net.InetSocketAddress(v4, port), CONNECT_TIMEOUT_MS);
             raw.setSoTimeout(READ_TIMEOUT_MS);
-            s = (javax.net.ssl.SSLSocket) ((javax.net.ssl.SSLSocketFactory) javax.net.ssl.SSLSocketFactory.getDefault())
-                    .createSocket(raw, host, port, true);
+            s = (javax.net.ssl.SSLSocket) Trust.factory().createSocket(raw, host, port, true);
             if (android.os.Build.VERSION.SDK_INT >= 24) {
                 final javax.net.ssl.SSLParameters p = s.getSSLParameters();
                 p.setServerNames(java.util.Collections.<javax.net.ssl.SNIServerName>singletonList(
@@ -254,6 +253,8 @@ public final class Http {
         InputStream in = null;
         try {
             conn = (HttpsURLConnection) parsed.openConnection();
+            // Android's roots plus GlobalSign R46 (Socrata portals on Android 12 and older).
+            conn.setSSLSocketFactory(Trust.factory());
             conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
             conn.setReadTimeout(READ_TIMEOUT_MS);
             conn.setInstanceFollowRedirects(false);
