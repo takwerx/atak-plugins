@@ -3,7 +3,7 @@
 
 #show: userguide.with(
    plugin-name: "Atmosphere",
-   plugin-version: "0.26",
+   plugin-version: "0.27",
    platform: "ATAK",
    platform-version: "5.8.0",
 )
