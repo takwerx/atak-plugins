@@ -1,10 +1,10 @@
 ATAK Plugin — Atmosphere
 
-**Download Atmosphere 0.24** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Atmosphere 0.27** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/atmosphere/releases/download/v0.24/ATAK-Plugin-Atmosphere-0.24--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v0.24/ATAK-Plugin-Atmosphere-0.24--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v0.24/ATAK-Plugin-Atmosphere-0.24--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/atmosphere/releases/download/v0.27/ATAK-Plugin-Atmosphere-0.27--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v0.27/ATAK-Plugin-Atmosphere-0.27--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v0.27/ATAK-Plugin-Atmosphere-0.27--5.8.0-civ-release.apk
 
 All releases: https://github.com/takwerx/atmosphere/releases
 
@@ -40,7 +40,7 @@ Capabilities:
     their readings graded by sea state, the nearest tide and current
     predictions, and the coastal or offshore waters forecast for their zone.
   - Map layers: radar and modeled wind with a time scrubber; forecast smoke and
-    the EPA's air quality; the SPC fire weather outlook and the WPC excessive
+    forecast clouds (all, low, middle or high, hour by hour); the EPA's air quality; the SPC fire weather outlook and the WPC excessive
     rainfall outlook, one day at a time; modeled flooded ground now or for the
     next five days and the streams running high, with the flows behind a tap
     (both experimental services, and labeled so); the beach forecast by rip
@@ -71,6 +71,10 @@ Capabilities:
     behind a tap; live fuels, dead fuels or both, 30 days to a year back.
   - The wind as a heat map: the speed the streaks are drawn from as a colored
     field under them, in the same bands as the key, with one switch.
+  - Air Temperature: the NOAA GFS model's temperature near the ground or at a
+    height (2,500 to 34,000 ft, the freezing level a tap away), shaded in
+    five-degree bands in °F or °C, each patch of a band named in its own
+    color on the map, with a transparency slider.
   - Storms after the fact: every storm report the NWS offices logged in the
     last three days (tornado, wind, hail, flood, rain, snow, landslide), and
     the tornado paths survey teams have walked in the last year, each line in
@@ -112,6 +116,32 @@ Capabilities:
 _________________________________________________________________
 STATUS
 
+0.27, for ATAK-CIV 5.6, 5.7 and 5.8: a new Air Temperature layer under Wind. It
+shows the NOAA GFS model's temperature for the current model hour, near the
+ground or at 2,500, 5,000, 10,000, 18,000, 30,000 or 34,000 ft, shaded in
+five-degree bands in the units the plugin is set to (°F or °C). Each patch of a
+band in view carries a pill in the band's color naming it, so the key is on the
+map. It has a transparency slider, works anywhere on the globe, and asks the
+operator once, by name, before it touches nomads.ncep.noaa.gov. Contributed by
+Eric Muehlstein (takwerx/atmosphere#8, #9). Every raster layer (radar, rain,
+temperature) now drapes on the globe and stops at the horizon. It also adds a
+Clouds layer (all cloud, or the low, middle or high deck, hour by hour on the
+time strip, with the percent "Here"), and low, mid and high cloud in the point
+forecast when the source is Open-Meteo. Clouds and Satellite share a new Sky
+group, with Terrain Shade: the ground the terrain hides from the sun, at any day
+and time (date and time pickers, a slider across the day, hour and 15-minute steps), worked out on the device from ATAK's elevation data. Air Temperature's height button names the height being drawn. Wind no
+longer asks NOAA for the same wind again on every settled map move. Earthquakes
+names the largest quake within 250 mi of the device as well as the largest in
+the world, and its ShakeMap rings have their own switch and a key giving each
+Roman numeral its plain number and what it feels like. Plate boundaries
+(PB2002), off by default under Earthquakes, draw with no network; contributed by Eric Muehlstein (takwerx/atmosphere#12, #13).
+A quake's details page carries USGS PAGER when USGS ran it: people and expected
+damage per intensity, the places shaken hardest, and a link to the PAGER report.
+Tsunami Hazard Zones, in the Ocean group, draws the California, Oregon and Hawaii
+tsunami evacuation zones, kept on the device for use with no network. A refused connection
+reads as a sentence, not the host's error, and address lookups work on
+FirstNet. (0.25 and 0.26 were signed for ATAK 5.8 only, to take the manual's
+map pictures, and were never released.)
 0.24, for ATAK-CIV 5.6, 5.7 and 5.8: the Forecast page has a Show light
 button under the hourly table. It opens a bar of the day's light from midnight
 to midnight (night, the three twilights and day, the hours the moon is up, and
@@ -220,7 +250,7 @@ PORTS REQUIRED
     geo.weather.gc.ca               radar over Canada (Environment Canada)
     api.rainviewer.com              radar everywhere else, the frame list
     tilecache.rainviewer.com        and its tiles (RainViewer's composite)
-    nomads.ncep.noaa.gov            model wind, smoke, wave and rain files
+    nomads.ncep.noaa.gov            model wind, smoke, cloud, wave, rain and air temperature files
     nowcoast.noaa.gov               sea surface temperature
     maps.water.noaa.gov             flooded ground, streams running high
     api.water.noaa.gov              river gauges and their forecasts

@@ -1,12 +1,12 @@
 # Atmosphere for ATAK — User Guide
 
-**Version 0.24 · takwerx**
+**Version 0.27 · takwerx**
 
-**Download Atmosphere 0.24** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Atmosphere 0.27** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/atmosphere/releases/download/v0.24/ATAK-Plugin-Atmosphere-0.24--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v0.24/ATAK-Plugin-Atmosphere-0.24--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v0.24/ATAK-Plugin-Atmosphere-0.24--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/atmosphere/releases/download/v0.27/ATAK-Plugin-Atmosphere-0.27--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v0.27/ATAK-Plugin-Atmosphere-0.27--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v0.27/ATAK-Plugin-Atmosphere-0.27--5.8.0-civ-release.apk
 
 All releases: https://github.com/takwerx/atmosphere/releases
 
@@ -91,7 +91,11 @@ old the reading is.
 - **Now**: temperature, humidity, the 20-foot wind and where it is from, gusts,
   mixing height, transport wind, wet bulb globe temperature and the chance of
   rain; under them the sky cover, sunrise, sunset and the moon. An element the
-  forecast office does not issue says so.
+  forecast office does not issue says so. With **Open-Meteo** as the forecast
+  source the readout also shows low, mid and high cloud, each as a percent of
+  its own layer (low is below about 6,500 ft, high is above about 20,000 ft).
+  The NWS forecast has the total sky cover only. In **Next hours** each layer
+  is a button of its own.
 - **Next hours**: the next day and a half as a line, one value at a time; the
   buttons under it pick which. **Show hourly table** opens the whole table.
 - **Show light**: the light for the point, one day at a time (the arrows step
@@ -167,10 +171,11 @@ opening the plugin.
 |---|---|---|
 | | Spot Weather Forecast | Every open spot forecast request, with the office's forecast behind a tap |
 | | Weather Stations | The stations around you, wind barb and readings, colored against the Red Flag criteria for their zone; in California, the utilities' stations too |
-| Wind | Radar | The NWS radar mosaics over the US, Environment Canada's over Canada, and RainViewer's composite of the world's public radars everywhere else, whichever the map is over, with a time scrubber, Play to loop the last two hours and see which way the cells move, and a transparency slider |
-| Wind | Satellite | The newest GOES picture, infrared (day and night) or visible; reaches the open ocean where no radar does |
-| Wind | Rain | The model's rain rate, light to violent, hour by hour for five days with the rate "Here"; a forecast, not radar |
+| Wind | Air Temperature | NOAA GFS estimated air temperature for the current model hour, near the ground or at a height you pick (2,500 ft to 34,000 ft, the standard pressure surfaces, so the freezing level is a tap away), shaded in five-degree bands (°F or °C, whichever the units are set to); each patch of a band in view carries a pill in its color naming the band ("65–70 °F"), so the key is on the map; a transparency slider; works anywhere on the globe, a continent at a time |
 | Wind | Wind | The forecast wind as moving streaks colored by speed, or as a heat map under them in the same colors, with a time scrubber, heights to the jet stream, and the wind "Here". Runs together with Radar; the heat map and Radar take turns |
+| Sky | Clouds | NOAA's forecast of how much of the sky is covered, hour by hour on the same time strip as the wind: all cloud, or the low, middle or high deck on its own, drawn white thinning to gray, with the percent and a word ("mostly cloudy") "Here". Works anywhere in the world, not only the lower 48. A view wider than about 60 by 40 degrees is drawn for its middle |
+| Sky | Satellite | The newest GOES picture, infrared (day and night) or visible; reaches the open ocean where no radar does |
+| Sky | Terrain Shade | The ground the terrain hides from the sun, at any day and time (date and time pickers, a slider across the day, and steps of an hour or 15 minutes): darkest behind ridges, lighter on slopes turned away from the sun, clear where the sun reaches; worked out on the device from ATAK's elevation data, no network. Shaded ground stays cooler and its fuels damper |
 | Storms | Storm Reports | Every report the NWS offices logged in the last 24, 48 or 72 hours: tornado, wind, hail, flood, rain, snow and ice, landslide; the type and size in the pill, the remarks behind a tap |
 | Storms | Tornado Paths | The tracks NWS survey teams walked in the last 2 days, 7 days, 30 days or year, each line in its EF rating's color with a pill at the touchdown; length, width, peak wind, injuries, deaths and the survey behind a tap |
 | Fire | Fire Weather Outlook | Elevated, critical and extreme areas and dry thunderstorms, Day 1, 2, 3 or all; from Day 3 as a chance of critical |
@@ -182,6 +187,8 @@ opening the plugin.
 | Fire | PSPS | California's Public Safety Power Shutoffs: counties warned, circuits watched, areas shut off, by utility |
 | Fire | Smoke | Forecast smoke at the ground or through the whole sky, with the amount "Here"; the same forecast at every zoom, so the smoke keeps its shape as you zoom |
 | Fire | Air Quality | The EPA's air quality areas and the index "Here" |
+| Rain and rivers | Radar | The NWS radar mosaics over the US, Environment Canada's over Canada, and RainViewer's composite of the world's public radars everywhere else, whichever the map is over, with a time scrubber, Play to loop the last two hours and see which way the cells move, and a transparency slider |
+| Rain and rivers | Rain | The model's rain rate, light to violent, hour by hour for five days with the rate "Here"; a forecast, not radar |
 | Rain and rivers | Flash Flood Outlook | Excessive rainfall areas for three days, marginal to high |
 | Rain and rivers | River Gauges | Gauges colored by flood category; stage, flow and hydrograph behind a tap |
 | Rain and rivers | Flooded Ground | Where the river model puts water over the banks, now or at the worst of the next 5 days (experimental) |
@@ -196,6 +203,7 @@ opening the plugin.
 | Ocean | Beach Forecast | Beach areas colored by rip current risk |
 | Ocean | Sea Temperature | Sea surface temperature as a picture |
 | Ocean | Hurricanes | Active storms: track, cone, wind fields, advisory; a storm NHC no longer forecasts shows only where it is |
+| Ocean | Tsunami Hazard Zones | Where the states plan tsunami evacuations: California's hazard area, Oregon's local and distant zones, Hawaii's evacuation and extreme zones; evacuation zones red-orange, distant and extreme yellow; kept on the device for use with no network. A planning map, not a warning (IPAWS Alerts draws tsunami warnings). Washington and Alaska are not in yet |
 | Snow | Avalanche | Forecast zones by danger rating, travel advice behind a tap |
 | Snow | Snow Stations | Mountain snow stations: depth, water equivalent, temperature |
 | Snow | Snow Depth | The daily snow analysis as a picture |
@@ -211,6 +219,11 @@ opening the plugin.
 <td><img src="screenshots/22_wind.jpg" width="420"><br>Wind around the same hurricane</td></tr>
 <tr><td><img src="screenshots/32_rain.jpg" width="420"><br>Rain, the model's forecast, where no radar reaches</td>
 <td><img src="screenshots/24_firewx.jpg" width="420"><br>Fire weather outlook, Day 2 Elevated</td></tr>
+<tr><td><img src="screenshots/124_temperature_conus.jpg" width="420"><br>Air Temperature over California near the ground, each band named on its patch, with the Height button and the heights to pick from</td>
+<td><img src="screenshots/125_temperature_globe.jpg" width="420"><br>Air Temperature from a hemisphere away: the picture drapes on the globe and stops at the horizon</td></tr>
+<tr><td><img src="screenshots/136_clouds_map.jpg" width="420"><br>Clouds over the Great Lakes, all decks, with the key and the cover "Here"</td>
+<td><img src="screenshots/142_terrain_shade_map.jpg" width="420"><br>Terrain Shade in the San Bernardino Mountains at 3:15 PM, with the time controls</td></tr>
+<tr><td><img src="screenshots/143_terrain_shade_controls.png" width="420"><br>Terrain Shade: date and time pickers, the slider across the day, and the step buttons</td><td></td></tr>
 <tr><td><img src="screenshots/26_smoke.jpg" width="420"><br>Smoke at the ground</td>
 <td><img src="screenshots/30_flash_flood.jpg" width="420"><br>Flash flood outlook, Day 2</td></tr>
 <tr><td><img src="screenshots/36_flooded_ground.jpg" width="420"><br>Flooded ground along a river at major flood</td>
@@ -219,6 +232,8 @@ opening the plugin.
 <td><img src="screenshots/125_floodzones_key.png" width="420"><br>FEMA Flood Zones: the map key</td></tr>
 <tr><td><img src="screenshots/129_floodzones_map.jpg" width="420"><br>FEMA Flood Zones at Solvang: the floodway (red), the 1% and 0.2% zones</td>
 <td><img src="screenshots/128_damareas_map.jpg" width="420"><br>Dam Failure Areas: Gibraltar's flood down the Santa Ynez River into Lake Cachuma</td></tr>
+<tr><td><img src="screenshots/140_tsunami_map.jpg" width="420"><br>Tsunami Hazard Zones: California's hazard area along Long Beach and around Catalina</td>
+<td><img src="screenshots/141_tsunami_settings.png" width="420"><br>Tsunami Hazard Zones: the zoom it draws at, and the key</td></tr>
 <tr><td><img src="screenshots/126_damareas_row.png" width="420"><br>Dam Failure Areas: the dams in view, the zoom they draw at, the map key</td>
 <td><img src="screenshots/127_damareas_details.png" width="420"><br>Dam Failure Areas: a tap says where the dam is and which failures flood that point</td></tr>
 <tr><td><img src="screenshots/42_waves.jpg" width="420"><br>Waves: sea state and swell</td>
@@ -486,15 +501,41 @@ past hour, day, week or month (the month feed carries M2.5 and up only); the sec
 row, **Magnitude**, picks All, M1+, M2.5+ or M4.5+, M2.5+ on a new
 install. For up to five of the largest quakes of M4.5 or more, the ShakeMap's
 intensity contours are drawn in USGS's intensity colors with their Roman
-numeral, VI "Strong" and so on. Tap a quake for the magnitude and its type, the
+numeral, VI "Strong" and so on. The numeral is how hard the ground shook at
+that place, not the magnitude. **Shaking rings ON / OFF** under the key turns
+the rings on and off, and its own key lists each numeral with its plain
+number (V / 5), its color and what it feels like. Tap a quake for the magnitude and its type, the
 place, the time and how long ago, the depth, how many people reported feeling
-it and how hard, the PAGER impact level, whether USGS flagged a tsunami, whether
-a seismologist has reviewed it, and the USGS event page. Worldwide, every five
-minutes.
+it and how hard, the PAGER impact level, whether the tsunami warning centers
+review it, whether a seismologist has reviewed it, and the USGS event page.
+Worldwide, every five minutes.
+
+When USGS ran PAGER for a quake, the details page adds the PAGER section above
+the links: the alert level, how many people were in each intensity and the
+damage expected there, the places with the strongest shaking, the buildings in
+the region, a past quake nearby, and a link to USGS's one-page PAGER report. A
+tsunami line means the warning centers review the quake, not that a tsunami is
+coming; check tsunami.gov for any message.
 
 <img src="screenshots/100_quakes_layer_block.png" width="420"> <img src="screenshots/104_quakes_map.jpg" width="420">
 
-<img src="screenshots/105_quake_details.png" width="420">
+<img src="screenshots/105_quake_details.png" width="420"> <img src="screenshots/139_pager_details.png" width="420">
+
+Under **Context**, the **Plate boundaries** button draws the tectonic plates
+beneath the quakes: the PB2002 model (Peter Bird, 2003), the standard digital
+model of the plate boundaries, every boundary colored by what it does —
+subduction zones red, convergent boundaries orange, spreading ridges green and
+continental rifts a lighter green, transform faults yellow and amber — with the
+plate outlines in white, each plate named inside it, and the collision zones
+(wide areas where plates crumple into mountains, such as Tibet) as a faint amber
+wash. The
+key appears under the button while it is on. Tap a line for the plate pair, the
+boundary class. A string of quakes along
+a boundary explains itself; a quake far from every line stands out for the same
+reason. It draws with no network. Off on a new install. Boundary positions are
+approximate, to tens of kilometers, not survey data.
+
+<img src="screenshots/137_plates_map.jpg" width="420"> <img src="screenshots/138_plates_key.png" width="420">
 
 ## 10. Rain Totals and Rain Gauges
 

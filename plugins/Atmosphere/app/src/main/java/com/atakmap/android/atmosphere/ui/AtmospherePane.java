@@ -57,6 +57,8 @@ import com.atakmap.android.atmosphere.overlay.HighFlowOverlay;
 import com.atakmap.android.atmosphere.overlay.FloodedGroundOverlay;
 import com.atakmap.android.atmosphere.overlay.FloodZoneOverlay;
 import com.atakmap.android.atmosphere.overlay.DamAreaOverlay;
+import com.atakmap.android.atmosphere.overlay.TsunamiZoneOverlay;
+import com.atakmap.android.atmosphere.overlay.TerrainShadeOverlay;
 import com.atakmap.android.atmosphere.overlay.SatelliteOverlay;
 import com.atakmap.android.atmosphere.overlay.SnowOverlay;
 import com.atakmap.android.atmosphere.overlay.SstOverlay;
@@ -81,10 +83,12 @@ import com.atakmap.android.atmosphere.overlay.WaveOverlay;
 import com.atakmap.android.atmosphere.overlay.RainOverlay;
 import com.atakmap.android.atmosphere.waves.NomadsWaves;
 import com.atakmap.android.atmosphere.rain.NomadsRain;
+import com.atakmap.android.atmosphere.overlay.CloudOverlay;
 import com.atakmap.android.atmosphere.overlay.SmokeOverlay;
 import com.atakmap.android.atmosphere.overlay.TropicalOverlay;
 import com.atakmap.android.atmosphere.overlay.WindScaleView;
 import com.atakmap.android.atmosphere.overlay.WindOverlay;
+import com.atakmap.android.atmosphere.cloud.NomadsCloud;
 import com.atakmap.android.atmosphere.smoke.NomadsSmoke;
 import com.atakmap.android.atmosphere.wind.NomadsWind;
 import com.atakmap.android.atmosphere.plugin.R;
@@ -155,6 +159,7 @@ public final class AtmospherePane {
     private RainOverlay rain;
     private int rainHours;
     private static final String PREF_SMOKE_OPEN = "weather.smoke.open";
+    private static final String PREF_CLOUD_OPEN = "weather.clouds.open";
     private static final String PREF_AIR_OPEN = "weather.air.open";
     private static final String PREF_STATIONS_OPEN = "weather.layers.stations.open";
     private static final String PREF_GAUGES_OPEN = "weather.layers.gauges.open";
@@ -328,8 +333,12 @@ public final class AtmospherePane {
     private final Button quakesToggle;
     private final TextView quakesStatus;
     private final LinearLayout quakesLegend;
+    private final Button quakesShaking;
+    private final LinearLayout quakesShakingLegend;
     private final LinearLayout quakesDayRow;
     private final LinearLayout quakesChoiceRow;
+    private final Button platesToggle;
+    private final LinearLayout platesLegend;
     private QuakesOverlay quakes;
     private boolean quakesOpen = true;
     private static final String PREF_FUEL_OPEN = "weather.fuel.open";
@@ -427,6 +436,42 @@ public final class AtmospherePane {
     private final TextView damareasGateText;
     private DamAreaOverlay damareas;
     private boolean damareasOpen = true;
+    private static final String PREF_TSUNAMI_OPEN = "weather.tsunami.open";
+    private final LinearLayout tsunamiSettings;
+    private final ImageButton tsunamiExpand;
+    private final Button tsunamiToggle;
+    private final TextView tsunamiStatus;
+    private final LinearLayout tsunamiLegend;
+    private final LinearLayout tsunamiGateRow;
+    private final TextView tsunamiGateText;
+    private TsunamiZoneOverlay tsunami;
+    private boolean tsunamiOpen = true;
+    private static final String PREF_SHADE_OPEN = "weather.shade.open";
+    private final LinearLayout shadeSettings;
+    private final ImageButton shadeExpand;
+    private final Button shadeToggle;
+    private final TextView shadeStatus;
+    private final TextView shadeTime;
+    private final Button shadeNow;
+    private final Button shadeBack;
+    private final Button shadeForward;
+    private final Button shadeBackHour;
+    private final Button shadeForwardHour;
+    private final Button shadeDate;
+    private final android.widget.SeekBar shadeSlider;
+    private final LinearLayout shadeLegend;
+    private TerrainShadeOverlay shade;
+    private boolean shadeOpen = true;
+    private int pendingShadeSteps;
+    private final Runnable shadeSettle = new Runnable() {
+        @Override
+        public void run() {
+            if (shade != null) {
+                shade.setSteps(pendingShadeSteps);
+                showShadeTime();
+            }
+        }
+    };
     private static final String PREF_SATELLITE_OPEN = "weather.satellite.open";
     private final LinearLayout satelliteSettings;
     private final ImageButton satelliteExpand;
@@ -451,6 +496,17 @@ public final class AtmospherePane {
     private final LinearLayout sstLegend;
     private SstOverlay sst;
     private boolean sstOpen = true;
+    private static final String PREF_TEMPERATURE_OPEN = "weather.temperature.open";
+    private final LinearLayout temperatureSettings, temperatureLegend;
+    private final WindScaleView temperatureScale;
+    private final LinearLayout temperatureLevelRows;
+    private final android.widget.SeekBar temperatureTransparency;
+    private final TextView temperatureTransparencyLabel;
+    private final Button temperatureExpand;
+    private final Button temperatureToggle;
+    private final TextView temperatureStatus;
+    private RainOverlay temperature;
+    private boolean temperatureOpen = true;
     private static final String PREF_SNOTEL_OPEN = "weather.snotel.open";
     private final LinearLayout snotelSettings;
     private final ImageButton snotelExpand;
@@ -511,6 +567,15 @@ public final class AtmospherePane {
     private boolean smokeOpen = true;
     private SmokeOverlay smoke;
     private int smokeHours;
+    private final Button cloudToggle;
+    private final ImageButton cloudExpand;
+    private final LinearLayout cloudSettings;
+    private final WindScaleView cloudScale;
+    private final TextView cloudReading;
+    private final LinearLayout cloudLayerRow;
+    private boolean cloudOpen = true;
+    private CloudOverlay clouds;
+    private int cloudHours;
     private final Button airToggle;
     private final ImageButton airExpand;
     private final LinearLayout airSettings;
@@ -994,8 +1059,21 @@ public final class AtmospherePane {
         quakesToggle = find(R.id.quakes_toggle);
         quakesStatus = find(R.id.quakes_status);
         quakesLegend = find(R.id.quakes_legend);
+        quakesShaking = find(R.id.quakes_shaking);
+        quakesShakingLegend = find(R.id.quakes_shaking_legend);
+        quakesShaking.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (quakes == null)
+                    return;
+                quakes.setShaking(!quakes.isShakingOn());
+                updateShakingSwitch();
+            }
+        });
         quakesDayRow = find(R.id.quakes_day_row);
         quakesChoiceRow = find(R.id.quakes_choice_row);
+        platesToggle = find(R.id.plates_toggle);
+        platesLegend = find(R.id.plates_legend);
         fuelSettings = find(R.id.fuel_settings);
         fuelExpand = find(R.id.fuel_expand);
         fuelToggle = find(R.id.fuel_toggle);
@@ -1063,6 +1141,26 @@ public final class AtmospherePane {
         damareasLegend = find(R.id.damareas_legend);
         damareasGateRow = find(R.id.damareas_gate_row);
         damareasGateText = find(R.id.damareas_gate_text);
+        tsunamiSettings = find(R.id.tsunami_settings);
+        tsunamiExpand = find(R.id.tsunami_expand);
+        tsunamiToggle = find(R.id.tsunami_toggle);
+        tsunamiStatus = find(R.id.tsunami_status);
+        tsunamiLegend = find(R.id.tsunami_legend);
+        tsunamiGateRow = find(R.id.tsunami_gate_row);
+        tsunamiGateText = find(R.id.tsunami_gate_text);
+        shadeSettings = find(R.id.shade_settings);
+        shadeExpand = find(R.id.shade_expand);
+        shadeToggle = find(R.id.shade_toggle);
+        shadeStatus = find(R.id.shade_status);
+        shadeTime = find(R.id.shade_time);
+        shadeNow = find(R.id.shade_now);
+        shadeBack = find(R.id.shade_back);
+        shadeForward = find(R.id.shade_forward);
+        shadeBackHour = find(R.id.shade_back_hour);
+        shadeForwardHour = find(R.id.shade_forward_hour);
+        shadeDate = find(R.id.shade_date);
+        shadeSlider = find(R.id.shade_slider);
+        shadeLegend = find(R.id.shade_legend);
         satelliteSettings = find(R.id.satellite_settings);
         satelliteExpand = find(R.id.satellite_expand);
         satelliteToggle = find(R.id.satellite_toggle);
@@ -1078,6 +1176,16 @@ public final class AtmospherePane {
         sstToggle = find(R.id.sst_toggle);
         sstStatus = find(R.id.sst_status);
         sstLegend = find(R.id.sst_legend);
+        temperatureSettings = find(R.id.temperature_settings);
+        temperatureExpand = find(R.id.temperature_expand);
+        temperatureToggle = find(R.id.temperature_toggle);
+        temperatureStatus = find(R.id.temperature_status);
+        temperatureLegend = find(R.id.temperature_legend);
+        temperatureScale = new WindScaleView(pluginContext);
+        temperatureLegend.addView(temperatureScale);
+        temperatureLevelRows = find(R.id.temperature_level_rows);
+        temperatureTransparency = find(R.id.temperature_transparency);
+        temperatureTransparencyLabel = find(R.id.temperature_transparency_label);
         snotelSettings = find(R.id.snotel_settings);
         snotelExpand = find(R.id.snotel_expand);
         snotelToggle = find(R.id.snotel_toggle);
@@ -1110,6 +1218,14 @@ public final class AtmospherePane {
         smokeReading = find(R.id.smoke_reading);
         smokeHeightRow = find(R.id.smoke_height_row);
         buildSmokeHeightRow();
+        cloudToggle = find(R.id.cloud_toggle);
+        cloudExpand = find(R.id.cloud_expand);
+        cloudSettings = find(R.id.cloud_settings);
+        cloudScale = new WindScaleView(pluginContext);
+        ((LinearLayout) find(R.id.cloud_scale_host)).addView(cloudScale);
+        cloudReading = find(R.id.cloud_reading);
+        cloudLayerRow = find(R.id.cloud_layer_row);
+        buildCloudLayerRow();
         airToggle = find(R.id.air_toggle);
         airExpand = find(R.id.air_expand);
         airSettings = find(R.id.air_settings);
@@ -1274,6 +1390,134 @@ public final class AtmospherePane {
                 updateLayerControls();
             }
         });
+        tsunamiOpen = prefs == null || prefs.getBoolean(PREF_TSUNAMI_OPEN, true);
+        tsunamiExpand.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                tsunamiOpen = !tsunamiOpen;
+                rememberFold(PREF_TSUNAMI_OPEN, tsunamiOpen);
+                updateLayerControls();
+            }
+        });
+        shadeOpen = prefs == null || prefs.getBoolean(PREF_SHADE_OPEN, true);
+        shadeExpand.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                shadeOpen = !shadeOpen;
+                rememberFold(PREF_SHADE_OPEN, shadeOpen);
+                updateLayerControls();
+            }
+        });
+        shadeToggle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (shade == null)
+                    return;
+                shade.setOn(!shade.isOn());
+                updateLayerControls();
+            }
+        });
+        final View.OnClickListener shadeStep = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (shade == null)
+                    return;
+                shadeSlider.removeCallbacks(shadeSettle);
+                if (v == shadeNow)
+                    shade.toNow();
+                else
+                    shade.setSteps(shade.steps() + (v == shadeForwardHour ? 4
+                            : v == shadeForward ? 1 : v == shadeBack ? -1 : -4));
+                showShadeTime();
+            }
+        };
+        shadeNow.setOnClickListener(shadeStep);
+        shadeBack.setOnClickListener(shadeStep);
+        shadeForward.setOnClickListener(shadeStep);
+        shadeBackHour.setOnClickListener(shadeStep);
+        shadeForwardHour.setOnClickListener(shadeStep);
+        shadeDate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                final Context ctx = MapCompat.atakContext();
+                if (shade == null || ctx == null)
+                    return;
+                final java.util.Calendar c = java.util.Calendar.getInstance();
+                c.setTimeInMillis(shade.dayStart());
+                new android.app.DatePickerDialog(ctx,
+                        new android.app.DatePickerDialog.OnDateSetListener() {
+                            @Override
+                            public void onDateSet(android.widget.DatePicker dp, int y, int m,
+                                    int d) {
+                                if (shade != null) {
+                                    shade.setDate(y, m, d);
+                                    showShadeTime();
+                                }
+                            }
+                        }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH),
+                        c.get(java.util.Calendar.DAY_OF_MONTH)).show();
+            }
+        });
+        shadeTime.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                final Context ctx = MapCompat.atakContext();
+                if (shade == null || ctx == null)
+                    return;
+                final int min = shade.steps() * TerrainShadeOverlay.STEP_MIN;
+                new android.app.TimePickerDialog(ctx,
+                        new android.app.TimePickerDialog.OnTimeSetListener() {
+                            @Override
+                            public void onTimeSet(android.widget.TimePicker tp, int h, int m) {
+                                if (shade != null) {
+                                    shade.setTimeOfDay(h, m);
+                                    showShadeTime();
+                                }
+                            }
+                        }, min / 60, min % 60,
+                        com.atakmap.android.atmosphere.units.Clock.is24()).show();
+            }
+        });
+        shadeSlider.setMax(TerrainShadeOverlay.MAX_STEPS);
+        // The bar owns the touch from down to up, or the pager takes a sideways drag
+        // as a page turn. The time follows the drag; the shade is worked out once the
+        // bar rests a moment, not only on release (a release was missed on the S10).
+        shadeSlider.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, android.view.MotionEvent e) {
+                final int a = e.getActionMasked();
+                if (a == android.view.MotionEvent.ACTION_DOWN)
+                    v.getParent().requestDisallowInterceptTouchEvent(true);
+                else if (a == android.view.MotionEvent.ACTION_UP
+                        || a == android.view.MotionEvent.ACTION_CANCEL)
+                    v.getParent().requestDisallowInterceptTouchEvent(false);
+                return false;
+            }
+        });
+        shadeSlider.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
+                if (shade == null || !fromUser)
+                    return;
+                shadeTime.setText(shade.labelAt(progress));
+                shadeSlider.removeCallbacks(shadeSettle);
+                pendingShadeSteps = progress;
+                shadeSlider.postDelayed(shadeSettle, 350);
+            }
+
+            @Override
+            public void onStartTrackingTouch(android.widget.SeekBar bar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(android.widget.SeekBar bar) {
+                if (shade == null)
+                    return;
+                shadeSlider.removeCallbacks(shadeSettle);
+                shade.setSteps(bar.getProgress());
+                showShadeTime();
+            }
+        });
         satelliteOpen = prefs == null || prefs.getBoolean(PREF_SATELLITE_OPEN, true);
         satelliteExpand.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -1298,6 +1542,15 @@ public final class AtmospherePane {
             public void onClick(View v) {
                 sstOpen = !sstOpen;
                 rememberFold(PREF_SST_OPEN, sstOpen);
+                updateLayerControls();
+            }
+        });
+        temperatureOpen = prefs == null || prefs.getBoolean(PREF_TEMPERATURE_OPEN, true);
+        temperatureExpand.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                temperatureOpen = !temperatureOpen;
+                rememberFold(PREF_TEMPERATURE_OPEN, temperatureOpen);
                 updateLayerControls();
             }
         });
@@ -1465,6 +1718,7 @@ public final class AtmospherePane {
         wavesOpen = prefs == null || prefs.getBoolean(PREF_WAVES_OPEN, true);
         rainOpen = prefs == null || prefs.getBoolean(PREF_RAIN_OPEN, true);
         smokeOpen = prefs == null || prefs.getBoolean(PREF_SMOKE_OPEN, true);
+        cloudOpen = prefs == null || prefs.getBoolean(PREF_CLOUD_OPEN, true);
         airOpen = prefs == null || prefs.getBoolean(PREF_AIR_OPEN, true);
         spotOpen = prefs == null || prefs.getBoolean(PREF_SPOT_OPEN, true);
         stationsOpen = prefs == null || prefs.getBoolean(PREF_STATIONS_OPEN, true);
@@ -1654,6 +1908,14 @@ public final class AtmospherePane {
                 updateLayerControls();
             }
         });
+        cloudExpand.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                cloudOpen = !cloudOpen;
+                rememberFold(PREF_CLOUD_OPEN, cloudOpen);
+                updateLayerControls();
+            }
+        });
         updateHoursTableButton();
         hoursTableButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -1731,6 +1993,10 @@ public final class AtmospherePane {
             floodzones.refresh();
         if (damareas != null && damareas.isOn())
             damareas.refresh();
+        if (tsunami != null && tsunami.isOn())
+            tsunami.refresh();
+        if (shade != null && shade.isOn())
+            shade.refresh();
         if (satellite != null && satellite.isOn())
             satellite.refresh(false);
         if (snow != null && snow.isOn())
@@ -2170,6 +2436,54 @@ public final class AtmospherePane {
         updateLayerControls();
     }
 
+    /**
+     * The cloud overlay, owned by the plugin. A forecast from the same GFS runs as the
+     * wind, so it shares the strip and the wind's way of naming an hour.
+     */
+    public void setClouds(CloudOverlay overlay) {
+        clouds = overlay;
+        if (clouds == null)
+            return;
+        clouds.setListener(new CloudOverlay.Listener() {
+            @Override
+            public void onFrames(List<String> labels, int shown) {
+                cloudHours = Math.max(0, labels.size() - 1);
+                if (stripLayer() == TimeLayer.CLOUDS) {
+                    setWhenTimes(cloudTimes(), shown, 0);
+                    stripShowing = TimeLayer.CLOUDS;
+                }
+                updateLayerControls();
+            }
+
+            @Override
+            public void onFrameShown(int index, long validTime) {
+                if (!clouds.isOn())
+                    return;
+                if (stripLayer() == TimeLayer.CLOUDS) {
+                    showWhen(index);
+                    scrubberLabel.setText(windLabel(index, validTime));
+                }
+                // A new hour is a new picture, so the number at the point moves too.
+                updateCloudReading();
+            }
+
+            @Override
+            public void onStatus(String status) {
+                if (!clouds.isOn())
+                    return;
+                if (stripLayer() == TimeLayer.CLOUDS) {
+                    if (!status.isEmpty())
+                        scrubberLabel.setText(status);
+                    else
+                        scrubberLabel.setText(windLabel(clouds.hourIndex(),
+                                clouds.validTime(clouds.hourIndex())));
+                }
+                updateCloudReading();
+            }
+        });
+        updateLayerControls();
+    }
+
     /** SNOTEL stations, owned by the plugin. Not time-enabled. */
     public void setSnotel(SnotelOverlay overlay) {
         snotel = overlay;
@@ -2221,6 +2535,52 @@ public final class AtmospherePane {
         damareasLegend.removeAllViews();
         for (String[] row : DamAreaOverlay.LEGEND)
             damareasLegend.addView(legendLine(row[0], Integer.parseInt(row[1])));
+        updateLayerControls();
+    }
+
+    /** The date button, the time button and the slider, from the layer's chosen time. */
+    private void showShadeTime() {
+        if (shade == null)
+            return;
+        shadeDate.setText(shade.dateLabel());
+        shadeTime.setText(shade.timeLabel());
+        shadeSlider.setProgress(shade.steps());
+    }
+
+    /** Terrain Shade, owned by the plugin: the status line, the slider and the key. */
+    public void setShade(TerrainShadeOverlay overlay) {
+        shade = overlay;
+        if (shade == null)
+            return;
+        shade.setListener(new TerrainShadeOverlay.Listener() {
+            @Override
+            public void onStatus(String status) {
+                shadeStatus.setText(status);
+                shadeStatus.setVisibility(status.isEmpty() ? View.GONE : View.VISIBLE);
+            }
+        });
+        showShadeTime();
+        shadeLegend.removeAllViews();
+        shadeLegend.addView(legendLine("In the terrain's shade at that time", 0xFF2A2A40));
+        shadeLegend.addView(legendLine("Where there is no elevation data, the ground is drawn lit.",
+                0));
+        updateLayerControls();
+    }
+
+    public void setTsunami(TsunamiZoneOverlay overlay) {
+        tsunami = overlay;
+        if (tsunami == null)
+            return;
+        tsunami.setListener(new TsunamiZoneOverlay.Listener() {
+            @Override
+            public void onStatus(String status) {
+                tsunamiStatus.setText(status);
+                tsunamiStatus.setVisibility(status.isEmpty() ? View.GONE : View.VISIBLE);
+            }
+        });
+        tsunamiLegend.removeAllViews();
+        for (String[] row : TsunamiZoneOverlay.LEGEND)
+            tsunamiLegend.addView(legendLine(row[0], Integer.parseInt(row[1])));
         updateLayerControls();
     }
 
@@ -2400,6 +2760,198 @@ public final class AtmospherePane {
             }
         });
         updateLayerControls();
+    }
+
+    public void setTemperature(RainOverlay overlay) {
+        temperature = overlay;
+        if (temperature == null)
+            return;
+        temperature.setFahrenheit(units != UnitSystem.METRIC);
+        updateTemperatureScale();
+        if (temperatureLevelRows.getChildCount() == 0)
+            buildTemperatureLevelRows();
+        updateTemperatureLevel();
+        temperatureTransparency.setMax(RainOverlay.MAX_TRANSPARENCY);
+        temperatureTransparency.setProgress(temperature.transparency());
+        temperatureTransparencyLabel.setText(pluginContext.getString(R.string.raintotals_opacity_heading)
+                + " " + temperature.transparency() + "%");
+        // The bar owns the touch from down to up, or the pager takes a sideways drag
+        // as a page turn (the radar's slider, takwerx/atmosphere#7).
+        temperatureTransparency.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, android.view.MotionEvent e) {
+                final int a = e.getActionMasked();
+                if (a == android.view.MotionEvent.ACTION_DOWN)
+                    v.getParent().requestDisallowInterceptTouchEvent(true);
+                else if (a == android.view.MotionEvent.ACTION_UP
+                        || a == android.view.MotionEvent.ACTION_CANCEL)
+                    v.getParent().requestDisallowInterceptTouchEvent(false);
+                return false;
+            }
+        });
+        temperatureTransparency.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
+                temperatureTransparencyLabel.setText(pluginContext.getString(
+                        R.string.raintotals_opacity_heading) + " " + progress + "%");
+                if (fromUser && temperature != null)
+                    temperature.setTransparency(progress);
+            }
+
+            @Override
+            public void onStartTrackingTouch(android.widget.SeekBar bar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(android.widget.SeekBar bar) {
+            }
+        });
+        temperature.setListener(new RainOverlay.Listener() {
+            @Override
+            public void onFrames(List<String> labels, int shown) {
+            }
+
+            @Override
+            public void onFrameShown(int index, long validTime) {
+                updateTemperatureScale();
+                if (validTime == 0)
+                    return;
+                final String time = new SimpleDateFormat("MMM d, h:mm a z", Locale.getDefault())
+                        .format(new Date(validTime));
+                final NomadsWind.Level level = temperature.level();
+                final String where = level.surface ? "near the ground"
+                        : "at " + level.label(units == UnitSystem.METRIC, units == UnitSystem.AVIATION);
+                temperatureStatus.setText("NOAA GFS estimate " + where + ", valid " + time
+                        + (temperature.isCropped() ? " (center of map only; zoom in)" : ""));
+            }
+
+            @Override
+            public void onStatus(String status) {
+                if (!status.isEmpty())
+                    temperatureStatus.setText(status);
+            }
+        });
+        updateLayerControls();
+    }
+
+    /**
+     * The heights the temperature is drawn at, as preset buttons four to a row,
+     * the wind's ladder less its 80 m rung (see {@code buildWindLevelRows} for why
+     * buttons and not a slider). The ground is the 2 m temperature.
+     */
+    private void buildTemperatureLevelRows() {
+        final NomadsWind.Level[] all = com.atakmap.android.atmosphere.rain.NomadsTemperature.LEVELS;
+        final int perRow = 4;
+        LinearLayout row = null;
+        for (int i = 0; i < all.length; i++) {
+            if (i % perRow == 0) {
+                row = new LinearLayout(pluginContext);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                temperatureLevelRows.addView(row, new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT));
+            }
+            final int index = i;
+            final Button b = (Button) LayoutInflater.from(pluginContext)
+                    .inflate(R.layout.trend_chip, row, false);
+            b.setText(all[i].shortLabel(units == UnitSystem.METRIC));
+            b.setContentDescription(all[i].surface ? "2 m above ground"
+                    : all[i].label(units == UnitSystem.METRIC, units == UnitSystem.AVIATION));
+            b.setTextSize(13);
+            b.setTag(index);
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (temperature == null)
+                        return;
+                    temperature.setLevelIndex(index);
+                    updateTemperatureLevel();
+                }
+            });
+            final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            lp.rightMargin = dp(4);
+            lp.topMargin = dp(4);
+            b.setLayoutParams(lp);
+            row.addView(b);
+        }
+        // Seven rungs on two rows of four: a blank cell keeps the last row's widths.
+        if (row != null && all.length % perRow != 0) {
+            for (int i = all.length % perRow; i < perRow; i++) {
+                final View filler = new View(pluginContext);
+                final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1f);
+                lp.rightMargin = dp(4);
+                row.addView(filler, lp);
+            }
+        }
+    }
+
+    /**
+     * The button beside Air Temperature names the height being drawn, "Height: 18,000
+     * ft", and opens the heights, slider and units (operator, 2026-11-28: "instead of
+     * that arrow it needs to say set height ... show the current height in that box").
+     */
+    private void updateTemperatureHeightButton() {
+        if (temperature == null)
+            return;
+        final NomadsWind.Level[] all = com.atakmap.android.atmosphere.rain.NomadsTemperature.LEVELS;
+        final int i = Math.max(0, Math.min(all.length - 1, temperature.levelIndex()));
+        temperatureExpand.setText("Height: " + all[i].shortLabel(units == UnitSystem.METRIC));
+    }
+
+    /** Light the height being drawn, and relabel the rungs in the operator's unit. */
+    private void updateTemperatureLevel() {
+        if (temperature == null)
+            return;
+        updateTemperatureHeightButton();
+        final NomadsWind.Level[] all = com.atakmap.android.atmosphere.rain.NomadsTemperature.LEVELS;
+        final int picked = temperature.levelIndex();
+        for (int i = 0; i < temperatureLevelRows.getChildCount(); i++) {
+            final View r = temperatureLevelRows.getChildAt(i);
+            if (!(r instanceof LinearLayout))
+                continue;
+            final LinearLayout cells = (LinearLayout) r;
+            for (int j = 0; j < cells.getChildCount(); j++) {
+                final View cell = cells.getChildAt(j);
+                if (!(cell instanceof Button) || !(cell.getTag() instanceof Integer))
+                    continue;
+                final int index = (Integer) cell.getTag();
+                if (index >= 0 && index < all.length) {
+                    ((Button) cell).setText(all[index].shortLabel(units == UnitSystem.METRIC));
+                    cell.setContentDescription(all[index].surface ? "2 m above ground"
+                            : all[index].label(units == UnitSystem.METRIC, units == UnitSystem.AVIATION));
+                }
+                ((Button) cell).setTextColor(index == picked
+                        ? pluginContext.getResources().getColor(R.color.state_on) : Color.WHITE);
+            }
+        }
+    }
+
+    /**
+     * The legend for the temperature on the map: only the five-degree bands the
+     * picture holds, coldest to warmest, the edge under each join in the operator's
+     * unit. Rebuilt with every frame, because a pan to the mountains or the desert
+     * changes which bands are there.
+     */
+    private void updateTemperatureScale() {
+        final boolean fahrenheit = units != UnitSystem.METRIC;
+        final com.atakmap.android.atmosphere.rain.RainGrid grid =
+                temperature == null ? null : temperature.shownGrid();
+        final float[] edges = grid == null ? null
+                : com.atakmap.android.atmosphere.rain.NomadsTemperature.bandEdges(grid, fahrenheit);
+        if (edges == null) {
+            temperatureLegend.setVisibility(View.GONE);
+            return;
+        }
+        temperatureLegend.setVisibility(View.VISIBLE);
+        // Joins sit between bands: the edges after the first, the last one with the unit.
+        final float[] joins = new float[edges.length - 1];
+        for (int i = 0; i < joins.length; i++)
+            joins[i] = edges[i + 1];
+        temperatureScale.setBands(
+                com.atakmap.android.atmosphere.rain.NomadsTemperature.bandColors(edges, fahrenheit),
+                joins, fahrenheit ? "°F" : "°C");
+        temperatureScale.setEnds(null, null);
     }
 
     private boolean sstLegendAsked;
@@ -2648,6 +3200,15 @@ public final class AtmospherePane {
         updateLayerControls();
     }
 
+    /** The Shaking rings switch reads its state, and its key shows only while it is on. */
+    private void updateShakingSwitch() {
+        final boolean on = quakes == null || quakes.isShakingOn();
+        quakesShaking.setText(on ? "Shaking rings  ON" : "Shaking rings  OFF");
+        quakesShaking.setTextColor(pluginContext.getResources().getColor(
+                on ? R.color.state_on : R.color.state_off));
+        quakesShakingLegend.setVisibility(on ? View.VISIBLE : View.GONE);
+    }
+
     /** Earthquakes: the status line under the switch and the key. */
     public void setQuakes(QuakesOverlay overlay) {
         quakes = overlay;
@@ -2663,6 +3224,13 @@ public final class AtmospherePane {
         quakesLegend.removeAllViews();
         for (String[] row : QuakesOverlay.LEGEND)
             quakesLegend.addView(legendLine(row[0], Integer.parseInt(row[1])));
+        quakesShakingLegend.removeAllViews();
+        for (String[] row : com.atakmap.android.atmosphere.data.Quakes.shakingKey())
+            quakesShakingLegend.addView(legendLine(row[0], Integer.parseInt(row[1])));
+        updateShakingSwitch();
+        platesLegend.removeAllViews();
+        for (String[] row : QuakesOverlay.PLATES_LEGEND)
+            platesLegend.addView(legendLine(row[0], Integer.parseInt(row[1])));
         buildDayRow(quakesDayRow, quakes);
         buildChoiceRow(quakesChoiceRow, quakes);
         updateLayerControls();
@@ -3145,6 +3713,22 @@ public final class AtmospherePane {
                 }
             }
         });
+        tsunamiToggle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (tsunami == null)
+                    return;
+                if (tsunami.isOn()) {
+                    tsunami.setOn(false);
+                    updateLayerControls();
+                } else if (egress.isLayerEnabled(TsunamiZoneOverlay.LAYER_ID)) {
+                    tsunami.setOn(true);
+                    updateLayerControls();
+                } else {
+                    askToAllowTsunami();
+                }
+            }
+        });
         satelliteToggle.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -3190,6 +3774,22 @@ public final class AtmospherePane {
                     updateLayerControls();
                 } else {
                     askToAllowSst();
+                }
+            }
+        });
+        temperatureToggle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (temperature == null)
+                    return;
+                if (temperature.isOn()) {
+                    temperature.setOn(false);
+                    updateLayerControls();
+                } else if (egress.isLayerEnabled(RainOverlay.TEMPERATURE_LAYER_ID)) {
+                    temperature.setOn(true);
+                    updateLayerControls();
+                } else {
+                    askToAllowTemperature();
                 }
             }
         });
@@ -3351,6 +3951,16 @@ public final class AtmospherePane {
                 } else {
                     askToAllowQuakes();
                 }
+            }
+        });
+        platesToggle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // Bundled data: nothing leaves the device, so no host to allow.
+                if (quakes == null)
+                    return;
+                quakes.setPlatesOn(!quakes.platesOn());
+                updateLayerControls();
             }
         });
         fuelToggle.setOnClickListener(new View.OnClickListener() {
@@ -3553,6 +4163,21 @@ public final class AtmospherePane {
                 }
             }
         });
+        cloudToggle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (clouds == null)
+                    return;
+                if (clouds.isOn()) {
+                    clouds.setOn(false);
+                    updateLayerControls();
+                } else if (egress.isLayerEnabled(CloudOverlay.LAYER_ID)) {
+                    turnCloudsOn();
+                } else {
+                    askToAllowClouds();
+                }
+            }
+        });
         radarToggle.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -3699,6 +4324,15 @@ public final class AtmospherePane {
         if (smoke != null)
             for (int i = 0; i <= smokeHours; i++)
                 out.add(smoke.validTime(i));
+        return out;
+    }
+
+    /** The clouds' forecast hours as wall-clock times, index for index. */
+    private List<Long> cloudTimes() {
+        final List<Long> out = new ArrayList<>();
+        if (clouds != null)
+            for (int i = 0; i <= cloudHours; i++)
+                out.add(clouds.validTime(i));
         return out;
     }
 
@@ -3936,7 +4570,7 @@ public final class AtmospherePane {
     }
 
     /** The layers that share the one time strip. */
-    private enum TimeLayer { RADAR, WIND, SMOKE, WAVES, RAIN }
+    private enum TimeLayer { RADAR, WIND, SMOKE, CLOUDS, WAVES, RAIN }
 
     /** The time layer switched on last: the strip is its, while it is on. */
     private TimeLayer stripOwner;
@@ -3951,6 +4585,8 @@ public final class AtmospherePane {
                 return wind != null && wind.isOn();
             case SMOKE:
                 return smoke != null && smoke.isOn();
+            case CLOUDS:
+                return clouds != null && clouds.isOn();
             case WAVES:
                 return waves != null && waves.isOn();
             default:
@@ -3966,7 +4602,7 @@ public final class AtmospherePane {
     private TimeLayer stripLayer() {
         if (stripOwner != null && timeLayerOn(stripOwner))
             return stripOwner;
-        for (TimeLayer t : new TimeLayer[] { TimeLayer.WIND, TimeLayer.SMOKE, TimeLayer.WAVES,
+        for (TimeLayer t : new TimeLayer[] { TimeLayer.WIND, TimeLayer.SMOKE, TimeLayer.CLOUDS, TimeLayer.WAVES,
                 TimeLayer.RAIN, TimeLayer.RADAR })
             if (timeLayerOn(t))
                 return t;
@@ -3985,6 +4621,8 @@ public final class AtmospherePane {
             setWhenTimes(windTimes(), wind.hourIndex(), 0);
         else if (owner == TimeLayer.SMOKE)
             setWhenTimes(smokeTimes(), smoke.hourIndex(), 0);
+        else if (owner == TimeLayer.CLOUDS)
+            setWhenTimes(cloudTimes(), clouds.hourIndex(), 0);
         else if (owner == TimeLayer.WAVES)
             setWhenTimes(wavesTimes(), waves.hourIndex(), 0);
         else if (owner == TimeLayer.RAIN)
@@ -4007,6 +4645,9 @@ public final class AtmospherePane {
             scrubberLabel.setText(windLabel(index, whenTimes.get(index)));
         } else if (owner == TimeLayer.SMOKE) {
             smoke.setHourIndex(index);
+            scrubberLabel.setText(windLabel(index, whenTimes.get(index)));
+        } else if (owner == TimeLayer.CLOUDS) {
+            clouds.setHourIndex(index);
             scrubberLabel.setText(windLabel(index, whenTimes.get(index)));
         } else if (owner == TimeLayer.WAVES) {
             waves.setHourIndex(index);
@@ -4732,9 +5373,17 @@ public final class AtmospherePane {
             rain.setOn(on);
         else if (rain != null && on)
             blocked++;
+        if (temperature != null && (!on || allowed(RainOverlay.TEMPERATURE_LAYER_ID)))
+            temperature.setOn(on);
+        else if (temperature != null && on)
+            blocked++;
         if (smoke != null && (!on || allowed(SmokeOverlay.LAYER_ID)))
             smoke.setOn(on);
         else if (smoke != null && on)
+            blocked++;
+        if (clouds != null && (!on || allowed(CloudOverlay.LAYER_ID)))
+            clouds.setOn(on);
+        else if (clouds != null && on)
             blocked++;
         if (air != null && (!on || allowed(AirQualityOverlay.LAYER_ID)))
             air.setOn(on);
@@ -4768,6 +5417,12 @@ public final class AtmospherePane {
             damareas.setOn(on);
         else if (damareas != null && on)
             blocked++;
+        if (tsunami != null && (!on || allowed(TsunamiZoneOverlay.LAYER_ID)))
+            tsunami.setOn(on);
+        else if (tsunami != null && on)
+            blocked++;
+        if (shade != null)
+            shade.setOn(on);
         if (satellite != null && (!on || allowed(SatelliteOverlay.LAYER_ID)))
             satellite.setOn(on);
         else if (satellite != null && on)
@@ -5047,6 +5702,19 @@ public final class AtmospherePane {
             damareasGateText.setText(damareasGateText.getText()
                     + "  \u2014 hidden, the view is too wide; areas draw at "
                     + damareas.widestBar() + " or closer");
+    }
+    private void buildTsunamiGateRow() {
+        gateRow(tsunamiGateRow, tsunamiGateText, "Tsunami zones", tsunami.gate(),
+                new Gate() {
+                    @Override
+                    public void set(double gsd) {
+                        tsunami.setGate(gsd);
+                    }
+                });
+        if (tsunami.tooWide())
+            tsunamiGateText.setText(tsunamiGateText.getText()
+                    + "  \u2014 hidden, the view is too wide; zones draw at "
+                    + tsunami.widestBar() + " or closer");
     }
 
     /** Feature Layer's ladder, as scale-bar readings in the operator's big unit. */
@@ -5598,6 +6266,8 @@ public final class AtmospherePane {
     private void turnRadarOn() {
         if (smoke != null && smoke.isOn())
             smoke.setOn(false);
+        if (clouds != null && clouds.isOn())
+            clouds.setOn(false);
         if (waves != null && waves.isOn())
             waves.setOn(false);
         if (rain != null && rain.isOn())
@@ -5615,6 +6285,8 @@ public final class AtmospherePane {
     private void turnWindOn() {
         if (smoke != null && smoke.isOn())
             smoke.setOn(false);
+        if (clouds != null && clouds.isOn())
+            clouds.setOn(false);
         if (waves != null && waves.isOn())
             waves.setOn(false);
         if (rain != null && rain.isOn())
@@ -5630,6 +6302,8 @@ public final class AtmospherePane {
 
     /** One at a time with every time layer, Radar and Wind included (see {@link #turnRadarOn}). */
     private void turnSmokeOn() {
+        if (clouds != null && clouds.isOn())
+            clouds.setOn(false);
         if (radar != null && radar.isOn())
             radar.setOn(false);
         if (wind != null && wind.isOn())
@@ -5647,6 +6321,8 @@ public final class AtmospherePane {
 
     /** One at a time with every time layer, Radar and Wind included (see {@link #turnRadarOn}). */
     private void turnWavesOn() {
+        if (clouds != null && clouds.isOn())
+            clouds.setOn(false);
         if (radar != null && radar.isOn())
             radar.setOn(false);
         if (wind != null && wind.isOn())
@@ -5664,6 +6340,8 @@ public final class AtmospherePane {
 
     /** One at a time with every time layer, Radar and Wind included (see {@link #turnRadarOn}). */
     private void turnRainOn() {
+        if (clouds != null && clouds.isOn())
+            clouds.setOn(false);
         if (radar != null && radar.isOn())
             radar.setOn(false);
         if (wind != null && wind.isOn())
@@ -5675,6 +6353,25 @@ public final class AtmospherePane {
         if (rain != null) {
             rain.setOn(true);
             stripOwner = TimeLayer.RAIN;
+        }
+        updateLayerControls();
+    }
+
+    /** One at a time with every time layer, Radar and Wind included (see {@link #turnRadarOn}). */
+    private void turnCloudsOn() {
+        if (radar != null && radar.isOn())
+            radar.setOn(false);
+        if (wind != null && wind.isOn())
+            wind.setOn(false);
+        if (smoke != null && smoke.isOn())
+            smoke.setOn(false);
+        if (waves != null && waves.isOn())
+            waves.setOn(false);
+        if (rain != null && rain.isOn())
+            rain.setOn(false);
+        if (clouds != null) {
+            clouds.setOn(true);
+            stripOwner = TimeLayer.CLOUDS;
         }
         updateLayerControls();
     }
@@ -5784,6 +6481,27 @@ public final class AtmospherePane {
                 .show();
     }
 
+    private void askToAllowTsunami() {
+        final Context ctx = MapCompat.atakContext();
+        if (ctx == null)
+            return;
+        new AlertDialog.Builder(ctx)
+                .setTitle(pluginContext.getString(R.string.tsunami_allow_title))
+                .setMessage(pluginContext.getString(R.string.tsunami_allow_text))
+                .setPositiveButton(pluginContext.getString(R.string.allow),
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                egress.setLayerEnabled(TsunamiZoneOverlay.LAYER_ID, true);
+                                if (tsunami != null)
+                                    tsunami.setOn(true);
+                                updateLayerControls();
+                            }
+                        })
+                .setNegativeButton(pluginContext.getString(R.string.close), null)
+                .show();
+    }
+
     private void askToAllowSatellite() {
         final Context ctx = MapCompat.atakContext();
         if (ctx == null)
@@ -5819,6 +6537,27 @@ public final class AtmospherePane {
                                 egress.setLayerEnabled(SnowOverlay.LAYER_ID, true);
                                 if (snow != null)
                                     snow.setOn(true);
+                                updateLayerControls();
+                            }
+                        })
+                .setNegativeButton(pluginContext.getString(R.string.close), null)
+                .show();
+    }
+
+    private void askToAllowTemperature() {
+        final Context ctx = MapCompat.atakContext();
+        if (ctx == null)
+            return;
+        new AlertDialog.Builder(ctx)
+                .setTitle(pluginContext.getString(R.string.temperature_allow_title))
+                .setMessage(pluginContext.getString(R.string.temperature_allow_text))
+                .setPositiveButton(pluginContext.getString(R.string.allow),
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                egress.setLayerEnabled(RainOverlay.TEMPERATURE_LAYER_ID, true);
+                                if (temperature != null)
+                                    temperature.setOn(true);
                                 updateLayerControls();
                             }
                         })
@@ -6261,6 +7000,25 @@ public final class AtmospherePane {
                 .show();
     }
 
+    private void askToAllowClouds() {
+        final Context ctx = MapCompat.atakContext();
+        if (ctx == null)
+            return;
+        new AlertDialog.Builder(ctx)
+                .setTitle(pluginContext.getString(R.string.cloud_allow_title))
+                .setMessage(pluginContext.getString(R.string.cloud_allow_text))
+                .setPositiveButton(pluginContext.getString(R.string.allow),
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                egress.setLayerEnabled(CloudOverlay.LAYER_ID, true);
+                                turnCloudsOn();
+                            }
+                        })
+                .setNegativeButton(pluginContext.getString(R.string.close), null)
+                .show();
+    }
+
     private void askToAllowWind() {
         final Context ctx = MapCompat.atakContext();
         if (ctx == null)
@@ -6286,12 +7044,12 @@ public final class AtmospherePane {
      * be a very long side pane window"). The page is flat, a heading then its
      * blocks, so the members of a group are the siblings up to the next heading.
      */
-    private static final int[] GROUP_NAMES = { R.string.group_points, R.string.group_wind, R.string.group_storms,
+    private static final int[] GROUP_NAMES = { R.string.group_points, R.string.group_wind, R.string.group_sky, R.string.group_storms,
             R.string.group_fire, R.string.group_rain, R.string.group_ocean, R.string.group_snow,
             R.string.group_ground };
     /** Each group's icon, the one its first layer wears, so the heading reads like its rows. */
     private static final int[] GROUP_ICONS = { R.drawable.ic_layer_spot, R.drawable.ic_layer_wind,
-            R.drawable.ic_layer_reports, R.drawable.ic_layer_firewx, R.drawable.ic_layer_rain,
+            R.drawable.ic_layer_clouds, R.drawable.ic_layer_reports, R.drawable.ic_layer_firewx, R.drawable.ic_layer_rain,
             R.drawable.ic_layer_waves, R.drawable.ic_layer_snow, R.drawable.ic_layer_quakes };
     private final java.util.Map<Integer, TextView> groupHeads = new java.util.LinkedHashMap<>();
     private final java.util.Map<Integer, java.util.List<View>> groupMembers = new java.util.LinkedHashMap<>();
@@ -6387,7 +7145,8 @@ public final class AtmospherePane {
 
     /** The switches named "_toggle" that are a setting inside a layer, not a layer. */
     private static final java.util.Set<String> SETTING_TOGGLES = new java.util.HashSet<>(
-            java.util.Arrays.asList("stations_guide_toggle", "wind_heat_toggle"));
+            java.util.Arrays.asList("stations_guide_toggle", "wind_heat_toggle",
+                    "plates_toggle"));
 
     /** A layer's own switch: "<layer>_toggle" on the Layers page, so a new layer counts. */
     private boolean isLayerSwitch(View v) {
@@ -6620,6 +7379,18 @@ public final class AtmospherePane {
             updateSmokeHeightRow();
             updateSmokeReading();
         }
+        final boolean cloudOn = clouds != null && clouds.isOn();
+        cloudToggle.setText(cloudOn ? R.string.cloud_on : R.string.cloud_off);
+        cloudToggle.setTextColor(pluginContext.getResources().getColor(
+                cloudOn ? R.color.state_on : R.color.state_off));
+        cloudExpand.setVisibility(cloudOn ? View.VISIBLE : View.GONE);
+        cloudExpand.setRotation(cloudOpen ? 180f : 0f);
+        cloudSettings.setVisibility(cloudOn && cloudOpen ? View.VISIBLE : View.GONE);
+        if (cloudOn) {
+            updateCloudScale();
+            updateCloudLayerRow();
+            updateCloudReading();
+        }
         final boolean wavesOn = waves != null && waves.isOn();
         wavesToggle.setText(wavesOn ? R.string.waves_on : R.string.waves_off);
         wavesToggle.setTextColor(pluginContext.getResources().getColor(
@@ -6782,6 +7553,22 @@ public final class AtmospherePane {
             buildDamAreasGateRow();
         final boolean satelliteOn = satellite != null && satellite.isOn();
         satelliteToggle.setText(satelliteOn ? R.string.satellite_on : R.string.satellite_off);
+        final boolean tsunamiOn = tsunami != null && tsunami.isOn();
+        tsunamiToggle.setText(tsunamiOn ? R.string.tsunami_on : R.string.tsunami_off);
+        tsunamiToggle.setTextColor(pluginContext.getResources().getColor(
+                tsunamiOn ? R.color.state_on : R.color.state_off));
+        tsunamiExpand.setVisibility(tsunamiOn ? View.VISIBLE : View.GONE);
+        tsunamiExpand.setRotation(tsunamiOpen ? 180f : 0f);
+        tsunamiSettings.setVisibility(tsunamiOn && tsunamiOpen ? View.VISIBLE : View.GONE);
+        if (tsunamiOn && stationLayer != null)
+            buildTsunamiGateRow();
+        final boolean shadeOn = shade != null && shade.isOn();
+        shadeToggle.setText(shadeOn ? R.string.shade_on : R.string.shade_off);
+        shadeToggle.setTextColor(pluginContext.getResources().getColor(
+                shadeOn ? R.color.state_on : R.color.state_off));
+        shadeExpand.setVisibility(shadeOn ? View.VISIBLE : View.GONE);
+        shadeExpand.setRotation(shadeOpen ? 180f : 0f);
+        shadeSettings.setVisibility(shadeOn && shadeOpen ? View.VISIBLE : View.GONE);
         satelliteToggle.setTextColor(pluginContext.getResources().getColor(
                 satelliteOn ? R.color.state_on : R.color.state_off));
         satelliteExpand.setVisibility(satelliteOn ? View.VISIBLE : View.GONE);
@@ -6803,6 +7590,13 @@ public final class AtmospherePane {
         sstSettings.setVisibility(sstOn && sstOpen ? View.VISIBLE : View.GONE);
         if (sstOn)
             ensureSstLegend();
+        final boolean temperatureOn = temperature != null && temperature.isOn();
+        temperatureToggle.setText(temperatureOn ? R.string.temperature_on : R.string.temperature_off);
+        temperatureToggle.setTextColor(pluginContext.getResources().getColor(
+            temperatureOn ? R.color.state_on : R.color.state_off));
+        temperatureExpand.setVisibility(temperatureOn ? View.VISIBLE : View.GONE);
+        updateTemperatureHeightButton();
+        temperatureSettings.setVisibility(temperatureOn && temperatureOpen ? View.VISIBLE : View.GONE);
         final boolean beachOn = beach != null && beach.isOn();
         beachToggle.setText(beachOn ? R.string.beach_on : R.string.beach_off);
         beachToggle.setTextColor(pluginContext.getResources().getColor(
@@ -6880,6 +7674,11 @@ public final class AtmospherePane {
         quakesExpand.setVisibility(quakesOn ? View.VISIBLE : View.GONE);
         quakesExpand.setRotation(quakesOpen ? 180f : 0f);
         quakesSettings.setVisibility(quakesOn && quakesOpen ? View.VISIBLE : View.GONE);
+        final boolean platesOn = quakes != null && quakes.platesOn();
+        platesToggle.setText(platesOn ? R.string.plates_on : R.string.plates_off);
+        platesToggle.setTextColor(pluginContext.getResources().getColor(
+                platesOn ? R.color.state_on : R.color.state_off));
+        platesLegend.setVisibility(platesOn ? View.VISIBLE : View.GONE);
         final boolean fuelOn = fuel != null && fuel.isOn();
         fuelToggle.setText(fuelOn ? R.string.fuel_on : R.string.fuel_off);
         fuelToggle.setTextColor(pluginContext.getResources().getColor(
@@ -6943,13 +7742,15 @@ public final class AtmospherePane {
             hostScrubberIn(windSettings);
         else if (owner == TimeLayer.SMOKE)
             hostScrubberIn(smokeSettings);
+        else if (owner == TimeLayer.CLOUDS)
+            hostScrubberIn(cloudSettings);
         else if (owner == TimeLayer.WAVES)
             hostScrubberIn(wavesSettings);
         else if (owner == TimeLayer.RAIN)
             hostScrubberIn(rainSettings);
         else if (owner == TimeLayer.RADAR)
             hostScrubberIn(radarSettings);
-        scrubber.setVisibility(radarOn || windOn || smokeOn || wavesOn || rainOn ? View.VISIBLE : View.GONE);
+        scrubber.setVisibility(radarOn || windOn || smokeOn || cloudOn || wavesOn || rainOn ? View.VISIBLE : View.GONE);
         creditTheLayers(radarOn, windOn);
         applyGroupFolds();
         syncPageSwitches();
@@ -6993,6 +7794,11 @@ public final class AtmospherePane {
             if (out.length() > 0)
                 out.append('\n');
             out.append(pluginContext.getString(R.string.credit_smoke, SmokeOverlay.HOST));
+        }
+        if (clouds != null && clouds.isOn()) {
+            if (out.length() > 0)
+                out.append('\n');
+            out.append(pluginContext.getString(R.string.credit_cloud, CloudOverlay.HOST));
         }
         if (waves != null && waves.isOn()) {
             if (out.length() > 0)
@@ -7066,6 +7872,8 @@ public final class AtmospherePane {
             if (out.length() > 0)
                 out.append('\n');
             out.append(pluginContext.getString(R.string.credit_quakes, QuakesOverlay.HOST));
+            if (quakes.platesOn())
+                out.append('\n').append(pluginContext.getString(R.string.credit_plates));
         }
         if (fuel != null && fuel.isOn()) {
             if (out.length() > 0)
@@ -7120,6 +7928,11 @@ public final class AtmospherePane {
                 out.append('\n');
             out.append(pluginContext.getString(R.string.credit_damareas, DamAreaOverlay.HOST));
         }
+        if (tsunami != null && tsunami.isOn()) {
+            if (out.length() > 0)
+                out.append('\n');
+            out.append(pluginContext.getString(R.string.credit_tsunami, TsunamiZoneOverlay.HOST));
+        }
         if (satellite != null && satellite.isOn()) {
             if (out.length() > 0)
                 out.append('\n');
@@ -7139,6 +7952,11 @@ public final class AtmospherePane {
             if (out.length() > 0)
                 out.append('\n');
             out.append(pluginContext.getString(R.string.credit_sst, SstOverlay.HOST));
+        }
+        if (temperature != null && temperature.isOn()) {
+            if (out.length() > 0)
+                out.append('\n');
+            out.append(pluginContext.getString(R.string.credit_temperature, RainOverlay.HOST));
         }
         if (avalanche != null && avalanche.isOn()) {
             if (out.length() > 0)
@@ -7225,6 +8043,11 @@ public final class AtmospherePane {
         updateWindUnitRow();
         relabelWindLevelRows();
         updateWindLevel();
+        // The temperature bands step in the unit shown, so the picture is recolored.
+        if (temperature != null)
+            temperature.setFahrenheit(units != UnitSystem.METRIC);
+        updateTemperatureScale();
+        updateTemperatureLevel();
         // A unit change is a display change: re-render, never re-fetch.
         render();
         // The Here lines too: the wind said km/h beside a mph legend after the
@@ -7542,6 +8365,81 @@ public final class AtmospherePane {
                     : line + "\n" + pluginContext.getString(R.string.smoke_cropped);
         smokeReading.setText(line);
     }
+    /**
+     * The four things the model says about cloud, as four presets side by side: all of
+     * it, and the low, middle and high decks (what a crew sees from the ground, what an
+     * aircraft flies through, and what streaks the sky far above).
+     */
+    private void buildCloudLayerRow() {
+        for (final NomadsCloud.Layer l : NomadsCloud.Layer.values()) {
+            final Button b = (Button) LayoutInflater.from(pluginContext)
+                    .inflate(R.layout.trend_chip, cloudLayerRow, false);
+            b.setText(l == NomadsCloud.Layer.TOTAL ? R.string.cloud_total
+                    : l == NomadsCloud.Layer.LOW ? R.string.cloud_low
+                    : l == NomadsCloud.Layer.MID ? R.string.cloud_mid : R.string.cloud_high);
+            b.setTextSize(13);
+            b.setTag(l);
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (clouds == null)
+                        return;
+                    clouds.setLayer(l);
+                    updateCloudLayerRow();
+                    updateCloudScale();
+                    updateCloudReading();
+                }
+            });
+            final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            lp.rightMargin = dp(4);
+            lp.topMargin = dp(4);
+            b.setLayoutParams(lp);
+            cloudLayerRow.addView(b);
+        }
+    }
+
+    private void updateCloudLayerRow() {
+        final NomadsCloud.Layer picked = clouds == null ? null : clouds.layer();
+        for (int i = 0; i < cloudLayerRow.getChildCount(); i++) {
+            final View cell = cloudLayerRow.getChildAt(i);
+            if (cell instanceof Button)
+                ((Button) cell).setTextColor(cell.getTag() == picked
+                        ? pluginContext.getResources().getColor(R.color.state_on)
+                        : Color.WHITE);
+        }
+    }
+
+    /** The legend for the clouds on the map: percent of the sky covered, white to gray. */
+    private void updateCloudScale() {
+        final NomadsCloud.Layer l = clouds == null ? NomadsCloud.Layer.TOTAL : clouds.layer();
+        cloudScale.setBands(l.legendColors(), l.legendBreaks(), l.unit());
+        cloudScale.setEnds(null, null);
+    }
+
+    /** The cloud cover at the pane's own point, read out of the picture already on the map. */
+    private void updateCloudReading() {
+        if (clouds == null || !clouds.isOn()) {
+            cloudReading.setText(R.string.empty);
+            return;
+        }
+        final GeoPoint p = point();
+        final NomadsCloud.Layer l = clouds.layer();
+        final float v = p == null ? Float.NaN
+                : clouds.readingAt(p.getLatitude(), p.getLongitude());
+        String line;
+        if (p == null)
+            line = "";
+        else if (Float.isNaN(v))
+            line = pluginContext.getString(R.string.wind_here_unknown);
+        else
+            line = pluginContext.getString(R.string.cloud_here, Math.round(v), l.words(v));
+        if (clouds.isCropped())
+            line = line.isEmpty() ? pluginContext.getString(R.string.cloud_cropped)
+                    : line + "\n" + pluginContext.getString(R.string.cloud_cropped);
+        cloudReading.setText(line);
+    }
+
     /** The legend's numbers follow the operator's unit, like every other speed. */
     private void updateWindScale() {
         final float[] breaks = new float[WindScaleView.bandCount() - 1];
@@ -7805,6 +8703,8 @@ public final class AtmospherePane {
             updateRainReading();
         if (smoke != null && smoke.isOn())
             updateSmokeReading();
+        if (clouds != null && clouds.isOn())
+            updateCloudReading();
         if (air != null && air.isOn())
             updateAirReading();
     }
@@ -8265,6 +9165,9 @@ public final class AtmospherePane {
             case POP: return "Precip chance";
             case PRECIP: return "Precip";
             case SKY: return "Sky cover";
+            case CLOUD_LOW: return CloudLevel.LOW.label;
+            case CLOUD_MID: return CloudLevel.MID.label;
+            case CLOUD_HIGH: return CloudLevel.HIGH.label;
             default: return r.label;
         }
     }
@@ -8463,6 +9366,9 @@ public final class AtmospherePane {
             case WBGT: return "Wet bulb globe";
             case POP: return "Precip chance";
             case PRECIP: return "Precip " + Units.displayUnit(Quantity.PRECIPITATION, units);
+            case CLOUD_LOW: return CloudLevel.LOW.label;
+            case CLOUD_MID: return CloudLevel.MID.label;
+            case CLOUD_HIGH: return CloudLevel.HIGH.label;
             default: return r.label;
         }
     }
@@ -8823,7 +9729,7 @@ public final class AtmospherePane {
     /** What a reading is, from its quantity and its name, so days can be aggregated. */
     private enum Kind {
         TEMP, DEW, FEELS, WBGT, RH, WIND, WIND20, GUST, TRANSPORT, DIR, TDIR, MIXING, POP,
-        PRECIP, SKY, OTHER;
+        PRECIP, SKY, CLOUD_LOW, CLOUD_MID, CLOUD_HIGH, OTHER;
 
         static Kind fromName(String n) {
             if (n == null) return TEMP;
@@ -8846,6 +9752,12 @@ public final class AtmospherePane {
             case PERCENT:
                 if (k.contains("humid")) return Kind.RH;
                 if (k.contains("precip")) return Kind.POP;
+                // The decks first: "Low cloud" is a percentage of its own, not the
+                // total the okta circle draws.
+                final CloudLevel deck = CloudLevel.of(k);
+                if (deck == CloudLevel.LOW) return Kind.CLOUD_LOW;
+                if (deck == CloudLevel.MID) return Kind.CLOUD_MID;
+                if (deck == CloudLevel.HIGH) return Kind.CLOUD_HIGH;
                 if (k.contains("cloud") || k.contains("sky")) return Kind.SKY;
                 return Kind.OTHER;
             case SPEED:
@@ -8885,6 +9797,9 @@ public final class AtmospherePane {
             case POP: return "Precip %";
             case PRECIP: return "Precip";
             case SKY: return "Sky";
+            case CLOUD_LOW: return CloudLevel.LOW.shortLabel;
+            case CLOUD_MID: return CloudLevel.MID.shortLabel;
+            case CLOUD_HIGH: return CloudLevel.HIGH.shortLabel;
             default: return r.label.length() > 9 ? r.label.substring(0, 9) : r.label;
         }
     }

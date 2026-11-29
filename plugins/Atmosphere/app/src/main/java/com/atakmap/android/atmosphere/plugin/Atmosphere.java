@@ -26,6 +26,8 @@ import com.atakmap.android.atmosphere.overlay.HighFlowOverlay;
 import com.atakmap.android.atmosphere.overlay.FloodedGroundOverlay;
 import com.atakmap.android.atmosphere.overlay.FloodZoneOverlay;
 import com.atakmap.android.atmosphere.overlay.DamAreaOverlay;
+import com.atakmap.android.atmosphere.overlay.TsunamiZoneOverlay;
+import com.atakmap.android.atmosphere.overlay.TerrainShadeOverlay;
 import com.atakmap.android.atmosphere.overlay.SatelliteOverlay;
 import com.atakmap.android.atmosphere.overlay.WaveOverlay;
 import com.atakmap.android.atmosphere.overlay.RainOverlay;
@@ -46,6 +48,7 @@ import com.atakmap.android.atmosphere.overlay.RainTotalsOverlay;
 import com.atakmap.android.atmosphere.overlay.RainGaugesOverlay;
 import com.atakmap.android.atmosphere.overlay.FloodOutlookOverlay;
 import com.atakmap.android.atmosphere.overlay.RadarOverlay;
+import com.atakmap.android.atmosphere.overlay.CloudOverlay;
 import com.atakmap.android.atmosphere.overlay.SmokeOverlay;
 import com.atakmap.android.atmosphere.overlay.TropicalOverlay;
 import com.atakmap.android.atmosphere.ui.StormDetailsReceiver;
@@ -171,6 +174,8 @@ public class Atmosphere implements IPlugin {
     private FloodedGroundOverlay floodground;
     private FloodZoneOverlay floodzones;
     private DamAreaOverlay damareas;
+    private TsunamiZoneOverlay tsunami;
+    private TerrainShadeOverlay shade;
     private SnowOverlay snow;
     private SatelliteOverlay satellite;
     private SstOverlay sst;
@@ -178,8 +183,10 @@ public class Atmosphere implements IPlugin {
     private StormDetailsReceiver stormDetails;
     private WindOverlay wind;
     private SmokeOverlay smoke;
+    private CloudOverlay clouds;
     private WaveOverlay waves;
     private RainOverlay rain;
+    private RainOverlay temperature;
     private AirQualityOverlay air;
     private SpotOverlay spotLayer;
     private StationOverlay stations;
@@ -317,10 +324,14 @@ public class Atmosphere implements IPlugin {
         wind.start();
         smoke = new SmokeOverlay(mapView, egress);
         smoke.start();
+        clouds = new CloudOverlay(mapView, egress);
+        clouds.start();
         waves = new WaveOverlay(mapView, egress);
         waves.start();
         rain = new RainOverlay(mapView, egress);
         rain.start();
+        temperature = new RainOverlay(mapView, pluginContext, egress, true);
+        temperature.start();
         air = new AirQualityOverlay(mapView, pluginContext, egress);
         air.start();
         spotLayer = new SpotOverlay(mapView, pluginContext, egress);
@@ -371,6 +382,10 @@ public class Atmosphere implements IPlugin {
         floodzones.start();
         damareas = new DamAreaOverlay(mapView, pluginContext, egress);
         damareas.start();
+        tsunami = new TsunamiZoneOverlay(mapView, pluginContext, egress);
+        tsunami.start();
+        shade = new TerrainShadeOverlay(mapView);
+        shade.start();
         highflow = new HighFlowOverlay(mapView, pluginContext, egress);
         highflow.start();
         snow = new SnowOverlay(mapView, egress);
@@ -463,10 +478,13 @@ public class Atmosphere implements IPlugin {
             atmospherePane.setRadar(radar);
             atmospherePane.setWind(wind);
             atmospherePane.setSmoke(smoke);
+            atmospherePane.setClouds(clouds);
             if (waves != null)
                 atmospherePane.setWaves(waves);
             if (rain != null)
                 atmospherePane.setRain(rain);
+            if (temperature != null)
+                atmospherePane.setTemperature(temperature);
             atmospherePane.setAirQuality(air);
             if (avalanche != null)
                 atmospherePane.setAvalanche(avalanche);
@@ -506,6 +524,10 @@ public class Atmosphere implements IPlugin {
                 atmospherePane.setFloodZones(floodzones);
             if (damareas != null)
                 atmospherePane.setDamAreas(damareas);
+            if (tsunami != null)
+                atmospherePane.setTsunami(tsunami);
+            if (shade != null)
+                atmospherePane.setShade(shade);
             if (highflow != null)
                 atmospherePane.setHighFlow(highflow);
             if (snow != null)
@@ -588,6 +610,14 @@ public class Atmosphere implements IPlugin {
         if (damareas != null) {
             damareas.stop();
             damareas = null;
+        }
+        if (tsunami != null) {
+            tsunami.stop();
+            tsunami = null;
+        }
+        if (shade != null) {
+            shade.stop();
+            shade = null;
         }
         if (satellite != null) {
             satellite.stop();
@@ -673,9 +703,17 @@ public class Atmosphere implements IPlugin {
             rain.stop();
             rain = null;
         }
+        if (temperature != null) {
+            temperature.stop();
+            temperature = null;
+        }
         if (smoke != null) {
             smoke.stop();
             smoke = null;
+        }
+        if (clouds != null) {
+            clouds.stop();
+            clouds = null;
         }
         if (wind != null) {
             wind.stop();
@@ -721,10 +759,14 @@ public class Atmosphere implements IPlugin {
                 atmospherePane.setWind(wind);
             if (smoke != null)
                 atmospherePane.setSmoke(smoke);
+            if (clouds != null)
+                atmospherePane.setClouds(clouds);
             if (waves != null)
                 atmospherePane.setWaves(waves);
             if (rain != null)
                 atmospherePane.setRain(rain);
+            if (temperature != null)
+                atmospherePane.setTemperature(temperature);
             if (air != null)
                 atmospherePane.setAirQuality(air);
             if (avalanche != null)
@@ -765,6 +807,10 @@ public class Atmosphere implements IPlugin {
                 atmospherePane.setFloodZones(floodzones);
             if (damareas != null)
                 atmospherePane.setDamAreas(damareas);
+            if (tsunami != null)
+                atmospherePane.setTsunami(tsunami);
+            if (shade != null)
+                atmospherePane.setShade(shade);
             if (highflow != null)
                 atmospherePane.setHighFlow(highflow);
             if (snow != null)
