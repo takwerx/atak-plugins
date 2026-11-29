@@ -13,18 +13,23 @@ import javax.net.ssl.TrustManagerFactory;
 import javax.net.ssl.X509TrustManager;
 
 /**
- * Android's own trusted roots, plus GlobalSign Root R46, which Android 12 and older
- * do not carry. The Socrata open-data portals the 911 calls catalog names (Seattle,
- * Austin, San Francisco, Chicago) chain to R46, so on the fleet's S9+ and S10 phones
- * those feeds never loaded (found 2026-11-28 by probing every catalog host from a
- * FirstNet device; 0.5 had tested them only on Android 15).
+ * Android's own trusted roots, plus the two newer roots Android 12 and older do not
+ * carry: GlobalSign Root R46 (the Socrata open-data portals the 911 calls catalog
+ * names: Seattle, Austin, San Francisco, Chicago) and Sectigo Public Server
+ * Authentication Root R46 (Idaho EMS, CAL FIRE incidents). On the fleet's S9+ and
+ * S10 phones those sources never loaded (found 2026-11-28 by probing every host,
+ * catalogs included, from a FirstNet device; 0.5 had tested them only on Android 15).
+ * Copy forward unchanged to any plugin that calls such a host.
  *
  * <p>Nothing is trusted that would not be on a current Android: a chain is checked
  * against the system roots first, and only when that fails against R46 alone, with
  * the full chain validated either way. Host names are still checked by the caller.
- * The certificate is GlobalSign's own (SHA-256 4F:A3:12:6D:8D:3A:11:D1:C4:85:5A:4F:
- * 80:7C:BA:D6:CF:91:9D:3A:5A:88:B0:3B:EA:2C:63:72:D9:3C:40:C9, valid to 2046),
- * matched between the macOS system root store and secure.globalsign.com.
+ * Each certificate was matched between two sources: GlobalSign Root R46 (SHA-256
+ * 4F:A3:12:6D:8D:3A:11:D1:C4:85:5A:4F:80:7C:BA:D6:CF:91:9D:3A:5A:88:B0:3B:EA:2C:63:
+ * 72:D9:3C:40:C9, to 2046) in the macOS root store and at secure.globalsign.com;
+ * Sectigo Public Server Authentication Root R46 (SHA-256 7B:B6:47:A6:2A:EE:AC:88:BF:
+ * 25:7A:A5:22:D0:1F:FE:A3:95:E0:AB:45:C7:3F:93:F6:56:54:EC:38:F2:5A:06, to 2046) in
+ * the macOS root store and in the crt.sh certificate transparency log.
  */
 public final class Trust {
 
@@ -32,7 +37,7 @@ public final class Trust {
     }
 
     /** GlobalSign Root R46, DER in base64. */
-    private static final String R46 =
+    private static final String GLOBALSIGN_R46 =
             "MIIFWjCCA0KgAwIBAgISEdK7udcjGJ5AXwqdLdDfJWfRMA0GCSqGSIb3DQEBDAUAMEYxCzAJBgNV"
             + "BAYTAkJFMRkwFwYDVQQKExBHbG9iYWxTaWduIG52LXNhMRwwGgYDVQQDExNHbG9iYWxTaWduIFJv"
             + "b3QgUjQ2MB4XDTE5MDMyMDAwMDAwMFoXDTQ2MDMyMDAwMDAwMFowRjELMAkGA1UEBhMCQkUxGTAX"
@@ -59,6 +64,34 @@ public final class Trust {
             + "DEJ4Y9HiD2971KE9dJeFt0g5QdYg/NA6s/rob8SKunE3vouXsXgxT7PntgMTzlSdriVZzH81Xwj3"
             + "QEUxeCp6";
 
+    /** Sectigo Public Server Authentication Root R46, DER in base64. */
+    private static final String SECTIGO_R46 =
+            "MIIFijCCA3KgAwIBAgIQdY39i658BwD6qSWn4cetFDANBgkqhkiG9w0BAQwFADBfMQswCQYDVQQG"
+            + "EwJHQjEYMBYGA1UEChMPU2VjdGlnbyBMaW1pdGVkMTYwNAYDVQQDEy1TZWN0aWdvIFB1YmxpYyBT"
+            + "ZXJ2ZXIgQXV0aGVudGljYXRpb24gUm9vdCBSNDYwHhcNMjEwMzIyMDAwMDAwWhcNNDYwMzIxMjM1"
+            + "OTU5WjBfMQswCQYDVQQGEwJHQjEYMBYGA1UEChMPU2VjdGlnbyBMaW1pdGVkMTYwNAYDVQQDEy1T"
+            + "ZWN0aWdvIFB1YmxpYyBTZXJ2ZXIgQXV0aGVudGljYXRpb24gUm9vdCBSNDYwggIiMA0GCSqGSIb3"
+            + "DQEBAQUAA4ICDwAwggIKAoICAQCTvtU2UnXYASOgHEdCSe5jtrch/cSV1UgrJnwUUxDaef0rty2k"
+            + "1Cz66jLdScK5vQ9IPXtamFSvnl0xdE8H/FAh3aTPaE8bEmNtJZlMKpnzSDBh+oF8HqcIStw+Kxwf"
+            + "GExxqjWMrfhu6DtK2eWUAtaJhBOqbchPM8xQljeSM9xfiOefVNlI8JhD1mb9nxc4Q8UBUQvX4yMP"
+            + "FF1bFOdLvt30yNoDN9HWOaEhUTCDsG3XME6WW5HwcCSrv0WBZEMNvSE6Lzzpng3LILVCJ8zab5vu"
+            + "ZDCQOc2TZYEhMbUjUDM3IuM47fgxMMxF/mL50V0yeUKH32rMVhlATc6qu/m1dkmU8Sf4kaWD5Qaz"
+            + "Yw6A3OASVYCmO2a0OYctyPDQ0RTp5A1NDvZdV3LFOxxHVp3i1fuBYYzMTYCQNFu31xR13NgESJ/A"
+            + "wSiItOkcyqex8Va3e0lMWeUgFaiEAin6OJRpmkkGj80feRQXEgyDet4fsZfu+Zd4KKTIRJLpfSYF"
+            + "plhym3kT2BFfrsU4YjRosoYwjviQYZ4ybPUHNs2iTG7sijbt8uaZFURww3y8nDnAtOFr94MlI1fZ"
+            + "EoDlSfB1D++N6xybVCi0ITz8fAr/73trdf+LHaAZBav6+CuBQug4urv7qv094PPK306Xlynt8xhW"
+            + "6aWWrL3DkJiy4Pmi1KZHQ3xtzwIDAQABo0IwQDAdBgNVHQ4EFgQUVnNYZJX5khqwEioEYnmhQBWI"
+            + "IUkwDgYDVR0PAQH/BAQDAgGGMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQEMBQADggIBAC9c"
+            + "mTz8Bl6MlC5w6tIyMY208FHVvArzZJ8HXtXBc2hkeqK5Duj5XYUtqDdFqij0lgVQYKlJfp/imTYp"
+            + "E0RHap1VIDzYm/EDMrraQKFz6oOht0SmDpkBm+S8f74TlH7Kph52gDY9hAaLMyZlbcp+nv4fjFg4"
+            + "exqDsQ+8FxG75gbMY/qB8oFM2gsQa6H61SilzwZAFv97fRheORKkU55+MkIQpiGRqRxOF3yEvJ+M"
+            + "0ejf5lG5Nkc/kLnHvALcWxxPDkjBJYOcCj+esQMzEhonrPcibCTRAUH4WAP+JWgiH5paPHxsnnVI"
+            + "84HxZmduTILA7rpXDhjvLpr3Etiga+kFpaHpaPi8TD8SHkXoUsCjvxInebnMMTzD9joiFgOgyY9m"
+            + "pFuiTdaBJQbpdqQACj7LzTWb4OE4y2BThihCQRxEV+ioratF4yUQvNs+ZUH7G6aXD+u5dHn5Hrwd"
+            + "Vw1Hr8Mvn4dGp+smWg9WY7ViYG4A++MnESLn/pmPNPW56MORcr3Ywx65LvKRRFHQV80MNNVIIb/b"
+            + "E/FmJUNS0nAiNs2fxBx1IK1jcmMGDw4nztJqDby1ORrp0XZ60Vzk50lJLVU3aPAaOpg+VBeHVOmm"
+            + "J1CJeyAvP/+/oYtKR5j/K3tJPsMpRmAYQqszKbrAKbkTidOIijlBO8n9pu0f9GBj39ItVQGL";
+
     private static volatile SSLSocketFactory factory;
 
     /** The socket factory every Sit Rep request uses; the system's when R46 cannot be added. */
@@ -78,9 +111,11 @@ public final class Trust {
             final X509TrustManager system = manager(null);
             final KeyStore ks = KeyStore.getInstance(KeyStore.getDefaultType());
             ks.load(null, null);
-            final byte[] der = android.util.Base64.decode(R46, android.util.Base64.DEFAULT);
-            ks.setCertificateEntry("globalsign-root-r46",
-                    CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(der)));
+            final CertificateFactory cf = CertificateFactory.getInstance("X.509");
+            ks.setCertificateEntry("globalsign-root-r46", cf.generateCertificate(new ByteArrayInputStream(
+                    android.util.Base64.decode(GLOBALSIGN_R46, android.util.Base64.DEFAULT))));
+            ks.setCertificateEntry("sectigo-root-r46", cf.generateCertificate(new ByteArrayInputStream(
+                    android.util.Base64.decode(SECTIGO_R46, android.util.Base64.DEFAULT))));
             final X509TrustManager r46 = manager(ks);
             final X509TrustManager both = new X509TrustManager() {
                 @Override
@@ -93,7 +128,7 @@ public final class Trust {
                     try {
                         system.checkServerTrusted(chain, authType);
                     } catch (CertificateException e) {
-                        // Not a system root: valid only if the chain ends at R46.
+                        // Not a system root: valid only if the chain ends at one of the two.
                         r46.checkServerTrusted(chain, authType);
                     }
                 }
