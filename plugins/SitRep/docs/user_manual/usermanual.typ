@@ -269,7 +269,22 @@ them on the map.
 ]
 
 #tak-slide[
+= Shaking here
+
+#toolbox.side-by-side(columns: (1fr, 1fr))[
+  #image("21.png", width: 100%)
+][
+For the biggest recent quakes, from USGS ShakeMap and PAGER: how hard the
+area shook, the damage that shaking does to buildings, the PAGER alert, how
+many people were exposed, and the landslide and liquefaction alerts. *Open
+the USGS PAGER page* has the full report.
+]
+]
+
+#tak-slide[
 = Other hazards
+
+#image("22.png", width: 55%)
 
 Each says what is going on here now and what has gone on before.
 
@@ -294,6 +309,8 @@ it offers *Refresh* first. Sit Rep makes a read-only PDF: the area, its
 center in latitude, longitude and MGRS, the time, your callsign, and every
 section as the report shows it. It is a snapshot and does not update.
 *Read it* opens the PDF; *Send* sends it.
+
+#image("23.png", width: 100%)
 
 ATAK's send window opens: *Contact* for people or teams, *Select Server* or
 *Data Sync* for a TAK server, *Export* to keep a copy. It goes as a data

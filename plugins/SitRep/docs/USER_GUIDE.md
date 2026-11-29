@@ -157,6 +157,8 @@ The **Earthquakes** section lists quakes from the USGS catalog:
 
 - **Last 48 hours:** every quake that counts here, newest first.
 - **Last 30 days, M2.5 and up:** how many, and the 10 largest.
+![Shaking here: what a recent quake did to this area](screenshots/21_pager.png)
+
 - **Shaking here:** for the biggest recent quakes, how hard the area shook,
   the damage that shaking does to buildings, the USGS PAGER alert, how many
   people were exposed, and the landslide and liquefaction alerts.
@@ -172,6 +174,8 @@ open its USGS page. **Open in Atmosphere** shows them on the map.
 
 Each hazard section says what is going on here now and what has gone on here
 before. Sit Rep reports these in words; Atmosphere and Feature Layer draw maps.
+
+![Tsunami: the state evacuation zone and the highest run-up on record](screenshots/22_tsunami.png)
 
 - **Tsunami:** NWS tsunami warnings, advisories and watches for the area;
   whether part of the area is in the state's tsunami evacuation zone
@@ -203,6 +207,8 @@ Tap **Share** (the PDF icon) on a report to send it to your team as a PDF.
   section with the same answers the report shows.
 - When it is ready: **Read it** opens the PDF in the device's PDF viewer (come
   back and the choice is still there), **Send** sends it, **Cancel** stops.
+
+  ![The PDF is ready: Read it, Send or Cancel](screenshots/23_ready.png)
 - The PDF is a snapshot. It does not update. Every page says when it was made.
 
 ![ATAK's send window with a Sit Rep PDF](screenshots/19_share.png)
