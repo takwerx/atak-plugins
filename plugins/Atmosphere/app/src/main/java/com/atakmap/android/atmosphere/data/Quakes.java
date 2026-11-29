@@ -155,10 +155,12 @@ public final class Quakes {
         public final long time;
         public final int felt, tsunami;
         public final boolean shakeMap;
+        /** USGS ran PAGER for this quake: the feed's types name losspager. */
+        public final boolean pager;
 
         Quake(String id, String place, String magType, String status, String alert, String url,
                 String detail, double mag, double depthKm, double lat, double lon, double cdi,
-                double mmi, long time, int felt, int tsunami, boolean shakeMap) {
+                double mmi, long time, int felt, int tsunami, boolean shakeMap, boolean pager) {
             this.id = id;
             this.place = placeInMiles(place);
             this.magType = magType;
@@ -176,6 +178,7 @@ public final class Quakes {
             this.felt = felt;
             this.tsunami = tsunami;
             this.shakeMap = shakeMap;
+            this.pager = pager;
         }
 
         /** "M 4.5" the way USGS writes it. */
@@ -218,7 +221,7 @@ public final class Quakes {
                         StormReports.text(p, "detail"), mag, depth, lat, lon,
                         p.optDouble("cdi", Double.NaN), p.optDouble("mmi", Double.NaN),
                         p.optLong("time", 0), p.optInt("felt", 0), p.optInt("tsunami", 0),
-                        types.contains(",shakemap,")));
+                        types.contains(",shakemap,"), types.contains(",losspager,")));
             }
         } catch (Exception e) {
             return out;
@@ -316,7 +319,10 @@ public final class Quakes {
                 }
                 b.append("\n  ").append(i == 3 ? "II-III / 2-3  Weak" : roman(i) + " / " + i
                         + (i == 10 ? "+" : "") + "  " + shaking(i)).append(": ")
-                        .append(String.format(java.util.Locale.US, "%,d", n));
+                        .append(String.format(java.util.Locale.US, "%,d", n)).append(" people");
+                final String damage = damage(i);
+                if (!damage.isEmpty())
+                    b.append(". Damage: ").append(damage);
             }
             if (!cities.isEmpty()) {
                 b.append("\nStrongest shaking in:");
@@ -331,6 +337,29 @@ public final class Quakes {
             if (onePager != null)
                 b.append("\nPAGER report: ").append(onePager);
             return b.toString();
+        }
+
+        /**
+         * USGS PAGER's potential damage at an intensity, resistant to vulnerable
+         * buildings, the one-pager's own table; empty where it says none.
+         */
+        static String damage(int mmi) {
+            switch (mmi) {
+                case 5:
+                    return "very light to light";
+                case 6:
+                    return "light to moderate";
+                case 7:
+                    return "moderate to moderate/heavy";
+                case 8:
+                    return "moderate/heavy to heavy";
+                case 9:
+                    return "heavy to very heavy";
+                case 10:
+                    return "very heavy";
+                default:
+                    return "";
+            }
         }
 
         private static String word(String level) {

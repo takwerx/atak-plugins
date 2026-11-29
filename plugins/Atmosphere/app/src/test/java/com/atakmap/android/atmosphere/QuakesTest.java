@@ -101,8 +101,9 @@ public class QuakesTest {
         assertEquals("A M6.6 in 1971 & 65 deaths.", p.history);
         final String t = p.text();
         assertTrue(t.contains("Alert: yellow for deaths, green for losses"));
-        assertTrue(t.contains("VI / 6  Strong: 41,917"));
-        assertTrue(t.contains("II-III / 2-3  Weak: 10,014,841"));
+        assertTrue(t.contains("VI / 6  Strong: 41,917 people. Damage: light to moderate"));
+        assertTrue(t.contains("V / 5  Moderate: 1,247,481 people. Damage: very light to light"));
+        assertTrue(t.contains("II-III / 2-3  Weak: 10,014,841 people\n"));
         assertFalse(t.contains("IV / 4"));
         assertTrue(t.contains("PAGER report: https://earthquake.usgs.gov/x/onepager.pdf"));
         assertNull(Quakes.parsePager("<html>not pager</html>", null));

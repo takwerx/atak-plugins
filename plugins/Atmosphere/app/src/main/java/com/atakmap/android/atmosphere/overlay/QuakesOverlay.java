@@ -91,6 +91,11 @@ public final class QuakesOverlay extends OutlookOverlay {
     private final java.util.Map<String, String> detailToId = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.Map<String, String[]> pagerToId = new java.util.concurrent.ConcurrentHashMap<>();
     private static final long PAGER_MS = 30 * 60 * 1000L;
+    /** Quake ids whose detail document should also bring the ShakeMap rings. */
+    private final java.util.Set<String> contoursFor = java.util.Collections.newSetFromMap(
+            new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
+    /** At most this many PAGER quakes beyond the ShakeMap five, largest first. */
+    private static final int MAX_PAGERS = 10;
     /** The bundled model, read once on the worker the first time it is drawn. */
     private volatile List<Area> plateAreas;
 
@@ -171,6 +176,9 @@ public final class QuakesOverlay extends OutlookOverlay {
     protected void onRefreshStart() {
         window = day();
         chain.clear();
+        detailToId.clear();
+        pagerToId.clear();
+        contoursFor.clear();
         chain.add(Quakes.url(window));
     }
 
@@ -271,14 +279,25 @@ public final class QuakesOverlay extends OutlookOverlay {
             return new ArrayList<>();
         }
         final String id = url == null ? null : detailToId.remove(url);
-        if (id != null && body != null && body.contains("\"products\"")) {
-            final Long asked = pagerAsked.get(id);
-            final String[] urls = Quakes.pagerUrls(body);
-            if (urls != null && (asked == null || System.currentTimeMillis() - asked > PAGER_MS)) {
-                pagerAsked.put(id, System.currentTimeMillis());
-                pagerToId.put(urls[0], new String[] { id, urls[1] });
-                chain.add(urls[0]);
+        if (id != null) {
+            // A quake's detail document: its PAGER file when due, and its ShakeMap
+            // rings only for the five largest (contoursFor).
+            if (body != null && body.contains("\"products\"")) {
+                final Long asked = pagerAsked.get(id);
+                final String[] urls = Quakes.pagerUrls(body);
+                if (urls != null && (asked == null
+                        || System.currentTimeMillis() - asked > PAGER_MS)) {
+                    pagerAsked.put(id, System.currentTimeMillis());
+                    pagerToId.put(urls[0], new String[] { id, urls[1] });
+                    chain.add(urls[0]);
+                }
+                if (contoursFor.remove(id)) {
+                    final String contours = Quakes.contoursUrl(body);
+                    if (contours != null)
+                        chain.add(contours);
+                }
             }
+            return new ArrayList<>();
         }
         return parse(index, body);
     }
@@ -324,11 +343,12 @@ public final class QuakesOverlay extends OutlookOverlay {
                 if (!q.alert.isEmpty())
                     d.append("\nPAGER impact: ").append(q.alert);
                 if (q.tsunami != 0)
-                    d.append("\nTsunami: USGS flagged this one; see tsunami.gov");
+                    d.append("\nTsunami: USGS flagged this quake for a possible tsunami");
                 d.append("\nStatus: ").append("reviewed".equalsIgnoreCase(q.status)
                         ? "reviewed by a seismologist" : "automatic, not yet reviewed");
                 if (!q.url.isEmpty())
                     d.append("\nUSGS: ").append(q.url);
+                d.append("\nTsunami warnings: https://www.tsunami.gov");
                 d.append("\nFrom: USGS Earthquake Hazards Program");
                 final JSONObject g = new JSONObject();
                 try {
@@ -349,9 +369,35 @@ public final class QuakesOverlay extends OutlookOverlay {
                     return Double.compare(b.mag, a.mag);
                 }
             });
+            final java.util.Set<String> queued = new java.util.HashSet<>();
             for (int i = 0; i < Math.min(MAX_SHAKEMAPS, big.size()); i++) {
                 detailToId.put(big.get(i).detail, big.get(i).id);
+                contoursFor.add(big.get(i).id);
+                queued.add(big.get(i).id);
                 chain.add(big.get(i).detail);
+            }
+            // Every quake USGS ran PAGER for gets it, not only the ShakeMap five
+            // (operator, 2026-11-28: the M3.97 off Manhattan Beach had one and showed
+            // none). Its detail document is asked only when its PAGER is due.
+            final List<Quakes.Quake> paged = new ArrayList<>();
+            for (Quakes.Quake q : got)
+                if (q.pager && !queued.contains(q.id) && !q.detail.isEmpty()
+                        && q.detail.startsWith("https://" + Quakes.HOST + "/"))
+                    paged.add(q);
+            Collections.sort(paged, new Comparator<Quakes.Quake>() {
+                @Override
+                public int compare(Quakes.Quake a, Quakes.Quake b) {
+                    return Double.compare(b.mag, a.mag);
+                }
+            });
+            final long nowMs = System.currentTimeMillis();
+            for (int i = 0; i < Math.min(MAX_PAGERS, paged.size()); i++) {
+                final Quakes.Quake q = paged.get(i);
+                final Long asked = pagerAsked.get(q.id);
+                if (asked != null && nowMs - asked <= PAGER_MS)
+                    continue;
+                detailToId.put(q.detail, q.id);
+                chain.add(q.detail);
             }
             return out;
         }
