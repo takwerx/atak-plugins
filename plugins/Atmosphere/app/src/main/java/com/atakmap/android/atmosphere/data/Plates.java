@@ -48,6 +48,8 @@ public final class Plates {
     public static final int OROGEN = 2;
     /** A plate's name, placed inside it (operator, 2026-11-28: "nothing labels the actual zone only the border"). */
     public static final int NAME = 3;
+    /** The class of a NAME that names a collision zone, not a plate. */
+    public static final String ZONE = "ZONE";
 
     /** Boundary class codes, PB2002's own, in legend order. */
     public static final String[] CLASSES = { "SUB", "OCB", "CCB", "OSR", "CRB", "OTF", "CTF" };
@@ -220,6 +222,26 @@ public final class Plates {
                 best.put(name, c);
         }
         final List<Feature> out = new ArrayList<>();
+        // Collision zones are named too, at the center of their largest piece.
+        final java.util.Map<String, double[]> zones = new java.util.LinkedHashMap<>();
+        for (Feature f : features) {
+            if (f.kind != OROGEN || f.name.trim().isEmpty())
+                continue;
+            final double[] c = center(f.geometry);
+            final String name = f.name.trim() + " collision zone";
+            if (c != null && (!zones.containsKey(name) || c[2] > zones.get(name)[2]))
+                zones.put(name, c);
+        }
+        for (java.util.Map.Entry<String, double[]> e : zones.entrySet()) {
+            try {
+                final JSONObject g = new JSONObject();
+                g.put("type", "Point");
+                g.put("coordinates", new JSONArray().put(e.getValue()[1]).put(e.getValue()[0]));
+                out.add(new Feature(NAME, ZONE, e.getKey(), "", "", g));
+            } catch (Exception ignored) {
+                // a name that cannot be placed is left out
+            }
+        }
         for (java.util.Map.Entry<String, double[]> e : best.entrySet()) {
             try {
                 final JSONObject g = new JSONObject();

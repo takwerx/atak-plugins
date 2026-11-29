@@ -135,6 +135,12 @@ public final class QuakesOverlay extends OutlookOverlay {
                     if (!f.pair.isEmpty())
                         d.append(f.pair).append('\n');
                     d.append(label);
+                } else if (f.kind == Plates.NAME && Plates.ZONE.equals(f.cls)) {
+                    label = "Collision zone";
+                    color = Plates.OROGEN_STROKE;
+                    d.append("A wide zone where plates collide and the crust buckles into")
+                            .append(" mountains. Earthquakes can happen anywhere in it, not")
+                            .append(" only on one line.");
                 } else if (f.kind == Plates.NAME) {
                     label = f.name;
                     color = 0xFFFFFFFF;
@@ -374,9 +380,12 @@ public final class QuakesOverlay extends OutlookOverlay {
                 return new AtmosphereFeatures.Drawn("Plate boundaries", a.title, g,
                         AtmosphereFeatures.area(Plates.OROGEN_STROKE, 1f, Plates.OROGEN_FILL),
                         s);
+            // Plate names white; a collision zone's name amber, the same size, so the
+            // zone never reads as a plate with no name (operator, 2026-11-28).
             if (f.kind == Plates.NAME)
                 return new AtmosphereFeatures.Drawn("Plate boundaries", a.title, g,
-                        AtmosphereFeatures.text(f.name, PLATE_LABEL_MAX_RES), s);
+                        AtmosphereFeatures.text(f.name, Plates.ZONE.equals(f.cls)
+                                ? 0xFFFFC107 : 0xFFFFFFFF, PLATE_LABEL_MAX_RES), s);
             final float weight = f.kind == Plates.OUTLINE ? 1.2f : Plates.weight(f.cls);
             return new AtmosphereFeatures.Drawn("Plate boundaries", a.title, g,
                     AtmosphereFeatures.stroke(a.title, a.color, weight, false), s);

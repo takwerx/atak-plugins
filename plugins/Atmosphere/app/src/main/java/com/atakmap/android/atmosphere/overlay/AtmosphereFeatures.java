@@ -237,8 +237,8 @@ final class AtmosphereFeatures {
      * {@code labelMaxResolution} meters per pixel: a name that is the feature, as a
      * tectonic plate's name inside it.
      */
-    static Style text(String label, double labelMaxResolution) {
-        return new LabelPointStyle(label, 0xFFFFFFFF, 0x99000000,
+    static Style text(String label, int color, double labelMaxResolution) {
+        return new LabelPointStyle(label, color, 0x99000000,
                 LabelPointStyle.ScrollMode.DEFAULT, 0f, 0, 0, 0f, false, labelMaxResolution);
     }
 
