@@ -453,6 +453,11 @@ public final class AtmospherePane {
     private final TextView shadeStatus;
     private final TextView shadeTime;
     private final Button shadeNow;
+    private final Button shadeBack;
+    private final Button shadeForward;
+    private final Button shadeBackHour;
+    private final Button shadeForwardHour;
+    private final Button shadeDate;
     private final android.widget.SeekBar shadeSlider;
     private final LinearLayout shadeLegend;
     private TerrainShadeOverlay shade;
@@ -463,7 +468,7 @@ public final class AtmospherePane {
         public void run() {
             if (shade != null) {
                 shade.setSteps(pendingShadeSteps);
-                shadeTime.setText(shade.timeLabel());
+                showShadeTime();
             }
         }
     };
@@ -1149,6 +1154,11 @@ public final class AtmospherePane {
         shadeStatus = find(R.id.shade_status);
         shadeTime = find(R.id.shade_time);
         shadeNow = find(R.id.shade_now);
+        shadeBack = find(R.id.shade_back);
+        shadeForward = find(R.id.shade_forward);
+        shadeBackHour = find(R.id.shade_back_hour);
+        shadeForwardHour = find(R.id.shade_forward_hour);
+        shadeDate = find(R.id.shade_date);
         shadeSlider = find(R.id.shade_slider);
         shadeLegend = find(R.id.shade_legend);
         satelliteSettings = find(R.id.satellite_settings);
@@ -1407,19 +1417,71 @@ public final class AtmospherePane {
                 updateLayerControls();
             }
         });
-        shadeNow.setOnClickListener(new View.OnClickListener() {
+        final View.OnClickListener shadeStep = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (shade == null)
                     return;
-                shade.setSteps(0);
-                shadeSlider.setProgress(0);
-                shadeTime.setText(shade.timeLabel());
+                shadeSlider.removeCallbacks(shadeSettle);
+                if (v == shadeNow)
+                    shade.toNow();
+                else
+                    shade.setSteps(shade.steps() + (v == shadeForwardHour ? 4
+                            : v == shadeForward ? 1 : v == shadeBack ? -1 : -4));
+                showShadeTime();
+            }
+        };
+        shadeNow.setOnClickListener(shadeStep);
+        shadeBack.setOnClickListener(shadeStep);
+        shadeForward.setOnClickListener(shadeStep);
+        shadeBackHour.setOnClickListener(shadeStep);
+        shadeForwardHour.setOnClickListener(shadeStep);
+        shadeDate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                final Context ctx = MapCompat.atakContext();
+                if (shade == null || ctx == null)
+                    return;
+                final java.util.Calendar c = java.util.Calendar.getInstance();
+                c.setTimeInMillis(shade.dayStart());
+                new android.app.DatePickerDialog(ctx,
+                        new android.app.DatePickerDialog.OnDateSetListener() {
+                            @Override
+                            public void onDateSet(android.widget.DatePicker dp, int y, int m,
+                                    int d) {
+                                if (shade != null) {
+                                    shade.setDate(y, m, d);
+                                    showShadeTime();
+                                }
+                            }
+                        }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH),
+                        c.get(java.util.Calendar.DAY_OF_MONTH)).show();
+            }
+        });
+        shadeTime.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                final Context ctx = MapCompat.atakContext();
+                if (shade == null || ctx == null)
+                    return;
+                final int min = shade.steps() * TerrainShadeOverlay.STEP_MIN;
+                new android.app.TimePickerDialog(ctx,
+                        new android.app.TimePickerDialog.OnTimeSetListener() {
+                            @Override
+                            public void onTimeSet(android.widget.TimePicker tp, int h, int m) {
+                                if (shade != null) {
+                                    shade.setTimeOfDay(h, m);
+                                    showShadeTime();
+                                }
+                            }
+                        }, min / 60, min % 60,
+                        com.atakmap.android.atmosphere.units.Clock.is24()).show();
             }
         });
         shadeSlider.setMax(TerrainShadeOverlay.MAX_STEPS);
         // The bar owns the touch from down to up, or the pager takes a sideways drag
-        // as a page turn. The label follows the drag; the shade is worked out on release.
+        // as a page turn. The time follows the drag; the shade is worked out once the
+        // bar rests a moment, not only on release (a release was missed on the S10).
         shadeSlider.setOnTouchListener(new View.OnTouchListener() {
             @Override
             public boolean onTouch(View v, android.view.MotionEvent e) {
@@ -1435,21 +1497,12 @@ public final class AtmospherePane {
         shadeSlider.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
-                if (shade == null)
+                if (shade == null || !fromUser)
                     return;
-                final int min = progress * TerrainShadeOverlay.STEP_MIN;
-                shadeTime.setText(progress == 0 ? "Now" : com.atakmap.android.atmosphere.units.Clock.format("EEE h:mm a").format(
-                        new java.util.Date(System.currentTimeMillis() + min * 60_000L))
-                        + ", in " + (min / 60 > 0 ? min / 60 + " h " : "") + (min % 60 > 0
-                                ? min % 60 + " min" : "").trim());
-                // Worked out once the slider rests a moment, not only on release: a
-                // release was missed on the S10 and the picture stayed on the old time.
+                shadeTime.setText(shade.labelAt(progress));
                 shadeSlider.removeCallbacks(shadeSettle);
                 pendingShadeSteps = progress;
-                if (fromUser)
-                    shadeSlider.postDelayed(shadeSettle, 350);
-                else
-                    shade.setSteps(progress);
+                shadeSlider.postDelayed(shadeSettle, 350);
             }
 
             @Override
@@ -1458,10 +1511,11 @@ public final class AtmospherePane {
 
             @Override
             public void onStopTrackingTouch(android.widget.SeekBar bar) {
-                if (shade != null) {
-                    shade.setSteps(bar.getProgress());
-                    shadeTime.setText(shade.timeLabel());
-                }
+                if (shade == null)
+                    return;
+                shadeSlider.removeCallbacks(shadeSettle);
+                shade.setSteps(bar.getProgress());
+                showShadeTime();
             }
         });
         satelliteOpen = prefs == null || prefs.getBoolean(PREF_SATELLITE_OPEN, true);
@@ -2484,6 +2538,15 @@ public final class AtmospherePane {
         updateLayerControls();
     }
 
+    /** The date button, the time button and the slider, from the layer's chosen time. */
+    private void showShadeTime() {
+        if (shade == null)
+            return;
+        shadeDate.setText(shade.dateLabel());
+        shadeTime.setText(shade.timeLabel());
+        shadeSlider.setProgress(shade.steps());
+    }
+
     /** Terrain Shade, owned by the plugin: the status line, the slider and the key. */
     public void setShade(TerrainShadeOverlay overlay) {
         shade = overlay;
@@ -2496,8 +2559,7 @@ public final class AtmospherePane {
                 shadeStatus.setVisibility(status.isEmpty() ? View.GONE : View.VISIBLE);
             }
         });
-        shadeSlider.setProgress(shade.steps());
-        shadeTime.setText(shade.timeLabel());
+        showShadeTime();
         shadeLegend.removeAllViews();
         shadeLegend.addView(legendLine("In the terrain's shade at that time", 0xFF2A2A40));
         shadeLegend.addView(legendLine("Where there is no elevation data, the ground is drawn lit.",

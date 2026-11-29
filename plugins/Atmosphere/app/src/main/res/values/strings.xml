@@ -221,6 +221,10 @@
     <string name="shade_off">Terrain Shade OFF</string>
     <string name="shade_time_heading">Time</string>
     <string name="shade_now">Now</string>
+    <string name="shade_back_hour">−1 h</string>
+    <string name="shade_back">−15 m</string>
+    <string name="shade_forward">+15 m</string>
+    <string name="shade_forward_hour">+1 h</string>
     <string name="tsunami_on">Tsunami Hazard Zones ON</string>
     <string name="tsunami_off">Tsunami Hazard Zones OFF</string>
     <string name="tsunami_what">Where the states plan tsunami evacuations: California, Oregon and Hawaii. A planning map, not a warning. Washington and Alaska are not in yet.</string>

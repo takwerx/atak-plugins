@@ -57,9 +57,10 @@ public final class TerrainShadeOverlay {
     private static final int SHADE_RGB = 0x000010;
     /** Darker than first built: at 55% it vanished on the green terrain map (2026-11-28). */
     private static final int SHADE_MAX_ALPHA = 190;
-    /** Slider steps: 15 minutes over the next 24 hours. */
+    /** The slider is one day, midnight to midnight, in 15-minute steps. */
     public static final int STEP_MIN = 15;
-    public static final int MAX_STEPS = 24 * 60 / STEP_MIN;
+    public static final int STEPS_PER_DAY = 24 * 60 / STEP_MIN;
+    public static final int MAX_STEPS = STEPS_PER_DAY - 1;
 
     public interface Listener {
         void onStatus(String status);
@@ -71,6 +72,8 @@ public final class TerrainShadeOverlay {
     private Listener listener;
     private String lastStatus = "";
     private boolean started, on;
+    /** Local midnight of the chosen day, and the quarter hour of that day. */
+    private volatile long dayStart;
     private volatile int steps;
     private volatile int generation;
 
@@ -93,6 +96,7 @@ public final class TerrainShadeOverlay {
 
     public TerrainShadeOverlay(MapView mapView) {
         this.mapView = mapView;
+        toNow();
     }
 
     public void setListener(Listener l) {
@@ -158,52 +162,127 @@ public final class TerrainShadeOverlay {
             compute();
     }
 
-    /** Slider position: steps of {@link #STEP_MIN} minutes from now. */
+    /** The quarter hour of the chosen day, 0 (midnight) to {@link #MAX_STEPS}. */
     public int steps() {
         return steps;
     }
 
+    /**
+     * The quarter hour of the chosen day; past either end it rolls into the next or
+     * the previous day, so the step buttons run across midnight.
+     */
     public void setSteps(int value) {
-        final int v = Math.max(0, Math.min(MAX_STEPS, value));
-        if (v == steps)
+        int v = value;
+        long day = dayStart;
+        if (v < 0 || v > MAX_STEPS) {
+            // Floor division by hand: Math.floorDiv needs API 24, the plugin runs on 21.
+            int days = v / STEPS_PER_DAY;
+            v = v % STEPS_PER_DAY;
+            if (v < 0) {
+                v += STEPS_PER_DAY;
+                days--;
+            }
+            final java.util.Calendar c = java.util.Calendar.getInstance();
+            c.setTimeInMillis(day);
+            c.add(java.util.Calendar.DAY_OF_MONTH, days);
+            day = c.getTimeInMillis();
+        }
+        if (v == steps && day == dayStart)
             return;
+        dayStart = day;
         steps = v;
         if (on)
             compute();
     }
 
-    /** The time the slider names, rounded down to the quarter hour past now. */
-    public long time() {
-        return System.currentTimeMillis() + steps * STEP_MIN * 60_000L;
+    /** Back to now: today, the quarter hour now. */
+    public void toNow() {
+        final java.util.Calendar c = java.util.Calendar.getInstance();
+        final int quarter = (c.get(java.util.Calendar.HOUR_OF_DAY) * 60
+                + c.get(java.util.Calendar.MINUTE)) / STEP_MIN;
+        c.set(java.util.Calendar.HOUR_OF_DAY, 0);
+        c.set(java.util.Calendar.MINUTE, 0);
+        c.set(java.util.Calendar.SECOND, 0);
+        c.set(java.util.Calendar.MILLISECOND, 0);
+        final boolean changed = c.getTimeInMillis() != dayStart || quarter != steps;
+        dayStart = c.getTimeInMillis();
+        steps = quarter;
+        if (changed && on)
+            compute();
     }
 
-    /** "Now" or "3:45 PM, in 2 h 15 min" for the slider's label. */
+    /** A day picked on the date picker; the time of day stays. */
+    public void setDate(int year, int month, int dayOfMonth) {
+        final java.util.Calendar c = java.util.Calendar.getInstance();
+        c.clear();
+        c.set(year, month, dayOfMonth, 0, 0, 0);
+        if (c.getTimeInMillis() == dayStart)
+            return;
+        dayStart = c.getTimeInMillis();
+        if (on)
+            compute();
+    }
+
+    /** A time picked on the time picker, to the quarter hour below it. */
+    public void setTimeOfDay(int hour, int minute) {
+        setSteps(Math.max(0, Math.min(MAX_STEPS, (hour * 60 + minute) / STEP_MIN)));
+    }
+
+    public long dayStart() {
+        return dayStart;
+    }
+
+    /** The time the controls name. */
+    public long time() {
+        return timeAt(steps);
+    }
+
+    /** The time a slider position names on the chosen day. */
+    public long timeAt(int quarter) {
+        final java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(dayStart);
+        c.add(java.util.Calendar.MINUTE, quarter * STEP_MIN);
+        return c.getTimeInMillis();
+    }
+
+    /** "Sun, Nov 29" for the date button. */
+    public String dateLabel() {
+        return new java.text.SimpleDateFormat("EEE, MMM d", Locale.US).format(new Date(dayStart));
+    }
+
+    /** "8:15 AM" for the time button, "8:15 AM (now)" when it is now. */
     public String timeLabel() {
-        if (steps == 0)
-            return "Now";
-        final int min = steps * STEP_MIN;
-        final String when = Clock.format("EEE h:mm a").format(new Date(time()));
-        final int hr = min / 60, mm = min % 60;
-        return when + ", in " + (hr > 0 ? hr + " h" + (mm > 0 ? " " : "") : "")
-                + (mm > 0 ? mm + " min" : "");
+        return labelAt(steps);
+    }
+
+    public String labelAt(int quarter) {
+        final long t = timeAt(quarter);
+        final String s = Clock.format("h:mm a").format(new Date(t));
+        return Math.abs(t - System.currentTimeMillis()) < STEP_MIN * 60_000L ? s + " (now)" : s;
     }
 
     private void compute() {
-        final GeoBounds b = mapView.getBounds();
-        if (b == null)
+        // A square around the map's center, sized from the zoom: the same flat or
+        // tilted. In 3D, getBounds() runs off toward the horizon and the shade was
+        // worked out for the wrong ground (operator, 2026-11-28: "its finicky").
+        final GeoPoint c = mapView.getPoint() == null ? null : mapView.getPoint().get();
+        final double res = mapView.getMapResolution();
+        final int px = Math.max(mapView.getWidth(), mapView.getHeight());
+        if (c == null || !c.isValid() || Double.isNaN(res) || res <= 0 || px <= 0)
             return;
-        final double n = b.getNorth(), s = b.getSouth(), w = b.getWest(), e = b.getEast();
-        if (Double.isNaN(n) || Double.isNaN(s) || Double.isNaN(w) || Double.isNaN(e) || e <= w
-                || n <= s)
-            return;
-        if (e - w > MAX_SPAN || n - s > MAX_SPAN) {
+        final double halfM = res * px * (0.5 + PAD);
+        final double halfLat = halfM / 111_320d;
+        final double halfLon = halfM / (111_320d * Math.max(0.05,
+                Math.cos(Math.toRadians(c.getLatitude()))));
+        if (2 * halfLon > MAX_SPAN * (1 + 2 * PAD) || 2 * halfLat > MAX_SPAN * (1 + 2 * PAD)) {
             layer.clear();
             status("Zoom in to see terrain shade: it is worked out for a view about 50 mi"
                     + " across or closer.");
             return;
         }
-        final double pw = (e - w) * PAD, ph = (n - s) * PAD;
-        final double gw = w - pw, ge = e + pw, gs = Math.max(-85, s - ph), gn = Math.min(85, n + ph);
+        final double gw = c.getLongitude() - halfLon, ge = c.getLongitude() + halfLon;
+        final double gs = Math.max(-85, c.getLatitude() - halfLat);
+        final double gn = Math.min(85, c.getLatitude() + halfLat);
         final long when = time();
         final int mine = ++generation;
         status("Working out the shade…");

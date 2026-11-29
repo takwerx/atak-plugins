@@ -902,21 +902,22 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/shade_time"
+                    <!-- Date and time, each opening its picker, as ATAK's Sun/Moon dialog
+                         does (operator, 2026-11-28). -->
+                    <Button
+                        android:id="@+id/shade_date"
+                        style="@style/TakwerxButton"
                         android:layout_width="0dp"
                         android:layout_weight="1"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/white"
-                        android:textSize="15sp"
-                        android:text="@string/shade_now" />
+                        android:layout_marginRight="4dp" />
 
                     <Button
-                        android:id="@+id/shade_now"
+                        android:id="@+id/shade_time"
                         style="@style/TakwerxButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/shade_now" />
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content" />
                 </LinearLayout>
 
                 <!-- Time is a continuous range, a slider as on Radar's transparency:
@@ -927,6 +928,59 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:layout_marginBottom="4dp" />
+
+                <!-- An hour or 15 minutes back or on, and now: steps run across midnight
+                     (operator, 2026-11-28). -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/shade_back_hour"
+                        style="@style/TakwerxButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:layout_marginRight="3dp"
+                        android:text="@string/shade_back_hour" />
+
+                    <Button
+                        android:id="@+id/shade_back"
+                        style="@style/TakwerxButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:layout_marginRight="3dp"
+                        android:text="@string/shade_back" />
+
+                    <Button
+                        android:id="@+id/shade_now"
+                        style="@style/TakwerxButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:layout_marginRight="3dp"
+                        android:text="@string/shade_now" />
+
+                    <Button
+                        android:id="@+id/shade_forward"
+                        style="@style/TakwerxButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:layout_marginRight="3dp"
+                        android:text="@string/shade_forward" />
+
+                    <Button
+                        android:id="@+id/shade_forward_hour"
+                        style="@style/TakwerxButton"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="@string/shade_forward_hour" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/shade_legend"

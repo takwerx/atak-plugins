@@ -326,8 +326,9 @@ it is a direction.
 
   *Terrain Shade*, in the Sky group, darkens the ground the terrain hides from
   the sun: darkest behind ridges, lighter on slopes turned away from the sun,
-  clear where the sun reaches. The *Time* slider moves it over the next 24
-  hours in 15-minute steps; *Now* puts it back. The status line names the sun's
+  clear where the sun reaches. Pick the day and the time with the date and time
+  buttons, slide through that day in 15-minute steps, or step by an hour or 15
+  minutes with the buttons under the slider; *Now* puts it back. The status line names the sun's
   direction and height and how much of the view is in shade. Shaded slopes stay
   cooler and their fuels damper. It is worked out on the device from ATAK's
   elevation data and needs no network; where there is no elevation data the
