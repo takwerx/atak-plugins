@@ -67,15 +67,21 @@ public final class TsunamiZoneOverlay {
     public static final String HOST = TsunamiZones.HOST;
     private static final String PREF_ON = "weather.layer.tsunami.on";
     private static final String PREF_GATE = "weather.layer.tsunami.gate";
-    /** Default gate: 15 of the big unit on the scale bar, a stretch of coast. */
-    private static final double DEFAULT_BIG = 15d;
+    /** Default gate: 50 of the big unit on the scale bar, a region of coast. */
+    private static final double DEFAULT_BIG = 50d;
     private static final double GATE_SLACK = 1.01;
-    /** At most this many half-degree tiles in view: about 100 miles across. */
-    private static final int MAX_TILES = 9;
+    /**
+     * At most this many half-degree squares in view, about 10 degrees across. The
+     * count includes empty ocean; only the squares the manifest lists (145 for the
+     * whole pack, a median 33 KB) are ever fetched. Copied at 9 from Dam Failure
+     * Areas, it hid every view past about 30 mi whatever the zoom setting said
+     * (operator, 2026-11-28), so the zoom setting is the limit that counts.
+     */
+    private static final int MAX_TILES = 400;
     private static final long MOVE_SETTLE_MS = 700L;
     /** How often the manifest is asked again for a new build. */
     private static final long MANIFEST_MS = 30L * 24 * 60 * 60 * 1000;
-    private static final int MEMORY_TILES = 12;
+    private static final int MEMORY_TILES = 160;
     /** A tile unpacks to at most this; the largest built was about 1.5 MB (2026-11-28). */
     private static final int MAX_INFLATED = 16 * 1024 * 1024;
     private static final String DIR = "tools/atmosphere/tsunami";
@@ -246,6 +252,10 @@ public final class TsunamiZoneOverlay {
     }
 
     public void setGate(double metersPerPixel) {
+        // Never a zoom the tile limit cannot draw: "Use this zoom" on a wider view
+        // sets the widest that draws (operator, 2026-11-28: "why give a use this
+        // zoom if you cant even use it").
+        metersPerPixel = Math.min(metersPerPixel, widestGsd());
         if (gateChosen && gate == metersPerPixel)
             return;
         gate = metersPerPixel;
@@ -276,6 +286,16 @@ public final class TsunamiZoneOverlay {
         }
     }
 
+    /** Meters per pixel at which the view is as wide as the tile limit draws. */
+    private double widestGsd() {
+        final int px = Math.max(1, mapView.getWidth());
+        final GeoBounds b = mapView.getBounds();
+        final double lat = b == null || Double.isNaN(b.getNorth()) ? 35
+                : (b.getNorth() + b.getSouth()) / 2;
+        final double widestDeg = Math.floor(Math.sqrt(MAX_TILES)) * TsunamiZones.TILE;
+        return widestDeg * 111_320d * Math.cos(Math.toRadians(lat)) / px;
+    }
+
     /** Whether the view holds more tiles than the layer draws, when the gate lets it. */
     public boolean tooWide() {
         if (mapView.getMapResolution() > gate() * GATE_SLACK)
@@ -289,8 +309,8 @@ public final class TsunamiZoneOverlay {
         final GeoBounds b = mapView.getBounds();
         final double m = ScaleBar.meters(mapView);
         if (b == null || m <= 0 || b.getEast() <= b.getWest())
-            return "about 75 miles across";
-        final double widest = 3 * TsunamiZones.TILE;
+            return "about 200 miles across";
+        final double widest = Math.floor(Math.sqrt(MAX_TILES)) * TsunamiZones.TILE;
         return ScaleBar.describe(m * widest / (b.getEast() - b.getWest()));
     }
 
