@@ -361,7 +361,7 @@ public final class Light {
         return altitude(p[0], p[1], t, lat, lon);
     }
 
-    static double sunAzimuth(long t, double lat, double lon) {
+    public static double sunAzimuth(long t, double lat, double lon) {
         final double[] p = sunRaDec(t);
         return azimuth(p[0], p[1], t, lat, lon);
     }

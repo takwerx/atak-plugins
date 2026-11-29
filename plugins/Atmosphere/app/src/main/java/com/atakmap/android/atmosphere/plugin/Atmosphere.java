@@ -27,6 +27,7 @@ import com.atakmap.android.atmosphere.overlay.FloodedGroundOverlay;
 import com.atakmap.android.atmosphere.overlay.FloodZoneOverlay;
 import com.atakmap.android.atmosphere.overlay.DamAreaOverlay;
 import com.atakmap.android.atmosphere.overlay.TsunamiZoneOverlay;
+import com.atakmap.android.atmosphere.overlay.TerrainShadeOverlay;
 import com.atakmap.android.atmosphere.overlay.SatelliteOverlay;
 import com.atakmap.android.atmosphere.overlay.WaveOverlay;
 import com.atakmap.android.atmosphere.overlay.RainOverlay;
@@ -174,6 +175,7 @@ public class Atmosphere implements IPlugin {
     private FloodZoneOverlay floodzones;
     private DamAreaOverlay damareas;
     private TsunamiZoneOverlay tsunami;
+    private TerrainShadeOverlay shade;
     private SnowOverlay snow;
     private SatelliteOverlay satellite;
     private SstOverlay sst;
@@ -382,6 +384,8 @@ public class Atmosphere implements IPlugin {
         damareas.start();
         tsunami = new TsunamiZoneOverlay(mapView, pluginContext, egress);
         tsunami.start();
+        shade = new TerrainShadeOverlay(mapView);
+        shade.start();
         highflow = new HighFlowOverlay(mapView, pluginContext, egress);
         highflow.start();
         snow = new SnowOverlay(mapView, egress);
@@ -522,6 +526,8 @@ public class Atmosphere implements IPlugin {
                 atmospherePane.setDamAreas(damareas);
             if (tsunami != null)
                 atmospherePane.setTsunami(tsunami);
+            if (shade != null)
+                atmospherePane.setShade(shade);
             if (highflow != null)
                 atmospherePane.setHighFlow(highflow);
             if (snow != null)
@@ -608,6 +614,10 @@ public class Atmosphere implements IPlugin {
         if (tsunami != null) {
             tsunami.stop();
             tsunami = null;
+        }
+        if (shade != null) {
+            shade.stop();
+            shade = null;
         }
         if (satellite != null) {
             satellite.stop();
@@ -799,6 +809,8 @@ public class Atmosphere implements IPlugin {
                 atmospherePane.setDamAreas(damareas);
             if (tsunami != null)
                 atmospherePane.setTsunami(tsunami);
+            if (shade != null)
+                atmospherePane.setShade(shade);
             if (highflow != null)
                 atmospherePane.setHighFlow(highflow);
             if (snow != null)

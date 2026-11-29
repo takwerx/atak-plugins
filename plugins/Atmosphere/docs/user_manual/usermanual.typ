@@ -322,6 +322,19 @@ it is a direction.
 ]
 
 #tak-slide[
+= Terrain Shade
+
+  *Terrain Shade*, in the Sky group, darkens the ground the terrain hides from
+  the sun: darkest behind ridges, lighter on slopes turned away from the sun,
+  clear where the sun reaches. The *Time* slider moves it over the next 24
+  hours in 15-minute steps; *Now* puts it back. The status line names the sun's
+  direction and height and how much of the view is in shade. Shaded slopes stay
+  cooler and their fuels damper. It is worked out on the device from ATAK's
+  elevation data and needs no network; where there is no elevation data the
+  ground is drawn lit. It works in 2D and in 3D.
+]
+
+#tak-slide[
 = Wind
 
 #toolbox.side-by-side(columns: (4fr, 4fr, 4fr))[

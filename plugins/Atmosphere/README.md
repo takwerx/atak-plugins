@@ -128,7 +128,8 @@ temperature) now drapes on the globe and stops at the horizon. It also adds a
 Clouds layer (all cloud, or the low, middle or high deck, hour by hour on the
 time strip, with the percent "Here"), and low, mid and high cloud in the point
 forecast when the source is Open-Meteo. Clouds and Satellite share a new Sky
-group. Air Temperature's height button names the height being drawn. Wind no
+group, with Terrain Shade: the ground the terrain hides from the sun, now or at a
+time on a slider, worked out on the device from ATAK's elevation data. Air Temperature's height button names the height being drawn. Wind no
 longer asks NOAA for the same wind again on every settled map move. Earthquakes
 names the largest quake within 250 mi of the device as well as the largest in
 the world, and its ShakeMap rings have their own switch and a key giving each

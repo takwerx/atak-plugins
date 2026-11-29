@@ -58,6 +58,7 @@ import com.atakmap.android.atmosphere.overlay.FloodedGroundOverlay;
 import com.atakmap.android.atmosphere.overlay.FloodZoneOverlay;
 import com.atakmap.android.atmosphere.overlay.DamAreaOverlay;
 import com.atakmap.android.atmosphere.overlay.TsunamiZoneOverlay;
+import com.atakmap.android.atmosphere.overlay.TerrainShadeOverlay;
 import com.atakmap.android.atmosphere.overlay.SatelliteOverlay;
 import com.atakmap.android.atmosphere.overlay.SnowOverlay;
 import com.atakmap.android.atmosphere.overlay.SstOverlay;
@@ -445,6 +446,27 @@ public final class AtmospherePane {
     private final TextView tsunamiGateText;
     private TsunamiZoneOverlay tsunami;
     private boolean tsunamiOpen = true;
+    private static final String PREF_SHADE_OPEN = "weather.shade.open";
+    private final LinearLayout shadeSettings;
+    private final ImageButton shadeExpand;
+    private final Button shadeToggle;
+    private final TextView shadeStatus;
+    private final TextView shadeTime;
+    private final Button shadeNow;
+    private final android.widget.SeekBar shadeSlider;
+    private final LinearLayout shadeLegend;
+    private TerrainShadeOverlay shade;
+    private boolean shadeOpen = true;
+    private int pendingShadeSteps;
+    private final Runnable shadeSettle = new Runnable() {
+        @Override
+        public void run() {
+            if (shade != null) {
+                shade.setSteps(pendingShadeSteps);
+                shadeTime.setText(shade.timeLabel());
+            }
+        }
+    };
     private static final String PREF_SATELLITE_OPEN = "weather.satellite.open";
     private final LinearLayout satelliteSettings;
     private final ImageButton satelliteExpand;
@@ -1121,6 +1143,14 @@ public final class AtmospherePane {
         tsunamiLegend = find(R.id.tsunami_legend);
         tsunamiGateRow = find(R.id.tsunami_gate_row);
         tsunamiGateText = find(R.id.tsunami_gate_text);
+        shadeSettings = find(R.id.shade_settings);
+        shadeExpand = find(R.id.shade_expand);
+        shadeToggle = find(R.id.shade_toggle);
+        shadeStatus = find(R.id.shade_status);
+        shadeTime = find(R.id.shade_time);
+        shadeNow = find(R.id.shade_now);
+        shadeSlider = find(R.id.shade_slider);
+        shadeLegend = find(R.id.shade_legend);
         satelliteSettings = find(R.id.satellite_settings);
         satelliteExpand = find(R.id.satellite_expand);
         satelliteToggle = find(R.id.satellite_toggle);
@@ -1357,6 +1387,81 @@ public final class AtmospherePane {
                 tsunamiOpen = !tsunamiOpen;
                 rememberFold(PREF_TSUNAMI_OPEN, tsunamiOpen);
                 updateLayerControls();
+            }
+        });
+        shadeOpen = prefs == null || prefs.getBoolean(PREF_SHADE_OPEN, true);
+        shadeExpand.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                shadeOpen = !shadeOpen;
+                rememberFold(PREF_SHADE_OPEN, shadeOpen);
+                updateLayerControls();
+            }
+        });
+        shadeToggle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (shade == null)
+                    return;
+                shade.setOn(!shade.isOn());
+                updateLayerControls();
+            }
+        });
+        shadeNow.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (shade == null)
+                    return;
+                shade.setSteps(0);
+                shadeSlider.setProgress(0);
+                shadeTime.setText(shade.timeLabel());
+            }
+        });
+        shadeSlider.setMax(TerrainShadeOverlay.MAX_STEPS);
+        // The bar owns the touch from down to up, or the pager takes a sideways drag
+        // as a page turn. The label follows the drag; the shade is worked out on release.
+        shadeSlider.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, android.view.MotionEvent e) {
+                final int a = e.getActionMasked();
+                if (a == android.view.MotionEvent.ACTION_DOWN)
+                    v.getParent().requestDisallowInterceptTouchEvent(true);
+                else if (a == android.view.MotionEvent.ACTION_UP
+                        || a == android.view.MotionEvent.ACTION_CANCEL)
+                    v.getParent().requestDisallowInterceptTouchEvent(false);
+                return false;
+            }
+        });
+        shadeSlider.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
+                if (shade == null)
+                    return;
+                final int min = progress * TerrainShadeOverlay.STEP_MIN;
+                shadeTime.setText(progress == 0 ? "Now" : com.atakmap.android.atmosphere.units.Clock.format("EEE h:mm a").format(
+                        new java.util.Date(System.currentTimeMillis() + min * 60_000L))
+                        + ", in " + (min / 60 > 0 ? min / 60 + " h " : "") + (min % 60 > 0
+                                ? min % 60 + " min" : "").trim());
+                // Worked out once the slider rests a moment, not only on release: a
+                // release was missed on the S10 and the picture stayed on the old time.
+                shadeSlider.removeCallbacks(shadeSettle);
+                pendingShadeSteps = progress;
+                if (fromUser)
+                    shadeSlider.postDelayed(shadeSettle, 350);
+                else
+                    shade.setSteps(progress);
+            }
+
+            @Override
+            public void onStartTrackingTouch(android.widget.SeekBar bar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(android.widget.SeekBar bar) {
+                if (shade != null) {
+                    shade.setSteps(bar.getProgress());
+                    shadeTime.setText(shade.timeLabel());
+                }
             }
         });
         satelliteOpen = prefs == null || prefs.getBoolean(PREF_SATELLITE_OPEN, true);
@@ -1836,6 +1941,8 @@ public final class AtmospherePane {
             damareas.refresh();
         if (tsunami != null && tsunami.isOn())
             tsunami.refresh();
+        if (shade != null && shade.isOn())
+            shade.refresh();
         if (satellite != null && satellite.isOn())
             satellite.refresh(false);
         if (snow != null && snow.isOn())
@@ -2374,6 +2481,27 @@ public final class AtmospherePane {
         damareasLegend.removeAllViews();
         for (String[] row : DamAreaOverlay.LEGEND)
             damareasLegend.addView(legendLine(row[0], Integer.parseInt(row[1])));
+        updateLayerControls();
+    }
+
+    /** Terrain Shade, owned by the plugin: the status line, the slider and the key. */
+    public void setShade(TerrainShadeOverlay overlay) {
+        shade = overlay;
+        if (shade == null)
+            return;
+        shade.setListener(new TerrainShadeOverlay.Listener() {
+            @Override
+            public void onStatus(String status) {
+                shadeStatus.setText(status);
+                shadeStatus.setVisibility(status.isEmpty() ? View.GONE : View.VISIBLE);
+            }
+        });
+        shadeSlider.setProgress(shade.steps());
+        shadeTime.setText(shade.timeLabel());
+        shadeLegend.removeAllViews();
+        shadeLegend.addView(legendLine("In the terrain's shade at that time", 0xFF2A2A40));
+        shadeLegend.addView(legendLine("Where there is no elevation data, the ground is drawn lit.",
+                0));
         updateLayerControls();
     }
 
@@ -5231,6 +5359,8 @@ public final class AtmospherePane {
             tsunami.setOn(on);
         else if (tsunami != null && on)
             blocked++;
+        if (shade != null)
+            shade.setOn(on);
         if (satellite != null && (!on || allowed(SatelliteOverlay.LAYER_ID)))
             satellite.setOn(on);
         else if (satellite != null && on)
@@ -7370,6 +7500,13 @@ public final class AtmospherePane {
         tsunamiSettings.setVisibility(tsunamiOn && tsunamiOpen ? View.VISIBLE : View.GONE);
         if (tsunamiOn && stationLayer != null)
             buildTsunamiGateRow();
+        final boolean shadeOn = shade != null && shade.isOn();
+        shadeToggle.setText(shadeOn ? R.string.shade_on : R.string.shade_off);
+        shadeToggle.setTextColor(pluginContext.getResources().getColor(
+                shadeOn ? R.color.state_on : R.color.state_off));
+        shadeExpand.setVisibility(shadeOn ? View.VISIBLE : View.GONE);
+        shadeExpand.setRotation(shadeOpen ? 180f : 0f);
+        shadeSettings.setVisibility(shadeOn && shadeOpen ? View.VISIBLE : View.GONE);
         satelliteToggle.setTextColor(pluginContext.getResources().getColor(
                 satelliteOn ? R.color.state_on : R.color.state_off));
         satelliteExpand.setVisibility(satelliteOn ? View.VISIBLE : View.GONE);
