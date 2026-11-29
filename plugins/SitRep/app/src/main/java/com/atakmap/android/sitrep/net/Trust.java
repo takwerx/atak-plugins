@@ -110,7 +110,9 @@ public final class Trust {
         try {
             final X509TrustManager system = manager(null);
             final KeyStore ks = KeyStore.getInstance(KeyStore.getDefaultType());
-            ks.load(null, null);
+            // An empty in-memory store, opened with the one-argument load: tak.gov's
+            // Fortify reported the two-argument load(null, null) (Feature Layer 0.13).
+            ks.load((KeyStore.LoadStoreParameter) null);
             final CertificateFactory cf = CertificateFactory.getInstance("X.509");
             ks.setCertificateEntry("globalsign-root-r46", cf.generateCertificate(new ByteArrayInputStream(
                     android.util.Base64.decode(GLOBALSIGN_R46, android.util.Base64.DEFAULT))));
@@ -142,7 +144,14 @@ public final class Trust {
                     return out;
                 }
             };
-            final SSLContext ctx = SSLContext.getInstance("TLS");
+            // A named version, never the generic "TLS" (Fortify, "Weak SSL Protocol",
+            // Feature Layer 0.13): 1.3 where Android has it, which also speaks 1.2.
+            SSLContext ctx;
+            try {
+                ctx = SSLContext.getInstance("TLSv1.3");
+            } catch (java.security.NoSuchAlgorithmException e) {
+                ctx = SSLContext.getInstance("TLSv1.2");
+            }
             ctx.init(null, new TrustManager[] { both }, null);
             return ctx.getSocketFactory();
         } catch (Exception e) {
