@@ -78,7 +78,8 @@ list_hosts_of() {
 #   apps.fs.usda.gov   credit in the Comms catalog's "sources" (the catalog is
 #                      built on the Mac); its bare / resets, the data path works
 #   www.fs.fed.us      a publication link in a FireCast C++ comment (domain retired)
-NOT_CALLED='^(apps\.fs\.usda\.gov|www\.fs\.fed\.us)$'
+#   ems.idaho.gov      credit in IWI's hospital list (built on the Mac)
+NOT_CALLED='^(apps\.fs\.usda\.gov|www\.fs\.fed\.us|ems\.idaho\.gov)$'
 
 if [ "$ALL" = 1 ]; then
     DIRS="$(ls -d "$REPO_ROOT"/plugins/*/)"
@@ -145,15 +146,27 @@ for d in $DIRS; do
         FALLBACK=1
     fi
 done
-TRUST=0
-for d in $DIRS; do
-    # The bundled certificate itself (Sit Rep's net/Trust.java), not a comment
-    # that names the root: Sit Rep 0.9 passed on a comment alone.
-    if grep -rqs 'setCertificateEntry("globalsign-root-r46"' "$d/app/src/main/java" \
-        && grep -rqs 'setCertificateEntry("sectigo-root-r46"' "$d/app/src/main/java"; then
-        TRUST=1
-    fi
-done
+# The roots the fleet's Android 10-12 phones lack, and the constant a plugin that
+# bundles one names it by (Sit Rep's net/Trust.java has both; Feature Layer's
+# CalFire.java has SECTIGO_R46). A comment naming a root is not enough: Sit Rep
+# 0.9 passed on a comment alone.
+root_const() {
+    case "$1" in
+        "GlobalSign Root R46") echo GLOBALSIGN_R46 ;;
+        "Sectigo Public Server Authentication Root R46") echo SECTIGO_R46 ;;
+    esac
+}
+# The root a host's chain ends at, read from the Mac.
+root_of() {
+    echo | openssl s_client -connect "$1:443" -servername "$1" 2>/dev/null \
+        | sed -n 's/^ *i:.*CN *= *//p' | tail -1
+}
+bundles() {   # bundles <constant>: true when a plugin dir carries it
+    for d in $DIRS; do
+        grep -rqs "String $1 *=" "$d/app/src/main/java" && return 0
+    done
+    return 1
+}
 NOW="$(date +%s)"
 FAIL=0
 for h in $HOSTS; do
@@ -168,13 +181,13 @@ for h in $HOSTS; do
         echo "  FAIL  $h: probed $day, older than $MAX_AGE_DAYS days (run --probe again)"; FAIL=1; continue
     fi
     if [ "$verdict" = bad-cert ]; then
-        # The roots the fleet's Android 10-12 phones lack: GlobalSign Root R46
-        # (Socrata portals) and Sectigo Public Server Authentication Root R46
-        # (CAL FIRE incidents, Idaho EMS); Sit Rep's net/Trust.java carries both.
-        if [ "$TRUST" = 1 ]; then
-            echo "  ok    $h: certificate not trusted by Android 12, handled by the plugin's bundled root (net/Trust.java)"
+        root="$(root_of "$h")"; const="$(root_const "$root")"
+        if [ -n "$const" ] && bundles "$const"; then
+            echo "  ok    $h: chains to $root, which Android 10-12 lack; the plugin bundles it ($const)"
+        elif [ -n "$const" ]; then
+            echo "  FAIL  $h: chains to $root, which the fleet's Android 10-12 phones lack (copy Sit Rep's net/Trust.java)"; FAIL=1
         else
-            echo "  FAIL  $h: certificate not trusted by the fleet's Android 10-12 phones (copy Sit Rep's net/Trust.java)"; FAIL=1
+            echo "  FAIL  $h: certificate refused by the fleet's phones (root: ${root:-unknown}); not a root Trust.java carries"; FAIL=1
         fi
     elif [ "$verdict" = bad-down ]; then
         echo "  FAIL  $h: no connection from FirstNet at all on $day (re-probe; if it stays down, the source is gone)"; FAIL=1
