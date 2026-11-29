@@ -3,7 +3,7 @@
 
 #show: userguide.with(
    plugin-name: "Atmosphere",
-   plugin-version: "0.21",
+   plugin-version: "0.27",
    platform: "ATAK",
    platform-version: "5.8.0",
 )
@@ -132,6 +132,29 @@ the forecast again.
 sunrise and sunset marked. The buttons under it pick which value the line
 shows. *Show hourly table* opens the whole table; *Hide hourly table* folds it
 away again, and it stays the way you left it.
+]
+
+#tak-slide[
+= Forecast: light
+
+#toolbox.side-by-side(columns: (5fr, 5fr, 4fr))[
+  #image("130.png", width: 100%)
+  #image("132.png", width: 100%)
+][
+  #image("131.png", width: 100%)
+][
+  *Show light* opens the light for the point, one day at a time; the arrows
+  step to the next or the day before. The bar runs midnight to midnight:
+  *day*, then *civil* twilight (work without lights), *nautical* (the horizon
+  still shows), *astronomical* and *night*. The white line is the moon above
+  the horizon, its phase drawn on it; the triangle is now.
+
+  Under the bar, every twilight, sunrise, sunset, moonrise and moonset in the
+  order they happen, with the compass direction of each rise and set, the day
+  length, and the moon's phase with its next four phases. All of it is
+  computed on the device, so it is there with no network. Times follow the
+  device's 12- or 24-hour setting.
+]
 ]
 
 #tak-slide[
@@ -284,6 +307,52 @@ it is a direction.
 ]
 
 #tak-slide[
+= Clouds
+
+#toolbox.side-by-side(columns: (7fr, 5fr))[
+  #image("136.jpg", width: 100%)
+][
+  *Clouds* is in the *Sky* group, with Satellite. It draws NOAA's forecast of
+  how much of the sky is covered, hour by hour on the same time strip as the
+  wind. Pick *All* for every deck, or *Low*, *Middle* or *High* for one deck
+  on its own. Cloud is white, thinning to gray where the sky is clearer, and
+  the percent and a word ("mostly cloudy") show for the point you picked. It
+  works anywhere in the world, not only the lower 48.
+]
+]
+
+#tak-slide[
+= Terrain Shade
+
+#toolbox.side-by-side(columns: (7fr, 5fr))[
+  #image("142.jpg", width: 100%)
+][
+  *Terrain Shade*, in the Sky group, darkens the ground the terrain hides from
+  the sun: darkest behind ridges, lighter on slopes turned away from the sun,
+  clear where the sun reaches. Pick the day and the time with the date and time
+  buttons, slide through that day in 15-minute steps, or step by an hour or 15
+  minutes with the buttons under the slider; *Now* puts it back. The status line names the sun's
+  direction and height and how much of the view is in shade. Shaded slopes stay
+  cooler and their fuels damper. It is worked out on the device from ATAK's
+  elevation data and needs no network; where there is no elevation data the
+  ground is drawn lit. It works in 2D and in 3D.
+]
+]
+
+#tak-slide[
+= Terrain Shade: the time
+
+#toolbox.side-by-side(columns: (6fr, 5fr))[
+  #image("143.png", width: 100%)
+][
+  The date and time buttons open pickers for any day and time. The slider
+  runs across that day; the buttons under it step back or forward by an hour
+  or by 15 minutes, and *Now* returns to the present. The key names the shade
+  color.
+]
+]
+
+#tak-slide[
 = Wind
 
 #toolbox.side-by-side(columns: (4fr, 4fr, 4fr))[
@@ -319,6 +388,27 @@ it is a direction.
   *Heat map* under the Wind key paints the speed the streaks are drawn from as
   a colored field beneath them, in the key's own colors, for the hour on the
   time strip and the height picked. Off by default; the switch remembers.
+]
+]
+
+#tak-slide[
+= Air Temperature
+
+#toolbox.side-by-side(columns: (4fr, 4fr, 4fr))[
+  #image("133.jpg", width: 100%)
+][
+  #image("134.jpg", width: 100%)
+][
+  *Air Temperature*, under Wind, shades the NOAA GFS model's temperature in
+  five-degree bands, in Fahrenheit or Celsius as the units button says. Each patch of a
+  band in view carries a pill in its color naming it, so the key is on the
+  map. It is an estimate from the model, not a station measurement. Turning
+  it on sends the area of the map you are viewing to NOAA; your position is
+  not sent.
+
+  *Height* picks near the ground or 2,500 to 34,000 ft (3,000 to 10,400 m in
+  metric); the freezing level is a tap away. The *transparency* slider fades
+  the picture. It works anywhere on the globe.
 ]
 ]
 
@@ -822,6 +912,52 @@ the same gauges.
 ]
 
 #tak-slide[
+= FEMA Flood Zones
+
+#toolbox.side-by-side(columns: (4fr, 4fr, 5fr))[
+  #image("129.jpg", width: 100%)
+  #image("124.png", width: 100%)
+][
+  #image("125.png", width: 100%)
+][
+  *FEMA Flood Zones* draws FEMA's flood map. It is not a forecast: it does not
+  change with the weather. On top is the *floodway*, the channel and the land
+  that must stay open to carry a flood. Under it, the *coastal* zones with waves
+  (V, VE), the *1%* chance a year flood area (the 100-year flood, A zones), the
+  *0.2%* area (500-year), areas *behind a levee*, and zone *D*, not studied.
+
+  Tap a zone for what it means, with the base flood elevation or the flood
+  depth when FEMA gives one. Zoom in to the scale bar distance set under the
+  switch (3 mi by default) to see the zones. Where FEMA has no digital flood
+  map, the status line says so; that is not the same as no flood risk. Zones
+  this device has seen are kept for 30 days and draw with no network.
+]
+]
+
+#tak-slide[
+= Dam Failure Areas
+
+#toolbox.side-by-side(columns: (4fr, 4fr, 5fr))[
+  #image("128.jpg", width: 100%)
+  #image("126.png", width: 100%)
+][
+  #image("127.png", width: 100%)
+][
+  *Dam Failure Areas* draws what would flood if a dam, its spillway, an outlet
+  or a saddle dam failed suddenly. The maps come from California's dam safety
+  office, so the layer is California only, and federal dams (Bureau of
+  Reclamation, Army Corps) are not in it. It is not a forecast.
+
+  The flood runs miles downstream, often into another dam's lake. Tap an area:
+  the details say where the dam is from that point, for example "16 mi east,
+  on Santa Ynez River", and which failures flood it. Zoom in to the scale bar
+  distance set under the switch (15 mi by default). The maps are from the
+  state's July 2020 copy and stay on this device for use with no network. An
+  area with nothing drawn is not safe from a dam failure.
+]
+]
+
+#tak-slide[
 = Streams Running High
 
 #toolbox.side-by-side(columns: (4fr, 4fr, 4fr))[
@@ -951,6 +1087,39 @@ temperature as a picture, with its scale in both units.
 ]
 
 #tak-slide[
+= Tsunami Hazard Zones
+
+#toolbox.side-by-side(columns: (7fr, 5fr))[
+  #image("140.jpg", width: 100%)
+][
+  *Tsunami Hazard Zones*, in the Ocean group, draws where the states plan
+  tsunami evacuations: California's hazard area, Oregon's local and distant
+  zones and Hawaii's evacuation and extreme zones. Evacuation zones are
+  red-orange: leave them after strong shaking near the coast or for a
+  warning. Distant and extreme zones are yellow: leave them when officials
+  call for it. Tap a zone for what to do and which agency drew it.
+
+  It is a planning map, not a warning: tsunami warnings come from the Weather
+  Service, and IPAWS Alerts draws them. An area with nothing drawn is not an
+  area that is safe. The maps are kept on the device, so they draw with no
+  network. Washington and Alaska are not in yet.
+]
+]
+
+#tak-slide[
+= Tsunami zones: when they draw
+
+#toolbox.side-by-side(columns: (6fr, 5fr))[
+  #image("141.png", width: 100%)
+][
+  The zones draw at the zoom set under *Draw zones at this zoom or closer*,
+  50 miles on the scale bar on a new install. *Use this zoom* takes what the
+  scale bar reads now. The line under it says the setting and what the scale
+  bar reads, and the key names the two zone colors.
+]
+]
+
+#tak-slide[
 = Snow
 
 *Avalanche Zones* draws the avalanche centers' forecast zones, filled by
@@ -968,23 +1137,74 @@ classes, lower 48 only.
 #tak-slide[
 = Earthquakes
 
-#toolbox.side-by-side(columns: (5fr, 7fr))[
+#toolbox.side-by-side(columns: (3fr, 3fr, 5fr))[
   #image("100.png", width: 100%)
-  #image("104.jpg", width: 100%)
-  #image("105.jpg", width: 100%)
+][
+  #image("135.png", width: 100%)
 ][
   *Earthquakes* draws the USGS feed the way USGS's own map does: a circle
   sized by magnitude, colored by age (past hour red, past day orange, past
   week yellow, older white), the magnitude in the pill on every one. The first
-  row picks the past hour, day, week or month (the month feed carries M2.5 and up
-  only); *Magnitude* picks All, M1+, M2.5+ or M4.5+.
+  row picks the past hour, day, week or month (the month feed carries M2.5 and
+  up only); *Magnitude* picks All, M1+, M2.5+ or M4.5+. The status line names
+  the largest quake within 250 mi of the device, and the largest in the world.
 
   For up to five of the largest quakes of M4.5 or more, the ShakeMap's
   intensity contours are drawn in USGS's intensity colors with their Roman
-  numeral. Tap a quake for the magnitude, the place, the time, the depth, how
-  many felt it and how hard, the PAGER impact level, a tsunami flag, whether a
-  seismologist has reviewed it, and the USGS event page. Worldwide, every five
-  minutes.
+  numeral: how hard the ground shook at that place, not the magnitude.
+  *Shaking rings ON / OFF* turns them on and off, and its key lists each
+  numeral with its plain number (V / 5), its color and what it feels like.
+
+  *Plate boundaries ON / OFF*, under Context, draws the tectonic plate edges
+  from the PB2002 model (Peter Bird, 2003) under the quakes: subduction zones
+  red, convergent orange, spreading ridges green, rifts light green, transform
+  faults yellow and amber. It draws with no network. Tap a line for the two
+  plates and the kind of boundary.
+]
+]
+
+#tak-slide[
+= Plate boundaries
+
+#toolbox.side-by-side(columns: (7fr, 4fr))[
+  #image("137.jpg", width: 100%)
+][
+  #image("138.png", width: 100%)
+
+  Each plate is named inside it in white; the collision zones, wide areas
+  where plates crumple into mountains, are named in amber.
+]
+]
+
+#tak-slide[
+= Earthquakes on the map
+
+#toolbox.side-by-side(columns: (5fr, 5fr, 4fr))[
+  #image("104.jpg", width: 100%)
+][
+  #image("105.jpg", width: 100%)
+][
+  Tap a quake for the magnitude, the place, the time, the depth, how many
+  felt it and how hard, the PAGER impact level, whether the tsunami warning
+  centers review it, whether a seismologist has reviewed it, and the USGS
+  event page. Worldwide, every five minutes.
+]
+]
+
+#tak-slide[
+= PAGER: who felt it and the damage
+
+#toolbox.side-by-side(columns: (6fr, 5fr))[
+  #image("139.png", width: 100%)
+][
+  When USGS ran PAGER for a quake, its details page adds the PAGER section
+  above the links: the alert level, how many people were in each intensity
+  and the damage expected there, the places with the strongest shaking, the
+  kind of buildings in the region, and a past quake nearby. The PAGER report
+  link opens USGS's one-page summary.
+
+  A tsunami line means the warning centers review the quake, not that a
+  tsunami is coming. Check tsunami.gov for any message.
 ]
 ]
 

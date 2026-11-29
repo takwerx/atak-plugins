@@ -102,11 +102,24 @@ public abstract class OutlookOverlay {
     /** 0 draws every day; 1 to {@link #days()} one day. Three days stacked hid each other (2026-09-26). */
     private int day = 1;
     private Listener listener;
+    /**
+     * The last status line, handed to a listener that connects after it was written.
+     * The pane is built when it first opens, and a layer that drew before that left
+     * its line empty until the next poll: Earthquakes showed a blank gap under the
+     * Magnitude row for five minutes after a restart (S10 dev 3, 2026-11-28).
+     */
+    private String lastStatus;
     /** Told on main whenever what is drawn changed: a fetch landed, a filter moved, the layer went off. */
     private Runnable dataListener;
     private boolean started, on, inFlight;
     /** The answers are in and the map is being drawn from them. */
     private volatile boolean drawing;
+    /**
+     * The failure of the request the layer cannot do without, held so that what is drawn
+     * beside it — the bundled plate boundaries, say — still goes up with the failure on the
+     * status line rather than a summary reading "none". Cleared as a refresh begins.
+     */
+    private volatile String failure;
     private long lastPoll;
     private int generation;
     private List<Area> areas = new ArrayList<>();
@@ -311,6 +324,15 @@ public abstract class OutlookOverlay {
     protected abstract List<Area> parse(int index, String body);
 
     /**
+     * The details page text for an area, read when the layer draws. By default the
+     * text the area was parsed with; a layer adds what arrived later in the chain
+     * (Earthquakes adds a quake's PAGER, which comes after the feed).
+     */
+    protected String details(Area a) {
+        return a.details;
+    }
+
+    /**
      * Thrown by {@link #parse(int, String)} for an answer that is not the data: the
      * request is then a failed one, and what is drawn stays with the status saying so.
      * An empty list would read as "none", and on 2026-10-16 PSPS said "Power off:
@@ -347,6 +369,15 @@ public abstract class OutlookOverlay {
 
     /** What the status says while the first answer is on its way, and on failure. */
     protected abstract String noun();
+
+    /**
+     * The status line when the request the layer cannot do without failed, over whatever
+     * is still drawn. The failure itself by default; a layer that draws something of its
+     * own beside the feed says so here. Worker thread.
+     */
+    protected String failedLine(String failure, List<Area> shown) {
+        return failure;
+    }
 
     /** How often every request is made again while on; half an hour unless the source moves faster. */
     protected long pollMs() {
@@ -443,6 +474,8 @@ public abstract class OutlookOverlay {
 
     public void setListener(Listener l) {
         listener = l;
+        if (l != null && lastStatus != null)
+            l.onStatus(lastStatus);
     }
 
     public void setDataListener(Runnable r) {
@@ -560,6 +593,7 @@ public abstract class OutlookOverlay {
             return;
         lastPoll = now;
         inFlight = true;
+        failure = null;
         onRefreshStart();
         status(areas.isEmpty() ? fetchingWords() : updatingWords());
         // Asked all at once where the layer allows it, then read in order as before.
@@ -723,8 +757,14 @@ public abstract class OutlookOverlay {
                     return;
                 }
                 inFlight = false;
-                if (mine == generation && on)
-                    status(capitalize(noun()) + ": " + error);
+                if (mine == generation && on) {
+                    // The request this layer cannot do without failed. What is held stays
+                    // drawn, and a rebuild still goes through so that anything the layer
+                    // draws beside the feed — the bundled plate boundaries — is on the map
+                    // with no network at all. The status line carries the failure.
+                    failure = capitalize(noun()) + ": " + error;
+                    rebuild(mine);
+                }
                 onRefreshDone();
             }
         };
@@ -744,7 +784,6 @@ public abstract class OutlookOverlay {
     private void rebuild(final int mine) {
         drawing = true;
         final List<Area> snapshot = new ArrayList<>(areas);
-        snapshot.addAll(extraAreas());
         worker.execute(new Runnable() {
             @Override
             public void run() {
@@ -752,6 +791,9 @@ public abstract class OutlookOverlay {
                     drawing = false;
                     return;
                 }
+                // On the worker: a layer may read a bundled file here the first time it
+                // draws, which is not work for the thread the pane answers on.
+                snapshot.addAll(extraAreas());
                 final List<AtmosphereFeatures.Drawn> drawn = new ArrayList<>();
                 final List<Area> drawnAreas = new ArrayList<>();
                 final List<Geometry> drawnShapes = new ArrayList<>();
@@ -769,7 +811,7 @@ public abstract class OutlookOverlay {
                     if (g == null)
                         continue;
                     final AttributeSet s = new AttributeSet();
-                    s.setAttribute("_details", a.details);
+                    s.setAttribute("_details", details(a));
                     s.setAttribute("Outlook", a.title);
                     if (!a.ref.isEmpty())
                         s.setAttribute("_ref", a.ref);
@@ -787,7 +829,8 @@ public abstract class OutlookOverlay {
                     Log.w(tag, "could not draw the group labels", e);
                 }
                 features.rewrite(drawn);
-                final String line = summary(snapshot);
+                final String held = failure;
+                final String line = held != null ? failedLine(held, snapshot) : summary(snapshot);
                 mapView.post(new Runnable() {
                     @Override
                     public void run() {
@@ -839,6 +882,7 @@ public abstract class OutlookOverlay {
     }
 
     private void status(String s) {
+        lastStatus = s;
         if (listener != null)
             listener.onStatus(s);
     }
