@@ -110,6 +110,17 @@ public class QuakesTest {
     }
 
     @Test
+    public void pagerGoesAboveTheLinks() {
+        final String d = "M 5.1\nStatus: reviewed by a seismologist\nUSGS: https://u"
+                + "\nTsunami warnings: https://www.tsunami.gov\nFrom: USGS Earthquake Hazards Program";
+        final String t = com.atakmap.android.atmosphere.overlay.QuakesOverlay.withPager(d, "\nPAGER\nAlert: green");
+        assertTrue(t.indexOf("PAGER") < t.indexOf("USGS: "));
+        assertTrue(t.indexOf("Status: ") < t.indexOf("PAGER"));
+        assertTrue(t.endsWith("From: USGS Earthquake Hazards Program"));
+        assertEquals("x\nPAGER", com.atakmap.android.atmosphere.overlay.QuakesOverlay.withPager("x", "\nPAGER"));
+    }
+
+    @Test
     public void pagerUrlsOnlyFromUsgs() {
         final String good = "{\"properties\":{\"products\":{\"losspager\":[{\"contents\":{"
                 + "\"pager.xml\":{\"url\":\"https://earthquake.usgs.gov/p/pager.xml\"},"

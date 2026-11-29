@@ -307,9 +307,22 @@ public final class QuakesOverlay extends OutlookOverlay {
         if (a.extra instanceof Quakes.Quake) {
             final Quakes.Pager p = pagers.get(((Quakes.Quake) a.extra).id);
             if (p != null)
-                return a.details + p.text();
+                return withPager(a.details, p.text());
         }
         return a.details;
+    }
+
+    /**
+     * The PAGER section goes above the links and the source line, not after them
+     * (operator, 2026-11-28): the damage lines are what a crew reads first.
+     */
+    public static String withPager(String details, String pager) {
+        int at = details.indexOf("\nUSGS: ");
+        if (at < 0)
+            at = details.indexOf("\nTsunami warnings: ");
+        if (at < 0)
+            return details + pager;
+        return details.substring(0, at) + pager + details.substring(at);
     }
 
     @Override
@@ -343,7 +356,8 @@ public final class QuakesOverlay extends OutlookOverlay {
                 if (!q.alert.isEmpty())
                     d.append("\nPAGER impact: ").append(q.alert);
                 if (q.tsunami != 0)
-                    d.append("\nTsunami: USGS flagged this quake for a possible tsunami");
+                    d.append("\nTsunami: USGS marks this as a quake the tsunami warning centers review."
+                            + " Check tsunami.gov for any message.");
                 d.append("\nStatus: ").append("reviewed".equalsIgnoreCase(q.status)
                         ? "reviewed by a seismologist" : "automatic, not yet reviewed");
                 if (!q.url.isEmpty())

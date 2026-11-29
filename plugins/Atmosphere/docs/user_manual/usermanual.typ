@@ -324,6 +324,9 @@ it is a direction.
 #tak-slide[
 = Terrain Shade
 
+#toolbox.side-by-side(columns: (7fr, 5fr))[
+  #image("142.jpg", width: 100%)
+][
   *Terrain Shade*, in the Sky group, darkens the ground the terrain hides from
   the sun: darkest behind ridges, lighter on slopes turned away from the sun,
   clear where the sun reaches. Pick the day and the time with the date and time
@@ -333,6 +336,20 @@ it is a direction.
   cooler and their fuels damper. It is worked out on the device from ATAK's
   elevation data and needs no network; where there is no elevation data the
   ground is drawn lit. It works in 2D and in 3D.
+]
+]
+
+#tak-slide[
+= Terrain Shade: the time
+
+#toolbox.side-by-side(columns: (6fr, 5fr))[
+  #image("143.png", width: 100%)
+][
+  The date and time buttons open pickers for any day and time. The slider
+  runs across that day; the buttons under it step back or forward by an hour
+  or by 15 minutes, and *Now* returns to the present. The key names the shade
+  color.
+]
 ]
 
 #tak-slide[
@@ -1072,6 +1089,9 @@ temperature as a picture, with its scale in both units.
 #tak-slide[
 = Tsunami Hazard Zones
 
+#toolbox.side-by-side(columns: (7fr, 5fr))[
+  #image("140.jpg", width: 100%)
+][
   *Tsunami Hazard Zones*, in the Ocean group, draws where the states plan
   tsunami evacuations: California's hazard area, Oregon's local and distant
   zones and Hawaii's evacuation and extreme zones. Evacuation zones are
@@ -1083,6 +1103,20 @@ temperature as a picture, with its scale in both units.
   Service, and IPAWS Alerts draws them. An area with nothing drawn is not an
   area that is safe. The maps are kept on the device, so they draw with no
   network. Washington and Alaska are not in yet.
+]
+]
+
+#tak-slide[
+= Tsunami zones: when they draw
+
+#toolbox.side-by-side(columns: (6fr, 5fr))[
+  #image("141.png", width: 100%)
+][
+  The zones draw at the zoom set under *Draw zones at this zoom or closer*,
+  50 miles on the scale bar on a new install. *Use this zoom* takes what the
+  scale bar reads now. The line under it says the setting and what the scale
+  bar reads, and the key names the two zone colors.
+]
 ]
 
 #tak-slide[
@@ -1130,6 +1164,19 @@ classes, lower 48 only.
 ]
 
 #tak-slide[
+= Plate boundaries
+
+#toolbox.side-by-side(columns: (7fr, 4fr))[
+  #image("137.jpg", width: 100%)
+][
+  #image("138.png", width: 100%)
+
+  Each plate is named inside it in white; the collision zones, wide areas
+  where plates crumple into mountains, are named in amber.
+]
+]
+
+#tak-slide[
 = Earthquakes on the map
 
 #toolbox.side-by-side(columns: (5fr, 5fr, 4fr))[
@@ -1138,9 +1185,26 @@ classes, lower 48 only.
   #image("105.jpg", width: 100%)
 ][
   Tap a quake for the magnitude, the place, the time, the depth, how many
-  felt it and how hard, the PAGER impact level, a tsunami flag, whether a
-  seismologist has reviewed it, and the USGS event page. Worldwide, every
-  five minutes.
+  felt it and how hard, the PAGER impact level, whether the tsunami warning
+  centers review it, whether a seismologist has reviewed it, and the USGS
+  event page. Worldwide, every five minutes.
+]
+]
+
+#tak-slide[
+= PAGER: who felt it and the damage
+
+#toolbox.side-by-side(columns: (6fr, 5fr))[
+  #image("139.png", width: 100%)
+][
+  When USGS ran PAGER for a quake, its details page adds the PAGER section
+  above the links: the alert level, how many people were in each intensity
+  and the damage expected there, the places with the strongest shaking, the
+  kind of buildings in the region, and a past quake nearby. The PAGER report
+  link opens USGS's one-page summary.
+
+  A tsunami line means the warning centers review the quake, not that a
+  tsunami is coming. Check tsunami.gov for any message.
 ]
 ]
 

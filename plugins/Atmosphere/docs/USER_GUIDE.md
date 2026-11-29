@@ -221,7 +221,9 @@ opening the plugin.
 <td><img src="screenshots/24_firewx.jpg" width="420"><br>Fire weather outlook, Day 2 Elevated</td></tr>
 <tr><td><img src="screenshots/124_temperature_conus.jpg" width="420"><br>Air Temperature over California near the ground, each band named on its patch, with the Height button and the heights to pick from</td>
 <td><img src="screenshots/125_temperature_globe.jpg" width="420"><br>Air Temperature from a hemisphere away: the picture drapes on the globe and stops at the horizon</td></tr>
-<tr><td><img src="screenshots/136_clouds_map.jpg" width="420"><br>Clouds over the Great Lakes, all decks, with the key and the cover "Here"</td><td></td></tr>
+<tr><td><img src="screenshots/136_clouds_map.jpg" width="420"><br>Clouds over the Great Lakes, all decks, with the key and the cover "Here"</td>
+<td><img src="screenshots/142_terrain_shade_map.jpg" width="420"><br>Terrain Shade in the San Bernardino Mountains at 3:15 PM, with the time controls</td></tr>
+<tr><td><img src="screenshots/143_terrain_shade_controls.png" width="420"><br>Terrain Shade: date and time pickers, the slider across the day, and the step buttons</td><td></td></tr>
 <tr><td><img src="screenshots/26_smoke.jpg" width="420"><br>Smoke at the ground</td>
 <td><img src="screenshots/30_flash_flood.jpg" width="420"><br>Flash flood outlook, Day 2</td></tr>
 <tr><td><img src="screenshots/36_flooded_ground.jpg" width="420"><br>Flooded ground along a river at major flood</td>
@@ -230,6 +232,8 @@ opening the plugin.
 <td><img src="screenshots/125_floodzones_key.png" width="420"><br>FEMA Flood Zones: the map key</td></tr>
 <tr><td><img src="screenshots/129_floodzones_map.jpg" width="420"><br>FEMA Flood Zones at Solvang: the floodway (red), the 1% and 0.2% zones</td>
 <td><img src="screenshots/128_damareas_map.jpg" width="420"><br>Dam Failure Areas: Gibraltar's flood down the Santa Ynez River into Lake Cachuma</td></tr>
+<tr><td><img src="screenshots/140_tsunami_map.jpg" width="420"><br>Tsunami Hazard Zones: California's hazard area along Long Beach and around Catalina</td>
+<td><img src="screenshots/141_tsunami_settings.png" width="420"><br>Tsunami Hazard Zones: the zoom it draws at, and the key</td></tr>
 <tr><td><img src="screenshots/126_damareas_row.png" width="420"><br>Dam Failure Areas: the dams in view, the zoom they draw at, the map key</td>
 <td><img src="screenshots/127_damareas_details.png" width="420"><br>Dam Failure Areas: a tap says where the dam is and which failures flood that point</td></tr>
 <tr><td><img src="screenshots/42_waves.jpg" width="420"><br>Waves: sea state and swell</td>
@@ -502,13 +506,20 @@ that place, not the magnitude. **Shaking rings ON / OFF** under the key turns
 the rings on and off, and its own key lists each numeral with its plain
 number (V / 5), its color and what it feels like. Tap a quake for the magnitude and its type, the
 place, the time and how long ago, the depth, how many people reported feeling
-it and how hard, the PAGER impact level, whether USGS flagged a tsunami, whether
-a seismologist has reviewed it, and the USGS event page. Worldwide, every five
-minutes.
+it and how hard, the PAGER impact level, whether the tsunami warning centers
+review it, whether a seismologist has reviewed it, and the USGS event page.
+Worldwide, every five minutes.
+
+When USGS ran PAGER for a quake, the details page adds the PAGER section above
+the links: the alert level, how many people were in each intensity and the
+damage expected there, the places with the strongest shaking, the buildings in
+the region, a past quake nearby, and a link to USGS's one-page PAGER report. A
+tsunami line means the warning centers review the quake, not that a tsunami is
+coming; check tsunami.gov for any message.
 
 <img src="screenshots/100_quakes_layer_block.png" width="420"> <img src="screenshots/104_quakes_map.jpg" width="420">
 
-<img src="screenshots/105_quake_details.png" width="420">
+<img src="screenshots/105_quake_details.png" width="420"> <img src="screenshots/139_pager_details.png" width="420">
 
 Under **Context**, the **Plate boundaries** button draws the tectonic plates
 beneath the quakes: the PB2002 model (Peter Bird, 2003), the standard digital
@@ -523,6 +534,8 @@ boundary class. A string of quakes along
 a boundary explains itself; a quake far from every line stands out for the same
 reason. It draws with no network. Off on a new install. Boundary positions are
 approximate, to tens of kilometers, not survey data.
+
+<img src="screenshots/137_plates_map.jpg" width="420"> <img src="screenshots/138_plates_key.png" width="420">
 
 ## 10. Rain Totals and Rain Gauges
 
