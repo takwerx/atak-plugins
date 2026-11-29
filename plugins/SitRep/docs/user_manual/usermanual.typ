@@ -258,14 +258,29 @@ the text.
   #image("20.png", width: 100%)
 ][
 From the USGS catalog: the last 48 hours, the last 30 days at M2.5 and up,
-and the biggest and most damaging quakes since 1900, ranked by magnitude,
-felt reports and estimated impact.
+and the quakes that shook this place hardest since 1900. For big recent
+quakes: the shaking here, the damage it does, and the USGS PAGER alert.
 
 A quake counts where it can be felt: M3 within 30 mi, M4 within 60 mi, M5
 within 120 mi, M6 within 250 mi, M7 and up within 400 mi; smaller ones
 within Nearby. Tap a quake for its USGS page. *Open in Atmosphere* shows
 them on the map.
 ]
+]
+
+#tak-slide[
+= Other hazards
+
+Each says what is going on here now and what has gone on before.
+
+- *Tsunami:* NWS messages, the state evacuation zone (CA, OR, HI), the highest
+  run-ups on record nearby.
+- *Tornadoes:* SPC risk today and tomorrow, tornadoes surveyed since 2025, the
+  strongest and deadliest since 1950.
+- *Hurricanes:* active storms, the strongest to pass within 60 mi.
+- *Volcanoes:* US volcanoes within 100 mi, alert level, threat rating, last and
+  largest eruption.
+- *Drought:* this week's level per county, the worst since 2000.
 ]
 
 #tak-slide[

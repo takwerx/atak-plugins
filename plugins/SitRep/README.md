@@ -49,7 +49,7 @@ and others), with an Open or Get button.
 _________________________________________________________________
 STATUS
 
-Version 0.9: Share as PDF and Earthquakes.
+Version 0.9: Share as PDF, and six hazard sections.
 
 Share as PDF: the Share button on a report makes a read-only PDF of it, a
 snapshot of one area at one time. Read it first, then send it as an ATAK
@@ -58,14 +58,25 @@ Data Sync, Export). It is made on the device with no network. When the live
 sections are more than an hour old, Share offers to refresh them first. The
 PDF never carries shelter contact details or anything marked CUI.
 
-Earthquakes: a new section from the USGS catalog. The last 48 hours, the
-last 30 days at M2.5 and up, and the biggest and most damaging quakes since
-1900, with felt reports. A quake counts where it can be felt: the bigger the
-quake, the farther out it is counted. Open in Atmosphere shows them on the
-map.
+Hazards: each section says what is going on here now and what has gone on
+here before, in words.
+- Earthquakes (USGS): the last 48 hours and 30 days; for big recent quakes,
+  the shaking here, the damage it does and the USGS PAGER alert; the quakes
+  that shook this place hardest since 1900.
+- Tsunami: NWS tsunami messages, the state evacuation zone (California,
+  Oregon, Hawaii), and the highest run-ups NOAA has on record nearby.
+- Tornadoes: SPC's risk today and tomorrow, tornadoes surveyed since 2025,
+  and the strongest and deadliest since 1950 (SPC record).
+- Hurricanes: active storms (NHC) and the strongest storms to pass within
+  60 mi on record (HURDAT2).
+- Volcanoes: US volcanoes within 100 mi, their USGS alert level and threat
+  rating, and their last and largest eruptions.
+- Drought: this week's US Drought Monitor level per county, the worst since
+  2000, and the weeks spent in drought.
 
-Shelter rows no longer say "Pets: null" when the shelter list leaves that
-field blank.
+Search now finds a city by the name Census keeps in brackets ("Ventura" for
+San Buenaventura). A Sit Rep window left open across a plugin update no
+longer crashes ATAK. Shelter rows no longer say "Pets: null".
 
 Version 0.8: All ON / OFF replaces the Areas switch. It turns every
 report's Map switch on or off at once, outline and places together. When

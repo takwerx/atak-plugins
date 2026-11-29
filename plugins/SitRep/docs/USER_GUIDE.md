@@ -157,14 +157,39 @@ The **Earthquakes** section lists quakes from the USGS catalog:
 
 - **Last 48 hours:** every quake that counts here, newest first.
 - **Last 30 days, M2.5 and up:** how many, and the 10 largest.
-- **Biggest and most damaging since 1900:** up to 5 quakes, ranked by USGS
-  significance (magnitude, how many people felt it, estimated impact). Each
-  line says how many people reported feeling it, when USGS knows.
+- **Shaking here:** for the biggest recent quakes, how hard the area shook,
+  the damage that shaking does to buildings, the USGS PAGER alert, how many
+  people were exposed, and the landslide and liquefaction alerts.
+- **Hardest shaking here since 1900:** up to 5 quakes, ranked by the shaking
+  each most likely gave this area, with how many people reported feeling it.
 
 A quake counts where it can be felt, so a big quake counts from farther away:
 M3 within 30 mi, M4 within 60 mi, M5 within 120 mi, M6 within 250 mi, M7 and up
 within 400 mi. Smaller quakes count within the Nearby distance. Tap a quake to
 open its USGS page. **Open in Atmosphere** shows them on the map.
+
+## Tsunami, tornadoes, hurricanes, volcanoes, drought
+
+Each hazard section says what is going on here now and what has gone on here
+before. Sit Rep reports these in words; Atmosphere and Feature Layer draw maps.
+
+- **Tsunami:** NWS tsunami warnings, advisories and watches for the area;
+  whether part of the area is in the state's tsunami evacuation zone
+  (California, Oregon, Hawaii; Washington and Alaska do not publish one Sit Rep
+  can read yet); the highest run-ups NOAA has on record nearby. An inland area
+  says "No tsunami hazard here".
+- **Tornadoes:** SPC's severe risk and tornado probability today and
+  tomorrow; tornadoes NWS surveyed since 2025; the strongest and deadliest
+  since 1950 within 10 mi, with deaths, injuries and path. Tornado warnings
+  are under Alerts.
+- **Hurricanes:** active storms within 1,000 mi; the strongest storms that
+  passed within 60 mi (Atlantic since 1851, Pacific since 1949), with their
+  strength at the closest pass.
+- **Volcanoes:** each US volcano within 100 mi with its USGS alert level and
+  threat rating, and its last and largest eruptions.
+- **Drought:** this week's US Drought Monitor level for each county of the
+  area, the worst drought since 2000, and how many weeks it has been in
+  drought.
 
 ## Share a report as PDF
 
