@@ -49,6 +49,13 @@ and others), with an Open or Get button.
 _________________________________________________________________
 STATUS
 
+Version 0.10: 911 calls load on older phones. The Seattle, Austin, San
+Francisco and Chicago call feeds use a certificate authority that Android 12
+and older do not carry (GlobalSign Root R46), so on those phones the 911 calls
+section said "not available" there. Sit Rep now carries that root, and the
+Sectigo R46 root, and trusts them beside the phone's own, with the full
+certificate check.
+
 Version 0.9: Share as PDF, and six hazard sections.
 
 Share as PDF: the Share button on a report makes a read-only PDF of it, a
