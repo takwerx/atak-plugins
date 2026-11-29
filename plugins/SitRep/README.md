@@ -1,10 +1,10 @@
 ATAK Plugin — Sit Rep
 
-**Download Sit Rep 0.9** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Sit Rep 0.10** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/sit-rep/releases/download/v0.9/ATAK-Plugin-SitRep-0.9--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/sit-rep/releases/download/v0.9/ATAK-Plugin-SitRep-0.9--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/sit-rep/releases/download/v0.9/ATAK-Plugin-SitRep-0.9--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/sit-rep/releases/download/v0.10/ATAK-Plugin-SitRep-0.10--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/sit-rep/releases/download/v0.10/ATAK-Plugin-SitRep-0.10--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/sit-rep/releases/download/v0.10/ATAK-Plugin-SitRep-0.10--5.8.0-civ-release.apk
 
 All releases: https://github.com/takwerx/sit-rep/releases
 
@@ -48,6 +48,13 @@ and others), with an Open or Get button.
 
 _________________________________________________________________
 STATUS
+
+Version 0.10: 911 calls load on older phones. The Seattle, Austin, San
+Francisco and Chicago call feeds use a certificate authority that Android 12
+and older do not carry (GlobalSign Root R46), so on those phones the 911 calls
+section said "not available" there. Sit Rep now carries that root, and the
+Sectigo R46 root, and trusts them beside the phone's own, with the full
+certificate check.
 
 Version 0.9: Share as PDF, and six hazard sections.
 
