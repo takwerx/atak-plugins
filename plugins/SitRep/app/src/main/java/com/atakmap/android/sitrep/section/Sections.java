@@ -18,6 +18,12 @@ public final class Sections {
         s.add(new Alerts());
         s.add(new Calls());
         s.add(new Fires());
+        s.add(new Earthquakes());
+        s.add(new Tsunami());
+        s.add(new Tornadoes());
+        s.add(new Hurricanes());
+        s.add(new Volcanoes());
+        s.add(new Drought());
         s.add(new Evacuations());
         s.add(new Roads());
         s.add(new Airspace());

@@ -1,8 +1,8 @@
-**Download Sit Rep 0.8** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Sit Rep 0.9** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/sit-rep/releases/download/v0.8/ATAK-Plugin-SitRep-0.8--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/sit-rep/releases/download/v0.8/ATAK-Plugin-SitRep-0.8--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/sit-rep/releases/download/v0.8/ATAK-Plugin-SitRep-0.8--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/sit-rep/releases/download/v0.9/ATAK-Plugin-SitRep-0.9--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/sit-rep/releases/download/v0.9/ATAK-Plugin-SitRep-0.9--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/sit-rep/releases/download/v0.9/ATAK-Plugin-SitRep-0.9--5.8.0-civ-release.apk
 
 All releases: https://github.com/takwerx/sit-rep/releases
 
@@ -81,6 +81,7 @@ The buttons across the top:
 
 - **Back** to the list. **Go to** puts the area in view.
 - **Refresh** runs the live sections again for the same area.
+- **Share** sends the report as a PDF (see "Share a report as PDF" below).
 - **Delete** removes the report. **Rename** (the pencil) changes its name.
 - **Settings** (the gear). **Wide or half width** (the arrows).
 
@@ -147,6 +148,82 @@ section says "No public call feed here".
 
 Places show only at the zoom you set in Settings, so the map stays readable.
 The status line says when places are hidden.
+
+## Earthquakes
+
+The **Earthquakes** section lists quakes from the USGS catalog:
+
+![The Earthquakes section, last 48 hours](screenshots/20_quakes.png)
+
+- **Last 48 hours:** every quake that counts here, newest first.
+- **Last 30 days, M2.5 and up:** how many, and the 10 largest.
+![Shaking here: what a recent quake did to this area](screenshots/21_pager.png)
+
+- **Shaking here:** for the biggest recent quakes, how hard the area shook,
+  the damage that shaking does to buildings, the USGS PAGER alert, how many
+  people were exposed, and the landslide and liquefaction alerts.
+- **Hardest shaking here since 1900:** up to 5 quakes, ranked by the shaking
+  each most likely gave this area, with how many people reported feeling it.
+
+A quake counts where it can be felt, so a big quake counts from farther away:
+M3 within 30 mi, M4 within 60 mi, M5 within 120 mi, M6 within 250 mi, M7 and up
+within 400 mi. Smaller quakes count within the Nearby distance. Tap a quake to
+open its USGS page. **Open in Atmosphere** shows them on the map.
+
+## Tsunami, tornadoes, hurricanes, volcanoes, drought
+
+Each hazard section says what is going on here now and what has gone on here
+before. Sit Rep reports these in words; Atmosphere and Feature Layer draw maps.
+
+![Tsunami: the state evacuation zone and the highest run-up on record](screenshots/22_tsunami.png)
+
+- **Tsunami:** NWS tsunami warnings, advisories and watches for the area;
+  whether part of the area is in the state's tsunami evacuation zone
+  (California, Oregon, Hawaii; Washington and Alaska do not publish one Sit Rep
+  can read yet); the highest run-ups NOAA has on record nearby. An inland area
+  says "No tsunami hazard here".
+- **Tornadoes:** SPC's severe risk and tornado probability today and
+  tomorrow; tornadoes NWS surveyed since 2025; the strongest and deadliest
+  since 1950 within 10 mi, with deaths, injuries and path. Tornado warnings
+  are under Alerts.
+- **Hurricanes:** active storms within 1,000 mi; the strongest storms that
+  passed within 60 mi (Atlantic since 1851, Pacific since 1949), with their
+  strength at the closest pass.
+- **Volcanoes:** each US volcano within 100 mi with its USGS alert level and
+  threat rating, and its last and largest eruptions.
+- **Drought:** this week's US Drought Monitor level for each county of the
+  area, the worst drought since 2000, and how many weeks it has been in
+  drought.
+
+## Share a report as PDF
+
+Tap **Share** (the PDF icon) on a report to send it to your team as a PDF.
+
+- When the live sections (alerts, weather, fires, roads, calls) are more than
+  an hour old, Share says how old and offers **Refresh**, **Share as is** or
+  **Cancel**. Refresh, wait for the sections, then tap Share again.
+- Sit Rep makes a PDF of the report as it is now: the area, its center
+  (latitude, longitude and MGRS), its size, the time, your callsign, and every
+  section with the same answers the report shows.
+- When it is ready: **Read it** opens the PDF in the device's PDF viewer (come
+  back and the choice is still there), **Send** sends it, **Cancel** stops.
+
+  ![The PDF is ready: Read it, Send or Cancel](screenshots/23_ready.png)
+- The PDF is a snapshot. It does not update. Every page says when it was made.
+
+![ATAK's send window with a Sit Rep PDF](screenshots/19_share.png)
+
+- ATAK's own send window opens. Pick **Contact** for people or teams,
+  **Select Server** or **Data Sync** for a TAK server, or **Export** to keep a
+  copy on this device.
+- The PDF goes as an ATAK data package. Your teammate finds it in
+  **Overlay Manager, Data Packages**, opens the package, and taps the open
+  button beside the PDF. It opens read-only in the device's PDF viewer.
+- Making the PDF needs no network. Sending needs whatever link the contact or
+  server needs.
+- Shelter contact details and anything marked CUI never go in the PDF.
+- A large report takes a few seconds. A window shows which page Sit Rep is
+  drawing. The PDFs stay in `atak/tools/sitrep/share` for a week.
 
 ## Settings
 

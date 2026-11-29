@@ -156,7 +156,7 @@ public final class Alerts extends Section {
         return r;
     }
 
-    private static boolean inArea(JSONObject f, JSONObject p, Area area, Set<String> ugc) {
+    static boolean inArea(JSONObject f, JSONObject p, Area area, Set<String> ugc) {
         final JSONObject g = f.optJSONObject("geometry");
         if (g != null) {
             final JSONArray c = g.optJSONArray("coordinates");

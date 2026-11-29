@@ -1,10 +1,10 @@
 ATAK Plugin — Sit Rep
 
-**Download Sit Rep 0.8** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Sit Rep 0.9** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/sit-rep/releases/download/v0.8/ATAK-Plugin-SitRep-0.8--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/sit-rep/releases/download/v0.8/ATAK-Plugin-SitRep-0.8--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/sit-rep/releases/download/v0.8/ATAK-Plugin-SitRep-0.8--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/sit-rep/releases/download/v0.9/ATAK-Plugin-SitRep-0.9--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/sit-rep/releases/download/v0.9/ATAK-Plugin-SitRep-0.9--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/sit-rep/releases/download/v0.9/ATAK-Plugin-SitRep-0.9--5.8.0-civ-release.apk
 
 All releases: https://github.com/takwerx/sit-rep/releases
 
@@ -48,6 +48,35 @@ and others), with an Open or Get button.
 
 _________________________________________________________________
 STATUS
+
+Version 0.9: Share as PDF, and six hazard sections.
+
+Share as PDF: the Share button on a report makes a read-only PDF of it, a
+snapshot of one area at one time. Read it first, then send it as an ATAK
+data package through ATAK's own send window (contacts, teams, TAK servers,
+Data Sync, Export). It is made on the device with no network. When the live
+sections are more than an hour old, Share offers to refresh them first. The
+PDF never carries shelter contact details or anything marked CUI.
+
+Hazards: each section says what is going on here now and what has gone on
+here before, in words.
+- Earthquakes (USGS): the last 48 hours and 30 days; for big recent quakes,
+  the shaking here, the damage it does and the USGS PAGER alert; the quakes
+  that shook this place hardest since 1900.
+- Tsunami: NWS tsunami messages, the state evacuation zone (California,
+  Oregon, Hawaii), and the highest run-ups NOAA has on record nearby.
+- Tornadoes: SPC's risk today and tomorrow, tornadoes surveyed since 2025,
+  and the strongest and deadliest since 1950 (SPC record).
+- Hurricanes: active storms (NHC) and the strongest storms to pass within
+  60 mi on record (HURDAT2).
+- Volcanoes: US volcanoes within 100 mi, their USGS alert level and threat
+  rating, and their last and largest eruptions.
+- Drought: this week's US Drought Monitor level per county, the worst since
+  2000, and the weeks spent in drought.
+
+Search now finds a city by the name Census keeps in brackets ("Ventura" for
+San Buenaventura). A Sit Rep window left open across a plugin update no
+longer crashes ATAK. Shelter rows no longer say "Pets: null".
 
 Version 0.8: All ON / OFF replaces the Areas switch. It turns every
 report's Map switch on or off at once, outline and places together. When

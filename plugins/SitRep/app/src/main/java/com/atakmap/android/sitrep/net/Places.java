@@ -38,6 +38,8 @@ public final class Places {
         int tier;
         /** The bare name, as {@link #canon}: to match a nickname. */
         String base = "";
+        /** The name Census keeps in brackets, canon: VENTURA for "San Buenaventura (Ventura)"; null when none. */
+        String alias;
 
         Place(String label, String layer, String geoid, String state, double areaLand) {
             this(label, layer, geoid, state, areaLand, Double.NaN, Double.NaN);
@@ -87,12 +89,15 @@ public final class Places {
                 .compile("^(CITY|TOWN|VILLAGE|BOROUGH|TOWNSHIP|COUNTY) OF (.{2,})$").matcher(q);
         final java.util.regex.Matcher tail = java.util.regex.Pattern
                 .compile("^(.{2,}?) (COUNTY|CNTY|PARISH|BOROUGH|CITY|TOWN|VILLAGE|TOWNSHIP|TWP|CDP)\\.?$").matcher(q);
+        boolean wantPlace = false;
         if (lead.matches()) {
             kindless = lead.group(2);
             wantCounty = "COUNTY".equals(lead.group(1));
+            wantPlace = lead.group(1).matches("CITY|TOWN|VILLAGE");
         } else if (tail.matches()) {
             kindless = tail.group(1);
             wantCounty = tail.group(2).matches("COUNTY|CNTY|PARISH|BOROUGH");
+            wantPlace = tail.group(2).matches("CITY|TOWN|VILLAGE|CDP");
         }
         final List<Place> out = new ArrayList<>();
         if (q.replace(" ", "").length() < 2)
@@ -124,6 +129,17 @@ public final class Places {
             census("UPPER(BASENAME) = '" + nickTo[0].replace("'", "''") + "' AND STATE='" + fipsOf(nickTo[1]) + "'",
                     5, null, named, out);
         int census = census(likeAny("UPPER(BASENAME)", sql, false) + inState, 25, null, named, out);
+        // The name Census keeps in brackets: Ventura is "San Buenaventura (Ventura)"
+        // (operator, 2026-11-28: "how does Ventura not show up in a search by name").
+        try {
+            final StringBuilder alias = new StringBuilder();
+            for (int i = 0; i < sql.size() && i < 4; i++)
+                alias.append(i == 0 ? "(" : " OR ").append("UPPER(BASENAME) LIKE '%(").append(sql.get(i)).append(")%'");
+            if (alias.length() > 0)
+                census += census(alias.append(")") + inState, 10, null, named, out);
+        } catch (Exception e) {
+            // the start match stands alone
+        }
         int mark = out.size();
         // A typo, or a letter with an accent ("Espanola" for Española), finds nothing by
         // exact start: names starting with the same three letters, kept when they are a
@@ -178,7 +194,7 @@ public final class Places {
         // Before distance: the city a nickname means ("NYC": New York, NY, not New York,
         // NM), then the kind typed ("Jefferson Parish": the parish), then how the name
         // matched (start, inside, near spelling).
-        final boolean counties = wantCounty;
+        final boolean counties = wantCounty, places = wantPlace;
         // "Ft Myers": Fort Myers before Fort Myers Beach.
         final java.util.Set<String> exact = new java.util.HashSet<>();
         for (String x : spellings)
@@ -198,9 +214,16 @@ public final class Places {
                     if (ac != bc)
                         return ac - bc;
                 }
+                // "Ventura city": the city before Ventura County.
+                if (places) {
+                    final boolean ac = COUNTY_LAYER.equals(a.layer), bc = COUNTY_LAYER.equals(b.layer);
+                    if (ac != bc)
+                        return ac ? 1 : -1;
+                }
                 if (a.tier != b.tier)
                     return a.tier - b.tier;
-                final boolean ae = exact.contains(a.base), be = exact.contains(b.base);
+                final boolean ae = exact.contains(a.base) || (a.alias != null && exact.contains(a.alias)),
+                        be = exact.contains(b.base) || (b.alias != null && exact.contains(b.alias));
                 if (ae != be)
                     return ae ? -1 : 1;
                 if (center != null) {
@@ -555,9 +578,14 @@ public final class Places {
                 final Place p = new Place(name + ", " + st, layer, geoid, st, a.optDouble("AREALAND", 0),
                         num(a.optString("INTPTLAT", "")), num(a.optString("INTPTLON", "")));
                 p.base = canon(base);
+                final java.util.regex.Matcher br = java.util.regex.Pattern.compile("\\(([^)]{2,40})\\)").matcher(base);
+                if (br.find() && !br.group(1).contains("BALANCE"))
+                    p.alias = canon(br.group(1));
                 p.tier = d == 0 ? 0 : 2;
                 picked.add(new Object[] { d, p });
                 named.add(p.base + "|" + st);
+                if (p.alias != null)
+                    named.add(p.alias + "|" + st);
                 named.add(layer + "#" + geoid);
             }
         }
