@@ -3,7 +3,7 @@
 
 #show: userguide.with(
    plugin-name: "Sit Rep",
-   plugin-version: "0.8",
+   plugin-version: "0.9",
    platform: "ATAK",
    platform-version: "5.8.0",
 )
@@ -129,6 +129,7 @@ The buttons across the top:
 
 - *Back* to the list. *Go to* puts the area in view.
 - *Refresh* runs the live sections again for the same area.
+- *Share* sends the report as a PDF.
 - *Delete* removes the report. *Rename* (the pencil) changes its name.
 - *Settings* (the gear). *Wide or half width* (the arrows).
 
@@ -248,6 +249,77 @@ Where a city or county publishes its 911 calls, the section lists the last 2
 hours inside the area, by agency. *Calls on map* puts them on the map and
 fetches them again every 5 minutes. Medical calls are shown to the block in
 the text.
+]
+
+#tak-slide[
+= Earthquakes
+
+#toolbox.side-by-side(columns: (1fr, 1fr))[
+  #image("20.png", width: 100%)
+][
+From the USGS catalog: the last 48 hours, the last 30 days at M2.5 and up,
+and the quakes that shook this place hardest since 1900. For big recent
+quakes: the shaking here, the damage it does, and the USGS PAGER alert.
+
+A quake counts where it can be felt: M3 within 30 mi, M4 within 60 mi, M5
+within 120 mi, M6 within 250 mi, M7 and up within 400 mi; smaller ones
+within Nearby. Tap a quake for its USGS page. *Open in Atmosphere* shows
+them on the map.
+]
+]
+
+#tak-slide[
+= Shaking here
+
+#toolbox.side-by-side(columns: (1fr, 1fr))[
+  #image("21.png", width: 100%)
+][
+For the biggest recent quakes, from USGS ShakeMap and PAGER: how hard the
+area shook, the damage that shaking does to buildings, the PAGER alert, how
+many people were exposed, and the landslide and liquefaction alerts. *Open
+the USGS PAGER page* has the full report.
+]
+]
+
+#tak-slide[
+= Other hazards
+
+#image("22.png", width: 55%)
+
+Each says what is going on here now and what has gone on before.
+
+- *Tsunami:* NWS messages, the state evacuation zone (CA, OR, HI), the highest
+  run-ups on record nearby.
+- *Tornadoes:* SPC risk today and tomorrow, tornadoes surveyed since 2025, the
+  strongest and deadliest since 1950.
+- *Hurricanes:* active storms, the strongest to pass within 60 mi.
+- *Volcanoes:* US volcanoes within 100 mi, alert level, threat rating, last and
+  largest eruption.
+- *Drought:* this week's level per county, the worst since 2000.
+]
+
+#tak-slide[
+= Share a report as PDF
+
+#toolbox.side-by-side(columns: (1fr, 1fr))[
+  #image("19.png", width: 100%)
+][
+Tap *Share* on a report. If the live sections are more than an hour old,
+it offers *Refresh* first. Sit Rep makes a read-only PDF: the area, its
+center in latitude, longitude and MGRS, the time, your callsign, and every
+section as the report shows it. It is a snapshot and does not update.
+*Read it* opens the PDF; *Send* sends it.
+
+#image("23.png", width: 100%)
+
+ATAK's send window opens: *Contact* for people or teams, *Select Server* or
+*Data Sync* for a TAK server, *Export* to keep a copy. It goes as a data
+package. The teammate opens it in *Overlay Manager, Data Packages* and taps
+the open button beside the PDF.
+
+No network is needed to make it. Shelter contact details and anything
+marked CUI never go in the PDF.
+]
 ]
 
 #tak-slide[

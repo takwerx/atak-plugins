@@ -127,6 +127,12 @@
                 android:contentDescription="@string/refresh" />
 
             <ImageButton
+                android:id="@+id/btn_report_share"
+                style="@style/TakwerxIconButton"
+                android:contentDescription="@string/share"
+                android:src="@drawable/ic_pdf" />
+
+            <ImageButton
                 android:id="@+id/btn_report_delete"
                 style="@style/TakwerxIconButton"
                 android:contentDescription="@string/delete" />
