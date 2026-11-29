@@ -99,7 +99,7 @@ public final class SitRepManager {
         mapView.addOnMapMovedListener(moved);
         main.post(gateTick);
         main.postDelayed(callsTick, CALLS_EVERY_MS);
-        disk.execute(new Runnable() {
+        submit(disk, new Runnable() {
             @Override
             public void run() {
                 List<Report> found;
@@ -145,6 +145,23 @@ public final class SitRepManager {
         // Writes already queued finish: a report saved a moment before a reinstall is kept.
         disk.shutdown();
         listener = null;
+    }
+
+    /**
+     * Hands work to a worker; drops it once the plugin has stopped. A window left
+     * open across a plugin update (a search result tapped after the reinstall) reached
+     * a shut-down worker and ATAK died with RejectedExecutionException (2026-11-28).
+     */
+    private boolean submit(ExecutorService ex, Runnable r) {
+        if (stopped)
+            return false;
+        try {
+            ex.execute(r);
+            return true;
+        } catch (java.util.concurrent.RejectedExecutionException e) {
+            Log.w(TAG, "Sit Rep has stopped; work dropped");
+            return false;
+        }
     }
 
     /** Runs a shared PDF's work on its own worker; false once the plugin has stopped. */
@@ -347,7 +364,7 @@ public final class SitRepManager {
      */
     public void searchPlaces(final String typed, final PlaceAnswer<java.util.List<com.atakmap.android.sitrep.net.Places.Place>> answer) {
         final GeoPoint center = centerForSearch;
-        fetch.execute(new Runnable() {
+        submit(fetch, new Runnable() {
             @Override
             public void run() {
                 java.util.List<com.atakmap.android.sitrep.net.Places.Place> got = null;
@@ -375,7 +392,7 @@ public final class SitRepManager {
     public void reportForPlace(final com.atakmap.android.sitrep.net.Places.Place p) {
         note = "Getting the outline of " + p.label + "...";
         changed();
-        fetch.execute(new Runnable() {
+        submit(fetch, new Runnable() {
             @Override
             public void run() {
                 GeoPoint[] ring = null;
@@ -437,7 +454,7 @@ public final class SitRepManager {
 
     /** The city, community and county at a point, on a worker. */
     public void placesAt(final GeoPoint p, final PlaceAnswer<java.util.List<com.atakmap.android.sitrep.net.Places.Place>> answer) {
-        fetch.execute(new Runnable() {
+        submit(fetch, new Runnable() {
             @Override
             public void run() {
                 java.util.List<com.atakmap.android.sitrep.net.Places.Place> got = null;
@@ -545,7 +562,7 @@ public final class SitRepManager {
 
     private void run(final Report r, final Section s) {
         final int nearby = nearbyMiles();
-        fetch.execute(new Runnable() {
+        submit(fetch, new Runnable() {
             @Override
             public void run() {
                 Section.Result got = null;
@@ -655,7 +672,7 @@ public final class SitRepManager {
         if (!reports.remove(r))
             return;
         final File f = fileFor(r.id);
-        disk.execute(new Runnable() {
+        submit(disk, new Runnable() {
             @Override
             public void run() {
                 if (f != null && f.exists() && !f.delete())
@@ -685,7 +702,7 @@ public final class SitRepManager {
             Log.w(TAG, "could not write a report", e);
             return;
         }
-        disk.execute(new Runnable() {
+        submit(disk, new Runnable() {
             @Override
             public void run() {
                 try {
@@ -709,7 +726,7 @@ public final class SitRepManager {
         } catch (Exception e) {
             return;
         }
-        disk.execute(new Runnable() {
+        submit(disk, new Runnable() {
             @Override
             public void run() {
                 try {
