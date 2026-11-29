@@ -78,7 +78,7 @@ public final class Tsunami extends Section {
             final JSONObject p = f == null ? null : f.optJSONObject("properties");
             if (p == null || "Test".equals(p.optString("status")) || !Alerts.inArea(f, p, area, ugc))
                 continue;
-            final String event = p.optString("event", "");
+            final String event = p.optString("event", "").replaceAll("[\\p{Cntrl}]+", " ").trim();
             final String head = p.isNull("headline") ? "" : p.optString("headline", "").trim();
             messages.add(event + (head.isEmpty() ? "" : ": " + cut(head, 200)));
         }
@@ -112,7 +112,7 @@ public final class Tsunami extends Section {
                             if (z == null || !touches(area, z.optJSONArray("g")))
                                 continue;
                             inZone = true;
-                            final String a = z.optString("a", "");
+                            final String a = z.optString("a", "").replaceAll("[\\p{Cntrl}]+", " ").trim();
                             if (a.length() > 0 && a.length() < 60)
                                 zoneBy.add(a);
                             final String k = z.optString("k", "");

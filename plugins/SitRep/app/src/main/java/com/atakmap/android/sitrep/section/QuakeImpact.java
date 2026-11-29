@@ -203,7 +203,7 @@ final class QuakeImpact {
     }
 
     private static String cut(String s, int max) {
-        s = s.replaceAll("\\s+", " ");
+        s = s.replaceAll("[\\p{Cntrl}\\s]+", " ");
         return s.length() <= max ? s : s.substring(0, max).trim() + "...";
     }
 
