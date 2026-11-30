@@ -79,6 +79,9 @@ public class MapDepot implements IPlugin {
 
     private static final String TAG = "MapDepot";
 
+    /** CARTO's credit line on the map while a CARTO base map is shown. */
+    private CartoAttribution cartoCredit;
+
     /** Identifies this plugin's entry in ATAK's Tool Preferences list. */
     private static final String PREFS_KEY = "mapdepot_preferences";
 
@@ -443,6 +446,8 @@ public class MapDepot implements IPlugin {
                 com.atakmap.android.maps.MapView.getMapView();
         if (mv != null)
             mv.addOnMapMovedListener(mapMoved);
+        cartoCredit = new CartoAttribution();
+        cartoCredit.start(mv);
 
         // Left until ATAK has finished coming up: this runs while plugins are
         // still loading, and a dialog thrown at a window that is not ready yet
@@ -667,6 +672,10 @@ public class MapDepot implements IPlugin {
     @Override
     public void onStop() {
         unregisterPreferences();
+        if (cartoCredit != null) {
+            cartoCredit.stop();
+            cartoCredit = null;
+        }
         try {
             com.atakmap.android.ipc.AtakBroadcast.getInstance()
                     .unregisterSystemReceiver(showReceiver);
@@ -1442,8 +1451,12 @@ public class MapDepot implements IPlugin {
         baseMapView.setVisibility(View.VISIBLE);
         if (!catalogFresh())
             loadCatalog();
-        else
+        else {
+            // A key changed in Tool Preferences flips which keyed rows count
+            // as installed, so the check is redone on every visit.
+            refreshInstalledMaps();
             applyCategoryFilter();
+        }
     }
 
     /** The catalog is only fetched once the operator asks for elevation. */
@@ -2124,8 +2137,63 @@ public class MapDepot implements IPlugin {
     }
 
     private void install(final Depot.BaseMap map) {
+        if (map.needsKey() && BaseMapInstaller.keyFor(map.keyProvider).isEmpty()) {
+            askForKey(map);
+            return;
+        }
         mapStatus.setText("Getting " + map.name + "…");
         baseMaps.install(map, mapCallback());
+    }
+
+    /**
+     * Takes the operator's API key on the spot rather than sending them to
+     * Tool Preferences: the row they tapped is the one that needs it, and the
+     * install goes ahead as soon as a key is saved. The same key is editable
+     * later from the settings screen.
+     */
+    private void askForKey(final Depot.BaseMap map) {
+        final String who = map.provider.isEmpty() ? map.keyProvider : map.provider;
+        final EditText box = KeyBox.make(hostContext(),
+                pluginContext.getString(R.string.key_hint, who), null);
+        final AlertDialog.Builder b = new AlertDialog.Builder(hostContext())
+                .setTitle(pluginContext.getString(R.string.key_needed_title, who))
+                .setView(KeyBox.panel(hostContext(), box,
+                        pluginContext.getString(R.string.key_needed_message, who)))
+                .setPositiveButton(pluginContext.getString(R.string.add),
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface d, int w) {
+                                final String k = box.getText().toString().trim();
+                                if (k.isEmpty()
+                                        || !BaseMapInstaller.setKey(map.keyProvider, k)) {
+                                    mapStatus.setText(pluginContext.getString(
+                                            R.string.key_bad_shape));
+                                    return;
+                                }
+                                install(map);
+                            }
+                        })
+                .setNegativeButton(pluginContext.getString(R.string.cancel), null);
+        if (!map.keyUrl.isEmpty())
+            b.setNeutralButton(pluginContext.getString(R.string.get_key),
+                    new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface d, int w) {
+                            openUrl(map.keyUrl);
+                        }
+                    });
+        KeyBox.show(b, box);
+    }
+
+    /** Hands an https address to the device browser; a toast if there is none. */
+    private void openUrl(String url) {
+        try {
+            hostContext().startActivity(new android.content.Intent(
+                    android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (RuntimeException noBrowser) {
+            toast(url);
+        }
     }
 
     private void uninstall(final Depot.BaseMap map) {
@@ -2161,6 +2229,10 @@ public class MapDepot implements IPlugin {
                     mapStatus.setText("Depot has a newer " + m.name
                             + " — refreshing, then tap Get again.");
                     loadBaseMaps();
+                    return;
+                }
+                if (BaseMapInstaller.NO_KEY.equals(message)) {
+                    askForKey(m);
                     return;
                 }
                 mapStatus.setText(m.name + " failed: " + message);
@@ -4049,7 +4121,12 @@ public class MapDepot implements IPlugin {
             action.setVisibility(View.VISIBLE);
 
             name.setText(map.name);
-            detail.setText(map.describe());
+            String about = map.describe();
+            if (map.needsKey())
+                about += (about.isEmpty() ? "" : " · ") + pluginContext.getString(
+                        BaseMapInstaller.keyFor(map.keyProvider).isEmpty()
+                                ? R.string.key_row_missing : R.string.key_set);
+            detail.setText(about);
 
             // One button that flips rather than a swipe: a hidden gesture is a
             // poor fit for a list read with gloves on, and removing a map source

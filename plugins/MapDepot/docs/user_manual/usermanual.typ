@@ -3,7 +3,7 @@
 
 #show: userguide.with(
    plugin-name: "Map Depot",
-   plugin-version: "1.14",
+   plugin-version: "1.17",
    platform: "ATAK",
    platform-version: "5.8.0",
 )
@@ -130,6 +130,49 @@ caches what it has drawn.
 
   Each row says who serves the map and how far it can be zoomed.
 ]
+]
+
+#tak-slide[
+= Finding the CARTO maps
+
+#toolbox.side-by-side(columns: (5fr, 7fr))[
+  #image("68.png", width: 100%)
+][
+  In *Streaming Base Maps*, tap the category button and pick *Street*. The
+  CARTO rows are in that list, each with *needs your API key* under its name.
+]
+]
+
+#tak-slide[
+= Maps that need your own key
+
+A few map servers, CARTO's *Voyager*, *Positron* and *Dark Matter*, serve clean
+tiles only to requests that carry an API key of your own. Their rows say
+*needs your API key*. Tap *Add* and the plugin asks for the key. *Get a key*
+opens the provider's page; CARTO's is free for ordinary use.
+
+#v(6pt)
+#toolbox.side-by-side(columns: (7fr, 5fr))[
+  #image("66.png", width: 100%)
+][
+  Paste the key into the box at the top. The whole line from CARTO's email, or
+  the tile address it gives, also works: the key is taken out of it. The key
+  stays on the device and is written into the map source file ATAK reads.
+
+  While a CARTO map is shown, the bottom of the map carries the CARTO and
+  OpenStreetMap credit, as CARTO's terms ask.
+]
+]
+
+#tak-slide[
+= Changing the key
+
+To change or clear the key, open *Settings*, *Tool Preferences*, *Map Depot*.
+Maps you already added go back to *Add* so you can add them again with the new
+key.
+
+#v(6pt)
+#image("67.png", width: 100%)
 ]
 
 #tak-slide[
