@@ -2159,20 +2159,6 @@ public class MapDepot implements IPlugin {
                 .setTitle(pluginContext.getString(R.string.key_needed_title, who))
                 .setView(KeyBox.panel(hostContext(), box,
                         pluginContext.getString(R.string.key_needed_message, who)))
-                .setPositiveButton(pluginContext.getString(R.string.add),
-                        new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface d, int w) {
-                                final String k = box.getText().toString().trim();
-                                if (k.isEmpty()
-                                        || !BaseMapInstaller.setKey(map.keyProvider, k)) {
-                                    mapStatus.setText(pluginContext.getString(
-                                            R.string.key_bad_shape));
-                                    return;
-                                }
-                                install(map);
-                            }
-                        })
                 .setNegativeButton(pluginContext.getString(R.string.cancel), null);
         if (!map.keyUrl.isEmpty())
             b.setNeutralButton(pluginContext.getString(R.string.get_key),
@@ -2182,7 +2168,19 @@ public class MapDepot implements IPlugin {
                             openUrl(map.keyUrl);
                         }
                     });
-        KeyBox.show(b, box);
+        KeyBox.show(b, box, pluginContext.getString(R.string.add),
+                pluginContext.getString(R.string.key_bad_shape),
+                new KeyBox.OnKey() {
+                    @Override
+                    public boolean accept(String text) {
+                        // Add needs a key; an empty box is refused, not a clear.
+                        if (BaseMapInstaller.pastedKey(text).isEmpty()
+                                || !BaseMapInstaller.setKey(map.keyProvider, text))
+                            return false;
+                        install(map);
+                        return true;
+                    }
+                });
     }
 
     /** Hands an https address to the device browser; a toast if there is none. */

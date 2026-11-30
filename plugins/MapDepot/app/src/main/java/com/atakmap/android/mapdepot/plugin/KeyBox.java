@@ -80,8 +80,21 @@ final class KeyBox {
         return scroll;
     }
 
-    /** Shows the dialog with the cursor in the box and the keyboard up. */
-    static AlertDialog show(AlertDialog.Builder b, EditText box) {
+    /** What the positive button does with the box's text. */
+    interface OnKey {
+        /** True when the key was taken and the dialog may close. */
+        boolean accept(String text);
+    }
+
+    /**
+     * Shows the dialog with the cursor in the box and the keyboard up, and a
+     * positive button that keeps the dialog open on a refused key, with the
+     * reason on the box. A refused key used to close the dialog and leave the
+     * reason on the pane's status line, away from where the key is typed.
+     */
+    static AlertDialog show(AlertDialog.Builder b, final EditText box,
+            String positive, final String refused, final OnKey onKey) {
+        b.setPositiveButton(positive, null);
         final AlertDialog d = b.create();
         if (d.getWindow() != null)
             d.getWindow().setSoftInputMode(
@@ -89,6 +102,16 @@ final class KeyBox {
                     | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         d.show();
         box.requestFocus();
+        d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        if (onKey.accept(box.getText().toString()))
+                            d.dismiss();
+                        else
+                            box.setError(refused);
+                    }
+                });
         return d;
     }
 

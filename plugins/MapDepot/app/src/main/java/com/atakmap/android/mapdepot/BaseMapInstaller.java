@@ -77,7 +77,7 @@ public final class BaseMapInstaller {
      * space is still refused rather than saved in half. The result still has
      * to pass {@link #isKeyShape}.
      */
-    static String pastedKey(String text) {
+    public static String pastedKey(String text) {
         if (text == null)
             return "";
         String t = text.trim();

@@ -12,7 +12,6 @@ import android.os.Bundle;
 import android.preference.Preference;
 import android.preference.PreferenceManager;
 import android.widget.EditText;
-import android.widget.Toast;
 
 import com.atakmap.android.maps.MapView;
 import com.atakmap.android.mapdepot.BaseMapInstaller;
@@ -137,21 +136,18 @@ public class MapDepotPreferenceFragment extends PluginPreferenceFragment {
                 .setTitle(pluginContext.getString(R.string.key_carto_title))
                 .setView(KeyBox.panel(host, box,
                         pluginContext.getString(R.string.key_carto_dialog)))
-                .setPositiveButton(pluginContext.getString(R.string.save),
-                        new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface d, int w) {
-                                final String k = box.getText().toString().trim();
-                                if (!BaseMapInstaller.setKey(provider, k))
-                                    Toast.makeText(host,
-                                            pluginContext.getString(
-                                                    R.string.key_bad_shape),
-                                            Toast.LENGTH_SHORT).show();
-                                summarizeKey(pref, provider);
-                            }
-                        })
                 .setNegativeButton(pluginContext.getString(R.string.cancel), null);
-        KeyBox.show(b, box);
+        KeyBox.show(b, box, pluginContext.getString(R.string.save),
+                pluginContext.getString(R.string.key_bad_shape),
+                new KeyBox.OnKey() {
+                    @Override
+                    public boolean accept(String text) {
+                        // Empty clears the key; anything else must be a key.
+                        final boolean ok = BaseMapInstaller.setKey(provider, text);
+                        summarizeKey(pref, provider);
+                        return ok;
+                    }
+                });
     }
 
     private void summarizeKey(Preference pref, String provider) {
