@@ -111,16 +111,29 @@ Chrome saves downloads to `~/Downloads`; move each return zip from there
 into `~/atak-dist/inbox/` before the intake. Do all of this as soon as the
 last email is in, without asking.
 
-## Step 7: Tell the operator to plug in the phones
+## Step 7: Find the phones, ask only for the missing ones
 
-If the intake passes on every target, tell the operator, in one short
-message, which targets came back signed and to **plug in the official-ATAK
-phones for 5.6, 5.7 and 5.8** (one line per target the release has) so you can
-install and test each signed APK. A signed APK loads only on official ATAK,
-never on a dev build (CLAUDE.md, "Release builds differ"). When they are
-plugged in: check each phone's ATAK signature and version, install the
-matching APK, load it, open the pane, check for FATAL, and report. Then the
-release goes on with `/release <Plugin>`.
+If the intake passes on every target, **first look for the phones yourself**
+(operator, 2026-12-04: *"before it asks me to plug in the phones it should
+check to see if they are plugged in. if not ask me to"*).
+
+List every device on every adb server: the default (`adb devices -l`), and
+`ADB_SERVER_SOCKET=tcp:127.0.0.1:5038` when `nc -z 127.0.0.1 5038` finds one
+listening (do not start a server there). For each device read
+`dumpsys package com.atakmap.app.civ`: the signer and flags, and
+`versionName`. A phone counts for a target only when its ATAK is
+**official** (signer `267937e8`, no `DEBUGGABLE`) and its version is that
+target (5.6.x, 5.7.x, 5.8.x). A dev-build phone never counts: a signed APK
+cannot load there (CLAUDE.md, "Release builds differ").
+
+- **All targets found:** say which phone is which target, then test.
+- **Some missing:** one short message naming only the missing targets, e.g.
+  "Plug in the official 5.7 phone." Check again when the operator says so.
+
+Test on each phone: install the matching signed APK, load it, open the
+pane, check for FATAL, and report. Touch only the phone for the step at hand.
+Installing ATAK itself still needs the operator's own word. Then the release
+goes on with `/release <Plugin>`.
 
 If the intake fails, report the failure per target instead. A failure is a
 real finding: report it, do not work around it.
