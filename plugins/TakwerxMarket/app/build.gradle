@@ -8,7 +8,7 @@
 
 buildscript {
 
-    ext.PLUGIN_VERSION = "1.8"
+    ext.PLUGIN_VERSION = "1.10"
     ext.ATAK_VERSION = '5.8.0'
     // Android's integer version. The package manager and every MDM decide "is
     // this an update" from this number alone; versionName is display only. The
@@ -309,6 +309,9 @@ def getCommandFlavor() {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: '*.jar')
+    // Unit tests of the plain-Java decisions (InstallWatchTest). The plugin's
+    // own code needs ATAK, so only classes with no Android types are tested here.
+    testImplementation 'junit:junit:4.13.2'
 }
 
 configurations.all {
