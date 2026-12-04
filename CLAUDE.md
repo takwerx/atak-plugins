@@ -652,9 +652,9 @@ does not build from a clean extract will not build on tak.gov.
 
 **Upload with `/takgov`.** It submits the zips in the operator's Chrome, watches the
 takwerx inbox for the "finished" email, then downloads the return zips and runs
-`takgov-intake.sh`. It needs the Claude in Chrome tools, so the session must start with
-`claude --chrome` (or `/chrome` set on by default). Without them it tells the operator so
-and stops. The operator signs in to tak.gov; Claude never types a password or 2FA code.
+`takgov-intake.sh`. It asks the operator one thing: be logged in to tak.gov as takwerx. It needs the
+Claude in Chrome tools (`/chrome` -> Enabled by default, once). Claude never types a
+password or 2FA code.
 
 ### When some ATAK targets build at tak.gov and others do not
 
