@@ -432,6 +432,7 @@ fi
 echo
 if [ "$FAIL" = 0 ]; then
     echo "$OUT ($SIZE_HUMAN) — ready to submit"
+    echo "Next: /takgov uploads the zips in Chrome (start the session with claude --chrome)."
 else
     echo "$OUT — FIX THE FAILURES ABOVE BEFORE SUBMITTING"
     exit 1
