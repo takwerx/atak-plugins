@@ -198,8 +198,8 @@ The guard refuses the `rm` while `check-depot-catalog.sh <Name>` fails; fix the
 catalog (step 5), do not work around it.
 
 Report: main SHA, tag, release URL if any, the depot catalog line
-(`<Plugin> <version> offered on: 5.6.0 5.7.0 5.8.0`), what remains manual (TPC
-upload of the zips, device check of the tak.gov-signed build when it arrives).
+(`<Plugin> <version> offered on: 5.6.0 5.7.0 5.8.0`), what remains (TPC
+upload of the zips with `/takgov`, device check of the tak.gov-signed build when it arrives).
 
 ## If anything fails mid-sequence
 
