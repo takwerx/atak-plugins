@@ -10,23 +10,19 @@ lives in the operator's Chrome. Claude reaches Chrome only through the Claude
 in Chrome tools (`mcp__claude-in-chrome__*`), and a session has those tools
 only if Chrome was turned on when the session started.
 
-## Step 1: Do we have Chrome?
+## Step 1: One question, then the operator is done
 
-Load the tools with ToolSearch, query `+claude-in-chrome`.
+When every zip of the release has passed `submission-zip.sh` (step 2), ask
+the operator this and nothing more (operator's words, 2026-12-04: *"make sure
+you are logged in to tak.gov under takwerx, when you are say so and I will do
+the rest"*):
 
-**If nothing loads, stop and tell the operator this, word for word:**
+> The <Plugin> <version> zips are ready. Make sure you are logged in to
+> tak.gov as **takwerx**, then tell me, and I will do the rest.
 
-> The zips are ready, but this session cannot use Chrome.
-> 1. Open a terminal in `~/GitHub/atak-plugins-<plugin>`.
-> 2. Type `claude --chrome`. Or, in a terminal Claude session, type `/chrome`
->    and turn it on by default, so every new session has it.
-> 3. In that session, type `/takgov <Plugin> <version>`.
-
-Then list the zips (step 2) so the new session or the operator has them. Do
-not try other ways to reach the browser.
-
-If the tools load, read the `anthropic-skills:chrome-browser` skill before the
-first browser step.
+Do not ask anything else, do not list steps, and do not ask which zips. When
+the operator says they are logged in, do steps 3 to 6 without another
+question. Ask again only when something blocks you (below).
 
 ## Step 2: Which zips
 
@@ -36,18 +32,28 @@ links (5.6.0, 5.7.0, 5.8.0). Each one must have passed `submission-zip.sh`
 ("ready to submit"). Do not upload a zip that the script did not pass. Do not
 upload a version that `~/atak-dist/signed/` already holds.
 
-## Step 3: Sign in is the operator's job
+## Step 3: Open the page
 
-Submit under the **takwerx** tak.gov account, always (operator, 2026-12-04).
-Builds before that date went in under another account, whose "finished"
-email this session cannot read. If the tab is signed in to any other
-account, stop and ask the operator to switch.
+Load the Chrome tools with ToolSearch, query `+claude-in-chrome`, and read
+the `anthropic-skills:chrome-browser` skill before the first browser step.
+
+**If nothing loads**, this session started with Chrome off. Tell the
+operator, in one short message: "This session cannot use Chrome. Type
+`/chrome`, turn on **Enabled by default**, then open a new Claude tab here and
+say *upload the <Plugin> <version> zips to tak.gov*." The setting is shared by
+the terminal and VS Code, so this is needed once. Do not try other ways to
+reach the browser.
 
 Open https://tak.gov/user_builds (the Third Party Pipeline page) in a
-**new tab**. If it shows a sign-in page, a 2FA prompt or a
-captcha, **stop**. Tell the operator: "Sign in to tak.gov in the tab I opened,
-then tell me." Never type a password or a 2FA code. Never open or read
-LastPass. Continue only when the operator says they are signed in.
+**new tab**. Submit under the **takwerx** account, always (operator,
+2026-12-04): its "finished" email comes to the takwerx inbox, and other
+accounts' email does not.
+
+If the page shows a sign-in page, a 2FA prompt or a captcha, or a
+different account, **stop** and tell the operator: "tak.gov is not logged in
+as takwerx. Log in, then tell me." Never type a password or a 2FA code. Never
+open or read LastPass. The Chrome tools refuse this whatever the operator
+says.
 
 ## Step 4: Upload
 
