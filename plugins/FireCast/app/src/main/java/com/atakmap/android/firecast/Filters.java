@@ -103,6 +103,8 @@ public class Filters {
         // NASA's outlines come every 12 hours and land up to a day late, so the window is
         // never under three days for them; a 6 h window hid every one (2026-10-30).
         final long window = "feds".equals(d.sourceId) ? Math.max(windowMillis(), FEDS_WINDOW_MS) : windowMillis();
+        if (d.future(now))
+            return false;
         if (d.acquired > 0 && d.ageMillis(now) > window)
             return false;
         if (industrial == INDUSTRIAL_HIDE && d.suspect())
