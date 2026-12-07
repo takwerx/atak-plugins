@@ -3751,6 +3751,16 @@
                     android:layout_marginTop="4dp"
                     android:text="@string/plates_off" />
 
+                <Button
+                    android:id="@+id/plates_zones"
+                    android:gravity="left|center_vertical"
+                    style="@style/TakwerxButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/plates_zones_filled"
+                    android:visibility="gone" />
+
                 <LinearLayout
                     android:id="@+id/plates_legend"
                     android:layout_width="match_parent"

@@ -51,6 +51,20 @@ public final class QuakesOverlay extends OutlookOverlay {
     /** The plates sub-layer's own preference; the layer's data never leaves the APK. */
     private static final String PREF_PLATES = "weather.layer.quakes.plates.on";
 
+    /** How the collision zones are drawn while the plates are on. */
+    private static final String PREF_ZONES = "weather.layer.quakes.plates.zones";
+
+    /** Collision zones as a translucent fill inside a solid edge. The old behavior. */
+    public static final int ZONES_FILLED = 0;
+    /** Collision zones as a dashed edge with nothing over the map inside it. */
+    public static final int ZONES_DASHED = 1;
+    /** Collision zones not drawn at all; the boundary lines stay. */
+    public static final int ZONES_OFF = 2;
+
+    /** Pixels per bit of the collision zone dash, and the stipple itself. */
+    private static final int ZONE_DASH_FACTOR = 3;
+    private static final short ZONE_DASH_PATTERN = (short) 0xF0F0;
+
     /** The key. */
     public static final String[][] LEGEND = {
             { "Past hour", String.valueOf(Quakes.AGE_COLORS[0]) },
@@ -73,6 +87,18 @@ public final class QuakesOverlay extends OutlookOverlay {
         PLATES_LEGEND[Plates.CLASSES.length + 1] =
                 new String[] { "Collision zone: plates crumpling into mountains",
                         String.valueOf(Plates.OROGEN_STROKE | 0xFF000000) };
+    }
+
+    /**
+     * The plates key for a zone mode: the collision zone row is dropped when no
+     * collision zone is on the map, so the key never explains a color that is not there.
+     */
+    public static String[][] platesLegend(int zones) {
+        if (zones != ZONES_OFF)
+            return PLATES_LEGEND;
+        final String[][] out = new String[PLATES_LEGEND.length - 1][];
+        System.arraycopy(PLATES_LEGEND, 0, out, 0, out.length);
+        return out;
     }
 
     private final DotIcons icons;
@@ -123,14 +149,54 @@ public final class QuakesOverlay extends OutlookOverlay {
         redraw();
     }
 
+    /**
+     * How the collision zones are drawn: {@link #ZONES_FILLED}, {@link #ZONES_DASHED}
+     * or {@link #ZONES_OFF}. Filled on a new install, which is how the layer has always
+     * looked.
+     */
+    public int zones() {
+        final SharedPreferences p = MapCompat.prefs();
+        if (p == null)
+            return ZONES_FILLED;
+        final int held = p.getInt(PREF_ZONES, ZONES_FILLED);
+        return held < ZONES_FILLED || held > ZONES_OFF ? ZONES_FILLED : held;
+    }
+
+    /**
+     * Sets how the collision zones are drawn. The built areas are dropped because
+     * {@link #ZONES_OFF} leaves the zone features out of the list entirely, so the style
+     * alone is not enough to get the map back in step.
+     */
+    public void setZones(int value) {
+        final int want = value < ZONES_FILLED || value > ZONES_OFF ? ZONES_FILLED : value;
+        if (want == zones())
+            return;
+        final SharedPreferences p = MapCompat.prefs();
+        if (p != null)
+            p.edit().putInt(PREF_ZONES, want).apply();
+        plateAreas = null;
+        redraw();
+    }
+
+    /** The next zone mode in the cycle the button walks: filled, dashed, off. */
+    public int nextZones() {
+        return (zones() + 1) % 3;
+    }
+
     @Override
     protected List<Area> extraAreas() {
         if (!platesOn())
             return java.util.Collections.emptyList();
+        final int zones = zones();
         List<Area> held = plateAreas;
         if (held == null) {
             held = new ArrayList<>();
             for (Plates.Feature f : Plates.load(pluginContext)) {
+                // Off means off: the zone outline and the name inside it both go, or the
+                // map keeps a label floating over nothing.
+                if (zones == ZONES_OFF && (f.kind == Plates.OROGEN
+                        || (f.kind == Plates.NAME && Plates.ZONE.equals(f.cls))))
+                    continue;
                 final String label;
                 final int color;
                 final StringBuilder d = new StringBuilder();
@@ -438,7 +504,11 @@ public final class QuakesOverlay extends OutlookOverlay {
             final Plates.Feature f = (Plates.Feature) a.extra;
             if (f.kind == Plates.OROGEN)
                 return new AtmosphereFeatures.Drawn("Plate boundaries", a.title, g,
-                        AtmosphereFeatures.area(Plates.OROGEN_STROKE, 1f, Plates.OROGEN_FILL),
+                        zones() == ZONES_DASHED
+                                ? AtmosphereFeatures.dashed(Plates.OROGEN_STROKE, 2f,
+                                        ZONE_DASH_FACTOR, ZONE_DASH_PATTERN)
+                                : AtmosphereFeatures.area(Plates.OROGEN_STROKE, 1f,
+                                        Plates.OROGEN_FILL),
                         s);
             // Plate names white; a collision zone's name amber, the same size, so the
             // zone never reads as a plate with no name (operator, 2026-11-28).
