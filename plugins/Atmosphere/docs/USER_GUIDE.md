@@ -528,13 +528,21 @@ model of the plate boundaries, every boundary colored by what it does —
 subduction zones red, convergent boundaries orange, spreading ridges green and
 continental rifts a lighter green, transform faults yellow and amber — with the
 plate outlines in white, each plate named inside it, and the collision zones
-(wide areas where plates crumple into mountains, such as Tibet) as a faint amber
-wash. The
+(wide areas where plates crumple into mountains, such as Tibet) as a dashed
+amber outline. The
 key appears under the button while it is on. Tap a line for the plate pair, the
 boundary class. A string of quakes along
 a boundary explains itself; a quake far from every line stands out for the same
 reason. It draws with no network. Off on a new install. Boundary positions are
 approximate, to tens of kilometers, not survey data.
+
+While plate boundaries are on, a **Collision zones** button appears under it and
+cycles how those zones draw. **Dashed** outlines the zone and leaves the ground
+inside it readable. **Off** hides the zones completely — the outline, the zone
+names and the key row go with them. **Filled** paints the whole zone in the faint
+amber wash. The choice is saved, and the boundary lines themselves are the same
+in all three. **Dashed is the default; before this version the zones were always
+filled**, so if you liked the wash, set it back to Filled once and it stays.
 
 <img src="screenshots/137_plates_map.jpg" width="420"> <img src="screenshots/138_plates_key.png" width="420">
 
