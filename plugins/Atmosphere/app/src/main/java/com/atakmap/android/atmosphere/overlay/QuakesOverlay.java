@@ -151,15 +151,15 @@ public final class QuakesOverlay extends OutlookOverlay {
 
     /**
      * How the collision zones are drawn: {@link #ZONES_FILLED}, {@link #ZONES_DASHED}
-     * or {@link #ZONES_OFF}. Filled on a new install, which is how the layer has always
-     * looked.
+     * or {@link #ZONES_OFF}. Dashed on a new install: the outline still says where the
+     * zone is without the fill hiding the ground inside it.
      */
     public int zones() {
         final SharedPreferences p = MapCompat.prefs();
         if (p == null)
-            return ZONES_FILLED;
-        final int held = p.getInt(PREF_ZONES, ZONES_FILLED);
-        return held < ZONES_FILLED || held > ZONES_OFF ? ZONES_FILLED : held;
+            return ZONES_DASHED;
+        final int held = p.getInt(PREF_ZONES, ZONES_DASHED);
+        return held < ZONES_FILLED || held > ZONES_OFF ? ZONES_DASHED : held;
     }
 
     /**
@@ -168,7 +168,7 @@ public final class QuakesOverlay extends OutlookOverlay {
      * alone is not enough to get the map back in step.
      */
     public void setZones(int value) {
-        final int want = value < ZONES_FILLED || value > ZONES_OFF ? ZONES_FILLED : value;
+        final int want = value < ZONES_FILLED || value > ZONES_OFF ? ZONES_DASHED : value;
         if (want == zones())
             return;
         final SharedPreferences p = MapCompat.prefs();
