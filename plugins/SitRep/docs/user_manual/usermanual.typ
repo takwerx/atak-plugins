@@ -3,7 +3,7 @@
 
 #show: userguide.with(
    plugin-name: "Sit Rep",
-   plugin-version: "0.10",
+   plugin-version: "0.11",
    platform: "ATAK",
    platform-version: "5.8.0",
 )
