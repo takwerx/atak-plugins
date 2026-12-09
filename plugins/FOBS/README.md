@@ -1,10 +1,11 @@
 ATAK Plugin — FOBS
 
-**Download FOBS 0.7** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download FOBS 0.8** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/fobs/releases/download/v0.7/ATAK-Plugin-FOBS-0.7--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/fobs/releases/download/v0.7/ATAK-Plugin-FOBS-0.7--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/fobs/releases/download/v0.7/ATAK-Plugin-FOBS-0.7--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/fobs/releases/download/v0.8/ATAK-Plugin-FOBS-0.8--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/fobs/releases/download/v0.8/ATAK-Plugin-FOBS-0.8--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/fobs/releases/download/v0.8/ATAK-Plugin-FOBS-0.8--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/fobs/releases/download/v0.8/ATAK-Plugin-FOBS-0.8--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/fobs/releases
 
@@ -60,6 +61,12 @@ source submission zip).
 
 _________________________________________________________________
 STATUS
+
+Version 0.8: adds ATAK-CIV 5.9, and fixes a crash on it. ATAK 5.9 removed a
+call that Draw a track, Join tracks and Cut track used, so the 0.7 build for
+5.8 closed ATAK on the first tap on the map on 5.9. 0.8 uses the call only
+where ATAK has it. The same source builds for 5.6, 5.7, 5.8 and 5.9. Nothing
+else changed.
 
 Version 0.7: the same plugin as 0.5, rebuilt so that each ATAK target's APK
 carries its own versionCode, the plugin version and the ATAK version folded
@@ -120,7 +127,7 @@ PORTS REQUIRED
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-  Android device supported by ATAK-CIV 5.6, 5.7 or 5.8, with a GPS receiver
+  Android device supported by ATAK-CIV 5.6, 5.7, 5.8 or 5.9, with a GPS receiver
   for live tracks. No storage beyond the plugin itself.
 
 _________________________________________________________________
