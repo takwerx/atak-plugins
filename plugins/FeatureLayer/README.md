@@ -1,10 +1,11 @@
 ATAK Plugin — Feature Layer
 
-**Download Feature Layer 0.18** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Feature Layer 0.19** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/feature-layer/releases/download/v0.18/ATAK-Plugin-FeatureLayer-0.18--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/feature-layer/releases/download/v0.18/ATAK-Plugin-FeatureLayer-0.18--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/feature-layer/releases/download/v0.18/ATAK-Plugin-FeatureLayer-0.18--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/feature-layer/releases/download/v0.19/ATAK-Plugin-FeatureLayer-0.19--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/feature-layer/releases/download/v0.19/ATAK-Plugin-FeatureLayer-0.19--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/feature-layer/releases/download/v0.19/ATAK-Plugin-FeatureLayer-0.19--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/feature-layer/releases/download/v0.19/ATAK-Plugin-FeatureLayer-0.19--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/feature-layer/releases
 
@@ -61,6 +62,9 @@ its attributes, a bloodhound, a range and bearing line, or a marker.
 
 _________________________________________________________________
 STATUS
+
+Version 0.19: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+The same plugin as 0.18; nothing else changed.
 
 0.18, Boundaries layers work on FirstNet. The Census Bureau rejected
 FirstNet's IPv6 addresses, so states, counties, cities and tribal areas did not
@@ -177,7 +181,7 @@ organization's own servers, never in a URL.
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-An Android device running ATAK-CIV 5.6, 5.7 or 5.8 with a network connection
+An Android device running ATAK-CIV 5.6, 5.7, 5.8 or 5.9 with a network connection
 to load or refresh layers. Cached layers draw without one.
 
 _________________________________________________________________
