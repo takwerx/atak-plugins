@@ -10,7 +10,7 @@ data where others can read them.
 
 ## Supported versions
 
-Only the latest release of Sit-Rep gets security fixes. Update from the
+Only the latest release of Sit Rep gets security fixes. Update from the
 TAKwerx Market or this repository's Releases before reporting.
 
 ## What to expect
@@ -21,7 +21,7 @@ fixed in a new release and credited to you if you want.
 
 ## Scope
 
-Sit-Rep runs inside ATAK, so a flaw in it runs with ATAK's permissions on
+Sit Rep runs inside ATAK, so a flaw in it runs with ATAK's permissions on
 the device. Reports about the plugin's own code, the data it downloads, and
 anything it stores on the device are in scope. Vulnerabilities in ATAK itself
 belong with the TAK Product Center at tak.gov.
