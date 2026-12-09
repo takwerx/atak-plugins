@@ -572,6 +572,11 @@ not look like a version problem.
 - `ext.ATAK_VERSION` in `app/build.gradle` sets the target.
 - Request a build artifact for **every** ATAK version the fleet runs. One APK is not
   enough once customers are on mixed versions.
+- A new ATAK version (5.9 from ops #1963) is a new target of the NEXT release, never
+  an extra APK on a released version: `check-version-code.sh --live`, the `v<version>`
+  tag and the GitHub release all refuse a version that already exists, so the plugin's
+  version moves up and ships every target again (5.6, 5.7, 5.8 and 5.9). The Market
+  lists a new ATAK version only after every plugin in its catalog has that build out.
 - Prefer the stable `gov.tak.api.*` classes over `com.atakmap.android.*` internals wherever
   an equivalent exists — the stable API is not obfuscated and survives version changes.
   This is a design rule, not a preference: it decides whether a plugin survives an ATAK
@@ -667,7 +672,7 @@ problem. It usually is not. **Diff the zips before suspecting the plugin** — t
 three zips for a release differ in exactly one character, `ext.ATAK_VERSION`:
 
 ```bash
-for v in 5.6.0 5.7.0 5.8.0; do unzip -q dist/<Name>-<ver>-$v.zip -d /tmp/z/$v; done
+for v in 5.6.0 5.7.0 5.8.0 5.9.0; do unzip -q dist/<Name>-<ver>-$v.zip -d /tmp/z/$v; done
 diff -rq /tmp/z/5.6.0 /tmp/z/5.7.0        # expect: app/build.gradle only
 ```
 
@@ -831,7 +836,7 @@ or a notes-repo path; its own CI refuses binaries and SDK file names.
 `joshuafuller/atak-plugin-skill` is installed at `~/.claude/skills/atak-plugin` and
 auto-triggers on ATAK work. It is good and worth reading, particularly
 `references/testing.md`. Its facts were measured on one ATAK-CIV 5.8.0.1 device;
-ours were measured on this operator's phones across 5.6, 5.7 and 5.8. **Where they
+ours were measured on this operator's phones across 5.6, 5.7 and 5.8 (and on emulators on 5.9). **Where they
 disagree, this file is authoritative.** Three specific places it will steer a
 session wrong:
 
@@ -922,8 +927,8 @@ it could neither upgrade one with the other nor treat them as one file.
 Watchtower had accepted Cam Depot 1.3 because only one target was loaded. Since
 2026-09-20 the code is `(MAJOR*10000 + MINOR*100 + PATCH) * 10000 + ATAK_MAJOR*1000
 + ATAK_MINOR*10 + ATAK_PATCH`, from `PLUGIN_VERSION` and `ATAK_VERSION` (1.3 on
-5.8.0 → 103005080), so the three builds of a release carry three codes, ordered
-5.6 < 5.7 < 5.8, and every release is above the last on every target. Every
+5.8.0 → 103005080), so the builds of a release carry one code each, ordered
+5.6 < 5.7 < 5.8 < 5.9, and every release is above the last on every target. Every
 new-scheme code is above every old one, so the switch is a plain upgrade on
 every phone. The ceilings are plugin major 20, ATAK major 9, ATAK patch 9; the
 build throws past them. `check-version-code.sh --signed` reads each target's
