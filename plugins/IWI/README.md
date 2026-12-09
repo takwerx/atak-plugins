@@ -1,10 +1,11 @@
 ATAK Plugin — IWI
 
-**Download IWI 0.3** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download IWI 0.4** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/iwi/releases/download/v0.3/ATAK-Plugin-IWI-0.3--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/iwi/releases/download/v0.3/ATAK-Plugin-IWI-0.3--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/iwi/releases/download/v0.3/ATAK-Plugin-IWI-0.3--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/iwi/releases/download/v0.4/ATAK-Plugin-IWI-0.4--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/iwi/releases/download/v0.4/ATAK-Plugin-IWI-0.4--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/iwi/releases/download/v0.4/ATAK-Plugin-IWI-0.4--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/iwi/releases/download/v0.4/ATAK-Plugin-IWI-0.4--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/iwi/releases
 
@@ -44,6 +45,9 @@ Capabilities:
 _________________________________________________________________
 STATUS
 
+Version 0.4: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+The same plugin as 0.3; nothing else changed.
+
 Version 0.3, built for ATAK-CIV 5.6, 5.7 and 5.8. Tested on ATAK-CIV 5.8.0.3
 development builds (Samsung Galaxy S10) and with an official ATAK-CIV 5.8
 device receiving the Data Sync feed; compiled against the 5.6 and 5.7 SDKs.
@@ -73,7 +77,7 @@ PORTS REQUIRED
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-  Android device supported by ATAK-CIV 5.6, 5.7 or 5.8.
+  Android device supported by ATAK-CIV 5.6, 5.7, 5.8 or 5.9.
   A TAK Server with Data Sync (missions) to share an IWI. Without a server,
   IWI works on the device alone.
 
