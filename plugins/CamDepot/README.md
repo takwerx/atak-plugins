@@ -1,10 +1,11 @@
 ATAK Plugin — Cam Depot
 
-**Download Cam Depot 1.9** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Cam Depot 1.10** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/cam-depot/releases/download/v1.9/ATAK-Plugin-CamDepot-1.9--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/cam-depot/releases/download/v1.9/ATAK-Plugin-CamDepot-1.9--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/cam-depot/releases/download/v1.9/ATAK-Plugin-CamDepot-1.9--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/cam-depot/releases/download/v1.10/ATAK-Plugin-CamDepot-1.10--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/cam-depot/releases/download/v1.10/ATAK-Plugin-CamDepot-1.10--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/cam-depot/releases/download/v1.10/ATAK-Plugin-CamDepot-1.10--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/cam-depot/releases/download/v1.10/ATAK-Plugin-CamDepot-1.10--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/cam-depot/releases
 
@@ -58,6 +59,9 @@ source submission zip).
 
 _________________________________________________________________
 STATUS
+
+Version 1.10: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+The same plugin as 1.9; nothing else changed.
 
 Version 1.9: a cleaner pane, and Texas cameras that play on the first tap.
 
