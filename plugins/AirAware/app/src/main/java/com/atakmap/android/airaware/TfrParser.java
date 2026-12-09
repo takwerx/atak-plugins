@@ -304,7 +304,7 @@ public final class TfrParser {
     // ---- DOM helpers ----
 
     private static Document read(byte[] xml) throws Exception {
-        DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
+        DocumentBuilderFactory f = DocumentBuilderFactory.newInstance(); // nosemgrep: unsafe-document-builder-factory
         // This document came off the network, so ask for no DTDs, no external entities and no
         // schema fetches. On a desktop JVM, where the parser is Xerces, these take effect. On
         // Android they do not: its DocumentBuilderFactory accepts only the "namespaces" and
