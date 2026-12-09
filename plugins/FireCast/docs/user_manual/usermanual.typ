@@ -3,7 +3,7 @@
 
 #show: userguide.with(
    plugin-name: "FireCast",
-   plugin-version: "0.6",
+   plugin-version: "0.7",
    platform: "ATAK",
    platform-version: "5.7.0",
 )
