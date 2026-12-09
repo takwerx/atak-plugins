@@ -7,11 +7,12 @@ ATAK Plugin — UAS Flight Plan
 > in the TAKwerx Market; UAS Flight Plan no longer is. Version 0.2 below
 > still works but will get no more updates.
 
-**Download UAS Flight Plan 0.2** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download UAS Flight Plan 0.3** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/uas-flight-plan/releases/download/v0.2/ATAK-Plugin-UASFlightPlan-0.2--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/uas-flight-plan/releases/download/v0.2/ATAK-Plugin-UASFlightPlan-0.2--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/uas-flight-plan/releases/download/v0.2/ATAK-Plugin-UASFlightPlan-0.2--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/uas-flight-plan/releases/download/v0.3/ATAK-Plugin-UASFlightPlan-0.3--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/uas-flight-plan/releases/download/v0.3/ATAK-Plugin-UASFlightPlan-0.3--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/uas-flight-plan/releases/download/v0.3/ATAK-Plugin-UASFlightPlan-0.3--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/uas-flight-plan/releases/download/v0.3/ATAK-Plugin-UASFlightPlan-0.3--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/uas-flight-plan/releases
 
@@ -54,6 +55,9 @@ nothing is sent to other users.
 _________________________________________________________________
 STATUS
 
+Version 0.3: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+The same plugin as 0.2; nothing else changed.
+
 Version 0.2, for feedback from UAS pilots in the field. Published for
 ATAK-CIV 5.6, 5.7 and 5.8, with the user manual reachable from ATAK's Tool
 Preferences.
@@ -92,7 +96,7 @@ PORTS REQUIRED
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-  Android device supported by ATAK-CIV 5.6, 5.7 or 5.8.
+  Android device supported by ATAK-CIV 5.6, 5.7, 5.8 or 5.9.
   Elevation data loaded in ATAK for the operating area, DTED2 (30 m posts)
   or finer. Without it the plugin says so and paints nothing: a ridge
   between coarser posts would not be in the data.
