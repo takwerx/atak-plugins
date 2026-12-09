@@ -28,7 +28,7 @@ question. Ask again only when something blocks you (below).
 
 The zips for this release are
 `"$ATAK_DIST"/<Plugin>-<version>-<atak>.zip`, one per ATAK target the README
-links (5.6.0, 5.7.0, 5.8.0). Each one must have passed `submission-zip.sh`
+links (5.6.0, 5.7.0, 5.8.0, and 5.9.0 from ATAK 5.9 on, ops #1963). Each one must have passed `submission-zip.sh`
 ("ready to submit"). Do not upload a zip that the script did not pass. Do not
 upload a version that `~/atak-dist/signed/` already holds.
 
@@ -123,7 +123,7 @@ listening (do not start a server there). For each device read
 `dumpsys package com.atakmap.app.civ`: the signer and flags, and
 `versionName`. A phone counts for a target only when its ATAK is
 **official** (signer `267937e8`, no `DEBUGGABLE`) and its version is that
-target (5.6.x, 5.7.x, 5.8.x). A dev-build phone never counts: a signed APK
+target (5.6.x, 5.7.x, 5.8.x, 5.9.x). A dev-build phone never counts: a signed APK
 cannot load there (CLAUDE.md, "Release builds differ").
 
 - **All targets found:** say which phone is which target, then test.

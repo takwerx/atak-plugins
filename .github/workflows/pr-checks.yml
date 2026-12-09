@@ -93,6 +93,7 @@ jobs:
       - run: bash scripts/test-ci-load-smoke.sh
       - run: bash scripts/test-ci-static-check.sh
       - run: bash scripts/test-ci-cloudtak-plugin-check.sh
+      - run: python3 -I scripts/test-ci-api-screen.py
 
   # One build per touched plugin, one at a time, on the Studio.
   build:
