@@ -218,7 +218,7 @@ public class JoinTracksTool extends Tool implements MapEventDispatcher.MapEventD
         m.setMetaBoolean("removable", false);
         m.setMetaBoolean("movable", false);
         m.setShowLabel(false);
-        m.setMarkerHitBounds(-32, -32, 32, 32);
+        HitBounds.set(m, -32, -32, 32, 32);
         m.setClickable(true);
         scratch.addItem(m);
         endpoints.put(m.getUID(), m);
