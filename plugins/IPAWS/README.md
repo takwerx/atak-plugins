@@ -1,10 +1,11 @@
 ATAK Plugin - IPAWS Alerts
 
-**Download IPAWS Alerts 0.6** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download IPAWS Alerts 0.7** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/ipaws-alerts/releases/download/v0.6/ATAK-Plugin-IPAWS-0.6--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/ipaws-alerts/releases/download/v0.6/ATAK-Plugin-IPAWS-0.6--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/ipaws-alerts/releases/download/v0.6/ATAK-Plugin-IPAWS-0.6--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/ipaws-alerts/releases/download/v0.7/ATAK-Plugin-IPAWS-0.7--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/ipaws-alerts/releases/download/v0.7/ATAK-Plugin-IPAWS-0.7--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/ipaws-alerts/releases/download/v0.7/ATAK-Plugin-IPAWS-0.7--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/ipaws-alerts/releases/download/v0.7/ATAK-Plugin-IPAWS-0.7--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/ipaws-alerts/releases
 
@@ -53,6 +54,9 @@ originators and requires a signed agreement with FEMA.
 
 _________________________________________________________________
 STATUS
+
+Version 0.7: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+The same plugin as 0.6; nothing else changed.
 
 0.6. A fresh install starts with Alerts OFF, and a tap on an alert on the map
 opens its details straight away, with no radial menu in between. 0.4 was the
