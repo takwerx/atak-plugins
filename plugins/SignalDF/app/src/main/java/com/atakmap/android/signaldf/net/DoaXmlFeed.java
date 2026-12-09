@@ -220,7 +220,7 @@ public final class DoaXmlFeed implements Feed {
      * it resolves to nothing.
      */
     private static DocumentBuilder builder() throws Exception {
-        DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
+        DocumentBuilderFactory f = DocumentBuilderFactory.newInstance(); // nosemgrep: unsafe-document-builder-factory
         trySetFeature(f, XMLConstants.FEATURE_SECURE_PROCESSING, true);
         trySetFeature(f, "http://apache.org/xml/features/disallow-doctype-decl", true);
         trySetFeature(f,
