@@ -1,12 +1,13 @@
 # Atmosphere for ATAK — User Guide
 
-**Version 0.27 · takwerx**
+**Version 0.28 · takwerx**
 
-**Download Atmosphere 0.27** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Atmosphere 0.28** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/atmosphere/releases/download/v0.27/ATAK-Plugin-Atmosphere-0.27--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v0.27/ATAK-Plugin-Atmosphere-0.27--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v0.27/ATAK-Plugin-Atmosphere-0.27--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/atmosphere/releases
 
