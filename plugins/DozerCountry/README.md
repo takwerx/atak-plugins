@@ -1,10 +1,11 @@
 ATAK Plugin — Dozer Country
 
-**Download Dozer Country 0.8** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Dozer Country 0.9** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/dozer-country/releases/download/v0.8/ATAK-Plugin-DozerCountry-0.8--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/dozer-country/releases/download/v0.8/ATAK-Plugin-DozerCountry-0.8--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/dozer-country/releases/download/v0.8/ATAK-Plugin-DozerCountry-0.8--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/dozer-country/releases/download/v0.9/ATAK-Plugin-DozerCountry-0.9--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/dozer-country/releases/download/v0.9/ATAK-Plugin-DozerCountry-0.9--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/dozer-country/releases/download/v0.9/ATAK-Plugin-DozerCountry-0.9--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/dozer-country/releases/download/v0.9/ATAK-Plugin-DozerCountry-0.9--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/dozer-country/releases
 
@@ -62,6 +63,9 @@ clearance.
 _________________________________________________________________
 STATUS
 
+Version 0.9: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+The same plugin as 0.8; nothing else changed.
+
 Version 0.8: one versionCode per APK. The same plugin as 0.7, rebuilt so that
 each ATAK target's APK carries its own versionCode, the plugin version and the
 ATAK version folded into one integer, which lets an MDM hold all three builds
@@ -91,7 +95,7 @@ outside its own APK assets. It publishes no CoT and contacts no server.
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-An Android device running ATAK-CIV 5.6, 5.7 or 5.8, with DTED Level 2 (30 m) or
+An Android device running ATAK-CIV 5.6, 5.7, 5.8 or 5.9, with DTED Level 2 (30 m) or
 better elevation loaded for the ground of interest. Elevation can be loaded
 through ATAK's own elevation manager or with the Map Depot plugin.
 
