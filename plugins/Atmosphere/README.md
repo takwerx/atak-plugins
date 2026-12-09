@@ -117,8 +117,12 @@ Capabilities:
 _________________________________________________________________
 STATUS
 
-Version 0.28: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
-The same plugin as 0.27; nothing else changed.
+Version 0.28, for ATAK-CIV 5.6, 5.7, 5.8 and now 5.9: the plate boundary
+collision zones (wide mountain belts such as Tibet) draw as a dashed outline by
+default, so the ground inside stays readable. A Collision zones button under
+Plate boundaries cycles Dashed, Off and Filled, and the choice is saved. After
+the update from 0.27 every user sees dashed zones; one tap on Filled brings the
+old wash back. Contributed by Eric Muehlstein (takwerx/atmosphere#14, #15).
 
 0.27, for ATAK-CIV 5.6, 5.7 and 5.8: a new Air Temperature layer under Wind. It
 shows the NOAA GFS model's temperature for the current model hour, near the

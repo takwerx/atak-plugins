@@ -541,8 +541,10 @@ cycles how those zones draw. **Dashed** outlines the zone and leaves the ground
 inside it readable. **Off** hides the zones completely — the outline, the zone
 names and the key row go with them. **Filled** paints the whole zone in the faint
 amber wash. The choice is saved, and the boundary lines themselves are the same
-in all three. **Dashed is the default; before this version the zones were always
-filled**, so if you liked the wash, set it back to Filled once and it stays.
+in all three. **Dashed is the default.** Before 0.28 the zones were always
+filled and there was no choice to save, so after the update from 0.27 the zones
+draw dashed for every user. If you want the wash back, tap the button to Filled
+once and it stays.
 
 <img src="screenshots/137_plates_map.jpg" width="420"> <img src="screenshots/138_plates_key.png" width="420">
 
