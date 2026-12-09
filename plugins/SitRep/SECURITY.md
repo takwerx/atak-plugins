@@ -2,24 +2,26 @@
 
 ## Reporting a vulnerability
 
-Do not report vulnerabilities, exploits, leaked keys or passwords in public
-issues or pull requests. Email **takwerx@gmail.com** instead. Say what is
-affected, the version, and how to reproduce it. If you have a fix, attach or
-describe it.
+Please report it privately: open this repository's **Security** tab and choose
+**Report a vulnerability**
+([direct link](https://github.com/takwerx/sit-rep/security/advisories/new)).
+Do not open a public issue, and do not post details, logs or proof-of-concept
+data where others can read them.
 
 ## Supported versions
 
-Only the latest release of Sit Rep gets fixes.
+Only the latest release of Sit-Rep gets security fixes. Update from the
+TAKwerx Market or this repository's Releases before reporting.
 
 ## What to expect
 
-We reply within 3 working days, work with you privately until a fix ships, and
-credit you if you want. Please do not disclose it publicly until a fix is
-released.
+We acknowledge a report within 3 working days, tell you whether we can
+reproduce it, and keep you updated until a fix ships. Confirmed issues are
+fixed in a new release and credited to you if you want.
 
 ## Scope
 
-The Sit Rep plugin code in this repository and the release builds published
-here (https://github.com/takwerx/sit-rep). Bugs in ATAK itself, TAK Server or
-other upstream projects belong with those projects. If you are not sure, email
-us and we will point you to the right place.
+Sit-Rep runs inside ATAK, so a flaw in it runs with ATAK's permissions on
+the device. Reports about the plugin's own code, the data it downloads, and
+anything it stores on the device are in scope. Vulnerabilities in ATAK itself
+belong with the TAK Product Center at tak.gov.
