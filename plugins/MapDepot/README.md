@@ -1,10 +1,11 @@
 ATAK Plugin — Map Depot
 
-**Download Map Depot 1.17** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Map Depot 1.18** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/map-depot/releases/download/v1.17/ATAK-Plugin-MapDepot-1.17--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/map-depot/releases/download/v1.17/ATAK-Plugin-MapDepot-1.17--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/map-depot/releases/download/v1.17/ATAK-Plugin-MapDepot-1.17--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/map-depot/releases/download/v1.18/ATAK-Plugin-MapDepot-1.18--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/map-depot/releases/download/v1.18/ATAK-Plugin-MapDepot-1.18--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/map-depot/releases/download/v1.18/ATAK-Plugin-MapDepot-1.18--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/map-depot/releases/download/v1.18/ATAK-Plugin-MapDepot-1.18--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/map-depot/releases
 
@@ -88,6 +89,9 @@ fires.
 
 _________________________________________________________________
 STATUS
+
+Version 1.18: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+The same plugin as 1.17; nothing else changed.
 
 Version 1.17: CARTO base maps (Voyager, Positron and Dark Matter, with and
 without labels, plus three label overlays) can now be added with your own free
