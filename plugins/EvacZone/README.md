@@ -1,10 +1,11 @@
 ATAK Plugin — Evac Zone
 
-**Download Evac Zone 0.7** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Evac Zone 0.8** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/evac-zone/releases/download/v0.7/ATAK-Plugin-EvacZone-0.7--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/evac-zone/releases/download/v0.7/ATAK-Plugin-EvacZone-0.7--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/evac-zone/releases/download/v0.7/ATAK-Plugin-EvacZone-0.7--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/evac-zone/releases/download/v0.8/ATAK-Plugin-EvacZone-0.8--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/evac-zone/releases/download/v0.8/ATAK-Plugin-EvacZone-0.8--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/evac-zone/releases/download/v0.8/ATAK-Plugin-EvacZone-0.8--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/evac-zone/releases/download/v0.8/ATAK-Plugin-EvacZone-0.8--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/evac-zone/releases
 
@@ -54,6 +55,9 @@ A step-by-step user guide lives at docs/USER_GUIDE.md in the repository
 
 _________________________________________________________________
 STATUS
+
+Version 0.8: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+The same plugin as 0.7; nothing else changed.
 
 Version 0.7: Genasys Protect zones, under a data license between Genasys and
 TAKWERX. Genasys is the first source for California and Oregon, with the state
@@ -121,7 +125,7 @@ PORTS REQUIRED
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-  Android device supported by ATAK-CIV 5.6, 5.7 or 5.8, with internet access
+  Android device supported by ATAK-CIV 5.6, 5.7, 5.8 or 5.9, with internet access
   for the sources that are on. Storage is a few megabytes per source.
 
 _________________________________________________________________
