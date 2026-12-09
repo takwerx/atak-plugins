@@ -1,10 +1,11 @@
 ATAK Plugin — PLSS Grid
 
-**Download PLSS Grid 0.8** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download PLSS Grid 0.9** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/plss-grid/releases/download/v0.8/ATAK-Plugin-PLSS-0.8--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/plss-grid/releases/download/v0.8/ATAK-Plugin-PLSS-0.8--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/plss-grid/releases/download/v0.8/ATAK-Plugin-PLSS-0.8--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/plss-grid/releases/download/v0.9/ATAK-Plugin-PLSS-0.9--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/plss-grid/releases/download/v0.9/ATAK-Plugin-PLSS-0.9--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/plss-grid/releases/download/v0.9/ATAK-Plugin-PLSS-0.9--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/plss-grid/releases/download/v0.9/ATAK-Plugin-PLSS-0.9--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/plss-grid/releases
 
@@ -45,6 +46,9 @@ source submission zip).
 
 _________________________________________________________________
 STATUS
+
+Version 0.9: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+The same plugin as 0.8; nothing else changed.
 
 Version 0.8: the pack checksum is taken from the finished file on disk, an
 empty download is refused instead of hashed, and the hash is finalized with
@@ -95,7 +99,7 @@ PORTS REQUIRED
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-  Android device supported by ATAK-CIV 5.6, 5.7 or 5.8.
+  Android device supported by ATAK-CIV 5.6, 5.7, 5.8 or 5.9.
   Storage for the data packs the operator installs. Packs are per state and
   range from about 6 MB to 124 MB; a typical western operating area of three or
   four states is under 100 MB.
