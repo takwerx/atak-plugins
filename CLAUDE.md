@@ -82,7 +82,20 @@ The rules:
 
 ## Release wave — every plugin from one session, one yes
 
-A new ATAK version means every plugin needs a release at once. That is a
+**A new ATAK version does not mean a new version of every plugin.** A plugin
+whose code does not change gets one build for the new target at the version
+it already shipped (`check-version-code.sh <Plugin> --target <atak>`, then
+`submission-zip.sh`): one tak.gov submission, no new version, nothing for the
+older targets. On 2026-12-14 the ATAK 5.9 wave bumped all 21 plugins anyway,
+15 of them with no change, and one retired (UAS Flight Plan). It sent 60
+submissions to tak.gov's shared pipeline where 20 were needed. The operator:
+*"we just flooded their entire pipeline uneccessarilY ... make sure this
+never happens again"*. Three guards hold it now: `wave.sh plan` fails a
+version-only bump and a plugin in `scripts/retired-plugins.txt`;
+`submission-zip.sh` refuses a retired plugin; and every tak.gov question
+states the submission count and its reason before any upload.
+
+A plugin that did change, for many plugins at once, is a
 **wave**: one branch per plugin on origin, `<prefix><plugin>-v<version>`
 (e.g. `claude/issue-1963-fobs-v0.8`), each with its zips built. A wave is
 shipped from **one** session in the **main checkout**, never from the plugin

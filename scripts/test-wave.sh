@@ -42,6 +42,7 @@ commit() { gr add -A && gr commit -q -m "$1"; }
 mkdir -p "$R/scripts"
 cp "$SCRIPT" "$R/scripts/wave.sh"
 cp "$HERE/env.sh" "$R/scripts/env.sh"
+printf '# test list\nOldie folded into Beta\n' > "$R/scripts/retired-plugins.txt"
 for s in publish-scrub check-download-links check-version-code sync-public-repo; do
     printf '#!/usr/bin/env bash\nexit 0\n' > "$R/scripts/$s.sh"
 done
@@ -50,7 +51,7 @@ printf '#!/usr/bin/env bash\n[ "$1" != Beta ]\n' > "$R/scripts/check-firstnet.sh
 printf '#!/usr/bin/env bash\nexit 0\n' > "$R/scripts/worktree.sh"
 chmod +x "$R"/scripts/*.sh
 echo one > "$R/scripts/tool.txt"
-for p in Beta Gamma Zulu; do plugin "$p" 0.1; done
+for p in Beta Gamma Oldie Zulu; do plugin "$p" 0.1; done
 commit "main"
 gr push -q origin main
 
@@ -63,7 +64,7 @@ gr checkout -q -b w/x-zulu-v0.2
 plugin Zulu 0.2; commit "Zulu 0.2"
 gr checkout -q w/x-base
 gr checkout -q -b w/x-beta-v0.2
-plugin Beta 0.2; commit "Beta 0.2"
+plugin Beta 0.2; echo code > "$R/plugins/Beta/app/code.txt"; commit "Beta 0.2"
 echo note > "$R/plugins/Beta/notes.txt"; commit "WIP notes"
 gr push -q origin w/x-base w/x-zulu-v0.2 w/x-beta-v0.2
 
@@ -87,6 +88,7 @@ has "Beta ships second" "$out" "2   Beta"
 has "stage needs-zips" "$out" "needs-zips"
 has "targets come from the README" "$out" "5.8.0 5.9.0"
 has "dry run is clean" "$out" "2 merges in this order are clean"
+has "the tak.gov count is printed" "$out" "tak.gov: 4 submission(s) for 2 plugin(s)"
 
 echo "zips and signing"
 for a in 5.8.0 5.9.0; do mkzip Zulu 0.2 $a; mkzip Beta 0.2 $a; done
@@ -159,7 +161,7 @@ has "the plugin outside the wave is named" "$out" "changes plugins/Gamma, which 
 gr checkout -q -b w/c-beta-v0.2 origin/w/x-beta-v0.2
 echo beta > "$R/scripts/tool.txt"; commit "Beta tool"
 gr checkout -q -b w/c-gamma-v0.2 origin/main
-plugin Gamma 0.2; echo gamma > "$R/scripts/tool.txt"; commit "Gamma tool"
+plugin Gamma 0.2; echo code > "$R/plugins/Gamma/app/code.txt"; echo gamma > "$R/scripts/tool.txt"; commit "Gamma tool"
 gr push -q origin w/c-beta-v0.2 w/c-gamma-v0.2
 out="$(wave plan w/c-)"; rc=$?
 rc_is "plan fails on a merge conflict" "$rc" 1
@@ -171,6 +173,19 @@ gr push -q origin main
 out="$(wave plan w/x-)"; rc=$?
 rc_is "plan fails when main changed the plugin after the cut" "$rc" 1
 has "the stale branch is named" "$out" "Beta: after its merge, plugins/Beta on main is not the branch's"
+# A version bump with nothing else inside the APK (ops #1963: 15 of 21 plugins).
+gr checkout -q -b w/b-gamma-v0.2 origin/main
+plugin Gamma 0.2; echo doc > "$R/plugins/Gamma/notes.txt"; commit "Gamma 0.2: version only"
+gr checkout -q -b w/r-oldie-v0.2 origin/main
+plugin Oldie 0.2; echo code > "$R/plugins/Oldie/app/code.txt"; commit "Oldie 0.2"
+gr push -q origin w/b-gamma-v0.2 w/r-oldie-v0.2
+out="$(wave plan w/b-)"; rc=$?
+rc_is "plan fails on a version bump with no change inside the APK" "$rc" 1
+has "the bump-only branch is named with its shipped version" "$out" "only the version changes inside the APK (0.1 -> 0.2)"
+has "it says to build the target at the shipped version" "$out" "build the target at 0.1"
+out="$(wave plan w/r-)"; rc=$?
+rc_is "plan fails on a retired plugin" "$rc" 1
+has "the retired plugin is named with its note" "$out" "Oldie is retired (folded into Beta)"
 out="$(wave plan)"; rc=$?
 rc_is "no prefix is a usage error" "$rc" 2
 

@@ -15,6 +15,16 @@
 # whose version is already on origin/main is shipped and is left out, so a wave
 # can stop and go on later. plan, zips, apks and preflight exit 1 on a finding.
 #
+# The plan refuses two kinds of branch outright (ops #1963, 2026-12-14: 84
+# tak.gov builds went up where 21 were needed, and four of them were for a
+# retired plugin):
+#   - a version bump with nothing else inside the APK. A new ATAK target is a
+#     build of the version already shipped (submission-zip.sh with
+#     check-version-code.sh --target), never a new version for every target.
+#   - a plugin listed in scripts/retired-plugins.txt.
+# It also prints how many tak.gov submissions the wave is, so the count is
+# seen before anything is uploaded.
+#
 # Nothing here merges, tags or pushes. The execute steps stay commands Claude
 # runs one by one, so git-guard, release-links-guard and ship-close-guard see
 # each of them exactly as in a one-plugin /release.
@@ -50,6 +60,23 @@ targets_of() { # <ref> <Plugin> <version> -> the ATAK targets the README links, 
 mtime() { date -r "$1" +%s; }
 zip_of()    { printf '%s/%s-%s-%s.zip' "$ATAK_DIST" "$1" "$2" "$3"; }
 signed_of() { printf '%s/signed/ATAK-Plugin-%s-%s--%s-civ-release.apk' "$ATAK_DIST" "$1" "$2" "$3"; }
+RETIRED_FILE="$ROOT/scripts/retired-plugins.txt"
+retired_note() { # <Plugin> -> the note on its line in retired-plugins.txt, or nothing
+    [ -f "$RETIRED_FILE" ] || return 0
+    awk -v p="$1" '!/^#/ && $1 == p { $1 = ""; sub(/^ +/, ""); print; exit }' "$RETIRED_FILE"
+}
+APK_PATHS="app gradle gradlew build.gradle settings.gradle gradle.properties template.local.properties"
+apk_change() { # <branch> <Plugin> -> exit 0 when the branch changes something inside the APK
+               # other than the PLUGIN_VERSION / ATAK_VERSION lines
+    local b="$1" plug="$2" t paths=() f
+    for t in $APK_PATHS; do paths+=("plugins/$plug/$t"); done
+    for f in $(g diff --name-only "$MAIN_REF...origin/$b" -- "${paths[@]}"); do
+        [ "$f" = "plugins/$plug/app/build.gradle" ] || return 0
+        g diff -U0 "$MAIN_REF...origin/$b" -- "$f" | grep -E '^[+-]' | grep -vE '^(\+\+\+|---) ' \
+            | grep -vqE '^[+-][[:space:]]*ext\.(PLUGIN_VERSION|ATAK_VERSION)[[:space:]]*=' && return 0
+    done
+    return 1
+}
 
 # --- load the wave: B (branch), P (plugin), V (version), T (targets), in ship order
 B=(); P=(); V=(); T=(); SKIPPED=(); SHIPPED=()
@@ -82,6 +109,14 @@ load() {
         if [ "$main_ver" = "$ver" ]; then
             SHIPPED+=("$plug $ver"); continue
         fi
+        local note; note="$(retired_note "$plug")"
+        if [ -n "$note" ]; then
+            finding "$b: $plug is retired ($note); it ships in no wave. Delete the branch"; continue
+        fi
+        if ! apk_change "$b" "$plug"; then
+            finding "$b: only the version changes inside the APK ($main_ver -> $ver). A new ATAK target needs no new version: build the target at $main_ver (check-version-code.sh $plug --target <atak>) and delete this branch"
+            continue
+        fi
         cb+=("$b"); cp+=("$plug"); cv+=("$ver")
     done
     [ "${#cb[@]}" -gt 0 ] || { echo "wave: no unshipped <plugin>-v<version> branch under origin/$PREFIX"; return 0; }
@@ -112,7 +147,6 @@ load() {
     done
 }
 
-APK_PATHS="app gradle gradlew build.gradle settings.gradle gradle.properties template.local.properties"
 stage_of() { # <i> -> one word or two for the table; sets ZIPS SIGNED
     local i="$1" t n=0 z=0 s=0 newest stale=0 paths=()
     for t in $APK_PATHS; do paths+=("plugins/${P[$i]}/$t"); done
@@ -179,6 +213,11 @@ cmd_plan() {
             zips-stale) finding "${P[$i]} ${V[$i]}: a zip is older than the last change inside the APK; rebuild the zips" ;;
         esac
     done
+    local subs=0 t
+    for i in "${!B[@]}"; do
+        for t in ${T[$i]}; do [ -f "$(signed_of "${P[$i]}" "${V[$i]}" "$t")" ] || subs=$((subs + 1)); done
+    done
+    echo "  tak.gov: $subs submission(s) for $n plugin(s) still to sign. Say this number to the operator before any upload."
     dry_run
     [ -n "${DRY_OK:-}" ] && [ "$FINDINGS" = 0 ] && echo "  merge dry run: $n merges in this order are clean, and each plugin's files on main = its branch"
     if [ "$FINDINGS" = 0 ]; then echo "wave plan: PASS ($n plugins)"; return 0; fi
