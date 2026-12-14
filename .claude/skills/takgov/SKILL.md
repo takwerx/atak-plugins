@@ -17,8 +17,18 @@ the operator this and nothing more (operator's words, 2026-12-04: *"make sure
 you are logged in to tak.gov under takwerx, when you are say so and I will do
 the rest"*):
 
-> The <Plugin> <version> zips are ready. Make sure you are logged in to
-> tak.gov as **takwerx**, then tell me, and I will do the rest.
+> The <Plugin> <version> zips are ready: **<N> tak.gov submissions**
+> (<one line: why each target needs a build, e.g. "4 targets: the track fix
+> changes the APK">). Make sure you are logged in to tak.gov as **takwerx**,
+> then tell me, and I will do the rest.
+
+The count and its reason come first, every time. tak.gov's pipeline is shared:
+on 2026-12-14 a wave sent 60 submissions where 20 were needed (15 plugins
+bumped a version only to add ATAK 5.9, and 4 builds were for a retired plugin),
+and the operator saw the number only after the upload. A target that only
+needs adding is one build at the version already shipped, never a new version
+for every target. If the count is larger than the plugins that changed times
+their targets, stop and say why before asking.
 
 Do not ask anything else, do not list steps, and do not ask which zips. When
 the operator says they are logged in, do steps 3 to 6 without another

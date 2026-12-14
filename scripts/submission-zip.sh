@@ -27,6 +27,12 @@ DO_BUILD=1
 
 [ -n "$NAME" ] || { echo "usage: $0 <PluginName> [--no-build]" >&2; exit 1; }
 
+# A retired plugin ships nowhere, so it gets no tak.gov build (ops #1963:
+# four UAS Flight Plan builds went up after it had been folded into AirAware).
+RETIRED="$(awk -v p="$NAME" '!/^#/ && $1 == p { $1 = ""; sub(/^ +/, ""); print; exit }' \
+    "$REPO_ROOT/scripts/retired-plugins.txt" 2>/dev/null)"
+[ -z "$RETIRED" ] || { echo "error: $NAME is retired ($RETIRED); not zipping it" >&2; exit 1; }
+
 PARENT="$REPO_ROOT/plugins"
 PROJECT="$PARENT/$NAME"
 # One place for every checkout's zips: there is a worktree per plugin, and a

@@ -108,9 +108,17 @@ Skip this step when every plugin is `signed`. Otherwise follow
 - **Which zips** (its step 2): exactly the list from
   `./scripts/wave.sh zips <prefix>`. It leaves out every target already
   signed and exits 1 if a zip is missing.
-- **One question** (its step 1), for the whole wave:
-  > The <N> plugins' zips (<M> zips) are ready. Make sure you are logged in
-  > to tak.gov as **takwerx**, then tell me, and I will do the rest.
+- **One question** (its step 1), for the whole wave, with the count from
+  `wave.sh plan` ("tak.gov: <M> submission(s)") and its reason:
+  > The <N> plugins' zips are ready: **<M> tak.gov submissions** (<why each
+  > plugin needs a new version>). Make sure you are logged in to tak.gov as
+  > **takwerx**, then tell me, and I will do the rest.
+- **A new ATAK target alone is not a wave.** `wave.sh plan` fails a branch
+  whose only change inside the APK is the version, and a retired plugin
+  (`scripts/retired-plugins.txt`). Build the new target at the version already
+  shipped (`check-version-code.sh <Plugin> --target <atak>`, then
+  `submission-zip.sh`), one zip per plugin. The ATAK 5.9 wave bumped 15
+  plugins that had not changed and sent 60 submissions where 20 were needed.
 - **Upload** (its step 4): choose as many zips at a time as the page takes,
   until every zip in the list is up. Read the file names back before each
   Submit.
