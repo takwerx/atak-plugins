@@ -13,7 +13,7 @@ shared `…-base`) are listed and left alone.
 
 `scripts/wave.sh` is the read-only part: the plan, the zip list, the APK list
 and the scripted pre-flight. It never merges, tags or pushes. The execute
-steps (step 5) stay separate commands, so `git-guard`, `release-links-guard`
+steps (step 6) stay separate commands, so `git-guard`, `release-links-guard`
 and `ship-close-guard` check each one exactly as in a one-plugin `/release`.
 Every rule of `.claude/skills/release/SKILL.md` and
 `.claude/skills/takgov/SKILL.md` applies; this file says only what is
@@ -54,10 +54,53 @@ follow in name order.
 | `needs-zips` | build them with `submission-zip.sh` on the branch |
 | `zips-stale` | a zip is older than the last change inside the APK: rebuild it |
 | `no-targets` | the README links no download for this version: fix the README |
-| `to-tak.gov`, `part-signed` | step 1 |
-| `signed` | step 2 |
+| `to-tak.gov`, `part-signed` | step 1, then step 2 |
+| `signed` | step 3 |
 
-## Step 1: tak.gov, every zip at once
+## Step 1: The operator's phone, before tak.gov (HARD STOP)
+
+Nothing goes to tak.gov until the operator has seen the new builds work on
+their own phone. Skip this step only when every plugin is `signed` (it was
+done before that tak.gov round).
+
+The phone is the operator's dev phone on the **new** ATAK version, running
+the SDK's development ATAK (signer `4f0df9aa`, `DEBUGGABLE`; CLAUDE.md,
+"A tak.gov-signed APK cannot load on the SDK's development ATAK"). Check
+that with `adb shell dumpsys package com.atakmap.app.civ` before installing.
+If no such phone is plugged in, ask for it and wait.
+
+Which plugins: the first plugin in the plan's order, every plugin whose
+branch changes code beyond the version and the rebuild (the plan's first
+plugin carried one in the ATAK 5.9 wave: FOBS 0.8's track crash fix), and
+two more the operator picks. Ask for the two picks in the same message as
+the phone.
+
+Build each one from **its new-ATAK submission zip**, the file tak.gov will
+build, so the phone runs what is sent:
+
+```bash
+source scripts/env.sh
+d="$(mktemp -d)"; unzip -q "$ATAK_DIST/<Plugin>-<version>-<atak>.zip" -d "$d"
+scripts/local-properties.sh "$d/<Plugin>"    # picks the SDK the zip targets
+(cd "$d/<Plugin>" && ./gradlew -q assembleCivRelease)
+adb install -r "$d"/<Plugin>/app/build/outputs/apk/civ/release/*.apk
+```
+
+`INSTALL_FAILED_VERSION_DOWNGRADE` or a signature mismatch: uninstall the
+plugin first (CLAUDE.md). For each plugin: it loads, its pane opens, the
+changed feature works (FOBS: draw a track, ATAK must stay open), and
+`adb logcat -d | grep -E "FATAL|AndroidRuntime"` is empty. Write one line per
+plugin.
+
+Then stop and say: "These work on your phone. Say **go** to send the zips
+to tak.gov." Only "go" goes on to step 2. Anything else stops the wave.
+
+A plugin that fails here **leaves the wave** before tak.gov. Say which and
+why; its fix goes on its branch with new zips, and it ships later with
+`/release`. If it is the plan's first plugin, or a plugin that stays in
+needs its files, stop the wave and report.
+
+## Step 2: tak.gov, every zip at once
 
 Skip this step when every plugin is `signed`. Otherwise follow
 `.claude/skills/takgov/SKILL.md` with these differences:
@@ -77,9 +120,9 @@ Skip this step when every plugin is `signed`. Otherwise follow
   `./scripts/takgov-intake.sh` at the end, or one per batch of emails.
 
 Then run the plan again: every plugin must be `signed`. A target that
-tak.gov failed is a finding for that plugin, not for the wave; see step 2.
+tak.gov failed is a finding for that plugin, not for the wave; see step 3.
 
-## Step 2: Phones, one target at a time
+## Step 3: Official phones, signed builds, one target at a time
 
 Find the phones once, as `/takgov` step 7 says (official ATAK, signer
 `267937e8`, no `DEBUGGABLE`). Ask only for the targets that are missing, in
@@ -100,7 +143,7 @@ plugin and why, and go on with the rest. If a plugin that stays in needs the
 failed one's files (the plan put the failed one first for that reason),
 stop the wave and report.
 
-## Step 3: The pre-flight, all branches
+## Step 4: The pre-flight, all branches
 
 ```bash
 ./scripts/wave.sh preflight <prefix>
@@ -128,10 +171,10 @@ Then the pre-flight steps a script cannot do, once for the wave:
   changes vendored code needs a new one.
 - **Manual pictures (step 12):** say which plugins changed a screen.
 - **Release notes:** write each plugin's product-only GitHub Release body
-  (/release step 3.4) to `<Plugin>.md` in that logs folder now, so step 5
+  (/release step 3.4) to `<Plugin>.md` in that logs folder now, so step 6
   does not stop for them.
 
-## Step 4: The ship prompt (HARD STOP, once)
+## Step 5: The ship prompt (HARD STOP, once)
 
 Show one table: `# | plugin | version | branch tip | targets | phones |
 pre-flight`, then the issues, the commit-scan hits and the security
@@ -150,7 +193,7 @@ Options: "Ship all N" / "Abort". Anything else stops. The yes covers the
 plugins in the table and nothing else. A plugin that leaves the wave after
 the yes is not replaced.
 
-## Step 5: Execute, one plugin at a time, in plan order
+## Step 6: Execute, one plugin at a time, in plan order
 
 For each plugin: /release step 2, steps 3.1 to 3.5, and step 4, with these
 differences only.
@@ -178,11 +221,11 @@ for that plugin, and report which plugins shipped and which did not. Do not
 go on with a failed plugin behind you. After the fix, the same request starts
 again from the first plugin not on main (step 0 leaves the shipped ones out).
 
-## Step 6: Notes and report
+## Step 7: Notes and report
 
 One note for the wave, `../atak-plugins-notes/docs/RELEASE-WAVE-<YYYY-MM-DD>.md`:
 per plugin the merge commit, tag, release URL, signed-APK digests and the
-phone lines from step 2; then the plugins that left the wave and why. Commit
+phone lines from steps 1 and 3; then the plugins that left the wave and why. Commit
 and push the notes repo (add the file by name).
 
 Report to the operator, short: N shipped, the depot catalog line for each

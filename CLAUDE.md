@@ -92,9 +92,10 @@ updates i need an easy way to update all my plugins"*).
 
 When the operator says "ship the wave <prefix>", "release all the plugins" or
 "update all my plugins", follow **`scripts/wave.md`** from its first step:
-tak.gov for every zip, the phones, the /release pre-flight on every branch,
-**one** ship prompt, then the /release execute steps per plugin, in the order
-`./scripts/wave.sh plan <prefix>` prints. The one yes to that prompt is the
+the operator's own phone first (nothing goes to tak.gov before their
+**go**), tak.gov for every zip, the official phones, the /release pre-flight
+on every branch, **one** ship prompt, then the /release execute steps per
+plugin, in the order `./scripts/wave.sh plan <prefix>` prints. The one yes to that prompt is the
 /release authorization for every plugin it lists, and for nothing else.
 
 ## One public repo per plugin; this monorepo is where they are built
