@@ -241,6 +241,13 @@ differences only.
    new link goes public only when its APK is there), `check-download-links.sh
    <Plugin> --live` and `check-depot-catalog.sh <Plugin> --refresh`. Only the
    operator's session runs the upload, after the phone check of step 3.
+   The hooks check it: git-guard needs the /release yes for `gh release
+   upload`/`edit`/`delete`, release-links-guard runs the link and version-code
+   checks on an upload and refuses an edit or delete of a plugin release
+   (`scripts/hook-patch-1963.diff`, tested by `scripts/test-release-hooks.sh`).
+   Before the first `+target` upload, `git diff --quiet HEAD -- .claude/hooks`
+   must be clean and `git apply --reverse --check scripts/hook-patch-1963.diff`
+   must pass (the patch is committed).
 4. **Re-lock:** `rm -f "$CLAUDE_PROJECT_DIR"/.claude/.ship-authorized`.
 5. **Skip /release step 3.7** (fast-forward the branch): a wave branch is
    not in a worktree. Each plugin's worktree takes the new main in when its
