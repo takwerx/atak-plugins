@@ -90,10 +90,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - run: bash scripts/test-wave.sh
       - run: bash scripts/test-ci-load-smoke.sh
       - run: bash scripts/test-ci-static-check.sh
       - run: bash scripts/test-ci-cloudtak-plugin-check.sh
-      - run: bash scripts/test-wave.sh
 
   # One build per touched plugin, one at a time, on the Studio.
   build:
