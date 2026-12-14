@@ -80,6 +80,23 @@ The rules:
 - **In the notes repo, add files by name.** `git add -A` there sweeps up
   another session's half-written handoff; `git pull --rebase` before a push.
 
+## Release wave — every plugin from one session, one yes
+
+A new ATAK version means every plugin needs a release at once. That is a
+**wave**: one branch per plugin on origin, `<prefix><plugin>-v<version>`
+(e.g. `claude/issue-1963-fobs-v0.8`), each with its zips built. A wave is
+shipped from **one** session in the **main checkout**, never from the plugin
+worktrees (operator, 2026-12-14: *"i dont have to go to each folder and have
+it run it? which folder do i start in"*, and *"think about the next time atak
+updates i need an easy way to update all my plugins"*).
+
+When the operator says "ship the wave <prefix>", "release all the plugins" or
+"update all my plugins", follow **`scripts/wave.md`** from its first step:
+tak.gov for every zip, the phones, the /release pre-flight on every branch,
+**one** ship prompt, then the /release execute steps per plugin, in the order
+`./scripts/wave.sh plan <prefix>` prints. The one yes to that prompt is the
+/release authorization for every plugin it lists, and for nothing else.
+
 ## One public repo per plugin; this monorepo is where they are built
 
 Users get a plugin from **its own public repository** — `takwerx/plss-grid` for
