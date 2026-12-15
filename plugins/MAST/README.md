@@ -1,10 +1,11 @@
 ATAK Plugin — MAST
 
-**Download MAST 0.1** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download MAST 0.2** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/mast/releases/download/v0.1/ATAK-Plugin-MAST-0.1--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/mast/releases/download/v0.1/ATAK-Plugin-MAST-0.1--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/mast/releases/download/v0.1/ATAK-Plugin-MAST-0.1--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/mast/releases/download/v0.2/ATAK-Plugin-MAST-0.2--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/mast/releases/download/v0.2/ATAK-Plugin-MAST-0.2--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/mast/releases/download/v0.2/ATAK-Plugin-MAST-0.2--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/mast/releases/download/v0.2/ATAK-Plugin-MAST-0.2--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/mast/releases
 
@@ -37,6 +38,9 @@ arranges them.
 _________________________________________________________________
 STATUS
 
+Version 0.2: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+The same plugin as 0.1; nothing else changed.
+
 Version 0.1, first release. Built for ATAK-CIV 5.6, 5.7 and 5.8; tested on 5.8.
 
 _________________________________________________________________
@@ -55,7 +59,7 @@ CoT and contacts no server.
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-An Android device running ATAK-CIV 5.6, 5.7 or 5.8. The plugins a mission page
+An Android device running ATAK-CIV 5.6, 5.7, 5.8 or 5.9. The plugins a mission page
 lists are installed separately; a missing one shows as a faded "Not installed"
 tile that points at the TAKwerx Market.
 
