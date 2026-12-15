@@ -4,7 +4,6 @@
 
 **Download Atmosphere 0.28** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.6.0-civ-release.apk
 - **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.7.0-civ-release.apk
 - **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.8.0-civ-release.apk
 - **ATAK-CIV 5.9:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.9.0-civ-release.apk
@@ -37,7 +36,7 @@ Fire Weather Zones page lists them.
 
 ## 1. Before you start
 
-- Published builds exist for **ATAK-CIV 5.6, 5.7 and 5.8**. Install the one that
+- Published builds exist for **ATAK-CIV 5.7, 5.8 and 5.9**. Install the one that
   matches your ATAK exactly; a build for another version will not load.
 - The phone needs a network path to the weather services; each map layer names
   its server when it first asks to be allowed. A reading that has been fetched stays

@@ -1,10 +1,11 @@
 ATAK Plugin — TAKwerx Market
 
-**Download TAKwerx Market 1.12** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download TAKwerx Market 1.13** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/takwerx-market/releases/download/v1.12/ATAK-Plugin-TakwerxMarket-1.12--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/takwerx-market/releases/download/v1.12/ATAK-Plugin-TakwerxMarket-1.12--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/takwerx-market/releases/download/v1.12/ATAK-Plugin-TakwerxMarket-1.12--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/takwerx-market/releases/download/v1.13/ATAK-Plugin-TakwerxMarket-1.13--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/takwerx-market/releases/download/v1.13/ATAK-Plugin-TakwerxMarket-1.13--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/takwerx-market/releases/download/v1.13/ATAK-Plugin-TakwerxMarket-1.13--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/takwerx-market/releases/download/v1.13/ATAK-Plugin-TakwerxMarket-1.13--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/takwerx-market/releases
 
@@ -26,7 +27,10 @@ Capabilities:
     hosted tree is also readable by ATAK's built-in Update Server setting.
   - Offers only what matches the running ATAK. A plugin built for a different
     ATAK release is listed and grayed with the release it was built for, rather
-    than hidden, so the list never silently omits things.
+    than hidden, so the list never silently omits things. One exception: a build
+    the catalog's proof list (`proven.inf`, from `community/proven.json`) names
+    by package, version and SHA-256 was checked on the running ATAK, and is
+    offered as "checked on this ATAK".
   - Per plugin: install, update, load, unload and uninstall, the same set of
     actions ATAK's own package manager offers.
   - Shows whether an installed plugin is currently loaded into ATAK, which is
@@ -57,6 +61,10 @@ links at https://takwerx.github.io/takwerx-market/ (rebuilt from the live catalo
 
 _________________________________________________________________
 STATUS
+
+Version 1.13: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+It also carries the community-build check (market PR 29): a community plugin build
+that we tested on the running ATAK is offered there as "checked on this ATAK".
 
 Version 1.12: the words on an old market pane stay true. 1.11 cleared the old
 pane down to one line, but when the market was reinstalled from outside the
@@ -162,10 +170,11 @@ not; and the Tool Preferences summary spells the name the same way as the rest.
 
 0.8 closes the case the plugin exists for and 0.7 got wrong. After an ATAK
 upgrade, say 5.7 to 5.8, every plugin on the device is still installed but was
-built for the old release; ATAK marks them incompatible and they never load.
+built for the old release. They often keep loading, but one can stop working
+when ATAK removes something it calls.
 0.7 compared version numbers only, so PLSS 0.5 built for 5.7 matched the
 catalog's 0.5 built for 5.8 and the row went green over a plugin that would
-never load again. The market now also reads the ATAK target the installed APK
+never be right for this ATAK. The market now also reads the ATAK target the installed APK
 declares, and a build for another ATAK is offered the build for this one:
 "1.1 · built for 5.7.0.CIV → 5.8.0.CIV", counted on the badge, replaced in
 place. Verified on ATAK-CIV 5.8.0.3 with a tak.gov 5.7 build of Cam Depot
@@ -280,7 +289,7 @@ PORTS REQUIRED
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-  Android device supported by ATAK-CIV 5.6, 5.7 or 5.8.
+  Android device supported by ATAK-CIV 5.6, 5.7, 5.8 or 5.9.
   A network connection when browsing or installing. Downloads are the size of
   the plugin being installed, typically 2 to 7 MB.
 

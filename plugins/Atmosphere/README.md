@@ -2,7 +2,6 @@ ATAK Plugin — Atmosphere
 
 **Download Atmosphere 0.28** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.6.0-civ-release.apk
 - **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.7.0-civ-release.apk
 - **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.8.0-civ-release.apk
 - **ATAK-CIV 5.9:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.9.0-civ-release.apk
@@ -117,7 +116,7 @@ Capabilities:
 _________________________________________________________________
 STATUS
 
-Version 0.28, for ATAK-CIV 5.6, 5.7, 5.8 and now 5.9: the plate boundary
+Version 0.28, for ATAK-CIV 5.7, 5.8 and 5.9: the plate boundary
 collision zones (wide mountain belts such as Tibet) draw as a dashed outline by
 default, so the ground inside stays readable. A Collision zones button under
 Plate boundaries cycles Dashed, Off and Filled, and the choice is saved. After
@@ -305,7 +304,7 @@ PORTS REQUIRED
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-  Android device supported by ATAK-CIV 5.6, 5.7, 5.8 or 5.9. Network connectivity
+  Android device supported by ATAK-CIV 5.7, 5.8 or 5.9. Network connectivity
   to fetch readings; fetched readings stay readable offline with their age
   shown.
 

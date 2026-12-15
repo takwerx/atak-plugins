@@ -1,10 +1,11 @@
 ATAK Plugin — FireCast
 
-**Download FireCast 0.6** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download FireCast 0.7** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/firecast/releases/download/v0.6/ATAK-Plugin-FireCast-0.6--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/firecast/releases/download/v0.6/ATAK-Plugin-FireCast-0.6--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/firecast/releases/download/v0.6/ATAK-Plugin-FireCast-0.6--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/firecast/releases/download/v0.7/ATAK-Plugin-FireCast-0.7--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/firecast/releases/download/v0.7/ATAK-Plugin-FireCast-0.7--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/firecast/releases/download/v0.7/ATAK-Plugin-FireCast-0.7--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/firecast/releases/download/v0.7/ATAK-Plugin-FireCast-0.7--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/firecast/releases
 
@@ -142,6 +143,9 @@ empty ground, that a hot pixel is a wildfire rather than a flare or a solar farm
 _________________________________________________________________
 STATUS
 
+Version 0.7: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+The same plugin as 0.6; nothing else changed.
+
 0.6, built and signed by tak.gov for ATAK-CIV 5.6, 5.7 and 5.8. 0.6 names the
 weather the model uses on the Conditions choices (your own observation, a
 Kestrel, or a station). Heat detections, a fire spread model that runs on the device, and other
@@ -181,7 +185,7 @@ position is sent only as part of a request to the services above.
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-An Android device running ATAK-CIV 5.6, 5.7 or 5.8, with a network connection to
+An Android device running ATAK-CIV 5.6, 5.7, 5.8 or 5.9, with a network connection to
 fetch detections and run the model. The last set fetched is kept on the device and redraws without
 one, with its age on the pane.
 
