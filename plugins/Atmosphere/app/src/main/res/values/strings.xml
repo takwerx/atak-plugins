@@ -169,6 +169,9 @@
     <string name="plates_heading">Context</string>
     <string name="plates_on">Plate boundaries ON</string>
     <string name="plates_off">Plate boundaries OFF</string>
+    <string name="plates_zones_filled">Collision zones: FILLED</string>
+    <string name="plates_zones_dashed">Collision zones: DASHED</string>
+    <string name="plates_zones_off">Collision zones: OFF</string>
     <string name="credit_plates">Plate boundaries: PB2002 model (Peter Bird, 2003), GeoJSON by fraxen/tectonicplates (ODC-By 1.0)</string>
     <string name="fuel_on">Fuel Moisture ON</string>
     <string name="fuel_off">Fuel Moisture OFF</string>
