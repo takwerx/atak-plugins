@@ -1,10 +1,11 @@
 ATAK Plugin — Signal DF
 
-**Download Signal DF 0.3** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Signal DF 0.4** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/signal-df/releases/download/v0.3/ATAK-Plugin-SignalDF-0.3--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/signal-df/releases/download/v0.3/ATAK-Plugin-SignalDF-0.3--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/signal-df/releases/download/v0.3/ATAK-Plugin-SignalDF-0.3--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/signal-df/releases/download/v0.4/ATAK-Plugin-SignalDF-0.4--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/signal-df/releases/download/v0.4/ATAK-Plugin-SignalDF-0.4--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/signal-df/releases/download/v0.4/ATAK-Plugin-SignalDF-0.4--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/signal-df/releases/download/v0.4/ATAK-Plugin-SignalDF-0.4--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/signal-df/releases
 
@@ -58,9 +59,12 @@ between several operators so one crew's receivers all contribute to one fix.
 _________________________________________________________________
 STATUS
 
+Version 0.4: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+The same plugin as 0.3; nothing else changed.
+
 Version 0.3 — beta, for field use and feedback.
 
-Runs on ATAK-CIV 5.6, 5.7 and 5.8.
+Runs on ATAK-CIV 5.6, 5.7, 5.8 and 5.9.
 
 Verified against a KrakenSDR running `krakensdr_doa` 1.8.1: the plugin finds an
 available feed by itself, falls back when the preferred one is absent, reads
