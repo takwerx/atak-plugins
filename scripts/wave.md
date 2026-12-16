@@ -113,12 +113,19 @@ Skip this step when every plugin is `signed`. Otherwise follow
   > The <N> plugins' zips are ready: **<M> tak.gov submissions** (<why each
   > plugin needs a new version>). Make sure you are logged in to tak.gov as
   > **takwerx**, then tell me, and I will do the rest.
-- **A new ATAK target alone is not a wave.** `wave.sh plan` fails a branch
-  whose only change inside the APK is the version, and a retired plugin
+- **A new ATAK target alone is not a new version.** `wave.sh plan` fails a
+  branch whose only change inside the APK is the version, and a retired plugin
   (`scripts/retired-plugins.txt`). Build the new target at the version already
   shipped (`check-version-code.sh <Plugin> --target <atak>`, then
   `submission-zip.sh`), one zip per plugin. The ATAK 5.9 wave bumped 15
   plugins that had not changed and sent 60 submissions where 20 were needed.
+- **`+target`: a new ATAK target in a wave.** Cut the branch from main at the
+  version already shipped (`<prefix><plugin>-v<that version>`) and add only the
+  README link for the new target. `wave.sh plan` lists it with kind `+target`
+  and with the new target only: one zip, not one per target. A `+target` branch
+  that changes code inside the APK is a finding (a code change is a new
+  version). Under the count, the plan prints one line of why per zip; read
+  them to the operator with the count.
 - **Upload** (its step 4): choose as many zips at a time as the page takes,
   until every zip in the list is up. Read the file names back before each
   Submit.
@@ -162,6 +169,10 @@ worktree only it uses (`~/GitHub/atak-plugins-wave`, detached) checks out each
 branch and runs /release pre-flight steps 4, 10, 11, 13 and 14
 (`publish-scrub`, `check-download-links`, `check-version-code --signed --live`,
 `sync-public-repo`, `check-firstnet`) and counts the step 9 commit-scan hits.
+For a `+target` plugin the version-code check is `--signed --live
+--adds-target`: the release `v<version>` must already be live, and no release
+may be newer. On PASS it prints the `gh release upload` line for each
+`+target` plugin, for step 6. It runs nothing on GitHub.
 One row per plugin; logs in the folder its last line names (`$TMPDIR/wave-<prefix with / as ->/`). A FAIL is fixed on that
 plugin's branch, never in the check. A fix that changes the APK means new
 zips and a new tak.gov round for that plugin. A `sync-public-repo` FAIL is
@@ -197,6 +208,9 @@ citations. Then ask via AskUserQuestion:
 >
 > **Ship all N?**
 
+For a `+target` plugin, say in its row: no new tag and no new release; its
+new APKs go into the live release `v<version>` (step 6).
+
 Options: "Ship all N" / "Abort". Anything else stops. The yes covers the
 plugins in the table and nothing else. A plugin that leaves the wave after
 the yes is not replaced.
@@ -219,6 +233,21 @@ differences only.
    tag; `gh release create` with `--notes-file <logs folder>/<Plugin>.md`
    and this version's APKs only; `check-download-links.sh <Plugin> --live`;
    `check-depot-catalog.sh <Plugin> --refresh`.
+   **A `+target` plugin** gets no new tag and no new release. After the merge
+   and the main push, and BEFORE the subtree push, run the line preflight
+   printed: `gh release upload v<version> <signed APK of each new target>
+   --repo takwerx/<repo>`. Never add `--clobber`: the old targets' APKs stay
+   as devices have them. Then the subtree split and push (the README with the
+   new link goes public only when its APK is there), `check-download-links.sh
+   <Plugin> --live` and `check-depot-catalog.sh <Plugin> --refresh`. Only the
+   operator's session runs the upload, after the phone check of step 3.
+   The hooks check it: git-guard needs the /release yes for `gh release
+   upload`/`edit`/`delete`, release-links-guard runs the link and version-code
+   checks on an upload and refuses an edit or delete of a plugin release
+   (`scripts/hook-patch-1963.diff`, tested by `scripts/test-release-hooks.sh`).
+   Before the first `+target` upload, `git diff --quiet HEAD -- .claude/hooks`
+   must be clean and `git apply --reverse --check scripts/hook-patch-1963.diff`
+   must pass (the patch is committed).
 4. **Re-lock:** `rm -f "$CLAUDE_PROJECT_DIR"/.claude/.ship-authorized`.
 5. **Skip /release step 3.7** (fast-forward the branch): a wave branch is
    not in a worktree. Each plugin's worktree takes the new main in when its

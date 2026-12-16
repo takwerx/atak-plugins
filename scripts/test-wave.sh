@@ -8,7 +8,10 @@
 # like the ATAK 5.9 one: a shared base branch that also fixes Zulu, then one
 # branch per plugin cut from it. Checks the ship order (Zulu first, though it
 # sorts last), the stage of each plugin, the zip and APK lists, every refusal,
-# the merge dry run, and preflight end to end with stub checks. Needs no device,
+# the merge dry run, and preflight end to end with stub checks. Then a +target
+# branch (the shipped version plus a link for a new ATAK target): planned with
+# the new target only, never skipped as shipped; and check-version-code.sh
+# --live --adds-target against a stub gh. Needs no device,
 # no network and no SDK; touches nothing outside a temp directory.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -26,14 +29,15 @@ git clone -q "$T/origin.git" "$T/repo" 2>/dev/null
 R="$T/repo"
 gr() { git -C "$R" -c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"; }
 
-plugin() { # <Name> <version> [extra README line]
+plugin() { # <Name> <version> [ATAK targets the README links, default "5.8.0 5.9.0"]
     mkdir -p "$R/plugins/$1/app"
     printf 'android {\n    ext.PLUGIN_VERSION = "%s"\n}\n' "$2" > "$R/plugins/$1/app/build.gradle"
     {
         echo "# $1"
-        for a in 5.8.0 5.9.0; do
+        for a in ${3:-5.8.0 5.9.0}; do
             echo "https://github.com/takwerx/$1/releases/download/v$2/ATAK-Plugin-$1-$2--$a-civ-release.apk"
         done
+        echo "All releases: https://github.com/takwerx/$1/releases"
     } > "$R/plugins/$1/README.md"
 }
 commit() { gr add -A && gr commit -q -m "$1"; }
@@ -43,9 +47,12 @@ mkdir -p "$R/scripts"
 cp "$SCRIPT" "$R/scripts/wave.sh"
 cp "$HERE/env.sh" "$R/scripts/env.sh"
 printf '# test list\nOldie folded into Beta\n' > "$R/scripts/retired-plugins.txt"
-for s in publish-scrub check-download-links check-version-code sync-public-repo; do
+for s in publish-scrub check-download-links sync-public-repo; do
     printf '#!/usr/bin/env bash\nexit 0\n' > "$R/scripts/$s.sh"
 done
+# The version-code stub logs how preflight calls it (+target adds --adds-target).
+VCLOG="$T/version-code-calls.log"
+printf '#!/usr/bin/env bash\necho "$*" >> "%s"\n' "$VCLOG" > "$R/scripts/check-version-code.sh"
 # FirstNet fails for Beta only, so one preflight row is FAIL.
 printf '#!/usr/bin/env bash\n[ "$1" != Beta ]\n' > "$R/scripts/check-firstnet.sh"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$R/scripts/worktree.sh"
@@ -130,6 +137,9 @@ out="$(wave preflight w/x-)"; rc=$?
 rc_is "preflight fails: Beta fails a check" "$rc" 1
 has "preflight row for Zulu passes" "$out" "Zulu             0.2      PASS   PASS   PASS   PASS   PASS"
 has "preflight row for Beta shows the FirstNet FAIL" "$out" "Beta             0.2      PASS   PASS   PASS   PASS   FAIL"
+has "a new version's version-code check is --signed --live" "$(cat "$VCLOG")" "Zulu --signed --live"
+hasnt "a new version's check has no --adds-target" "$(cat "$VCLOG")" "--adds-target"
+hasnt "no +target plugin, no upload line" "$out" "gh release upload"
 has "commit scan finds the WIP commit" "$out" "1 to acknowledge"
 has "preflight points at the log" "$out" "log: "
 [ "$(git -C "$WAVE_WT" rev-parse HEAD)" = "$(gr rev-parse origin/main)" ] && ok "wave worktree goes back to origin/main" || bad "wave worktree goes back to origin/main"
@@ -188,6 +198,80 @@ rc_is "plan fails on a retired plugin" "$rc" 1
 has "the retired plugin is named with its note" "$out" "Oldie is retired (folded into Beta)"
 out="$(wave plan)"; rc=$?
 rc_is "no prefix is a usage error" "$rc" 2
+
+echo "+target: a new ATAK target for the version already shipped (ops #1963)"
+# main has Gamma 0.1 for ATAK 5.8.0 only; the branch keeps 0.1 and adds the 5.9.0 link.
+gr checkout -q main
+plugin Gamma 0.1 "5.8.0"; commit "Gamma 0.1 shipped for 5.8.0 only"
+gr push -q origin main
+gr checkout -q -b w/t-gamma-v0.1 origin/main
+plugin Gamma 0.1 "5.8.0 5.9.0"; commit "Gamma: link ATAK 5.9.0"
+gr push -q origin w/t-gamma-v0.1
+out="$(wave plan w/t-)"; rc=$?
+rc_is "plan passes on a +target branch" "$rc" 0
+hasnt "a +target branch is not skipped as already on main" "$out" "already on main: Gamma"
+has "the +target branch is planned" "$out" "1 to ship"
+has "its row: kind +target, the new target only" "$out" "1   Gamma            0.1      +target  5.9.0 "
+hasnt "the shipped target is not rebuilt" "$out" "5.8.0 5.9.0"
+has "the count is 1 zip, not one per target" "$out" "tak.gov: 1 submission(s) for 1 plugin(s)"
+has "one line of why for the zip" "$out" "Gamma 0.1 for ATAK 5.9.0: +target, a new ATAK target for the shipped 0.1"
+mkzip Gamma 0.1 5.9.0
+out="$(bash "$R/scripts/wave.sh" zips w/t- 2>/dev/null)"; rc=$?
+rc_is "zips rc 0 for +target" "$rc" 0
+[ "$out" = "$ATAK_DIST/Gamma-0.1-5.9.0.zip" ] && ok "zips lists only the new target's zip" || bad "zips lists only the new target's zip (got: $out)"
+mksign Gamma 0.1 5.9.0
+: > "$VCLOG"
+out="$(wave preflight w/t-)"; rc=$?
+rc_is "preflight passes for +target" "$rc" 0
+has "a +target version-code check adds --adds-target" "$(cat "$VCLOG")" "Gamma --signed --live --adds-target"
+has "preflight prints the upload into the live release" "$out" \
+    "gh release upload v0.1 $ATAK_DIST/signed/ATAK-Plugin-Gamma-0.1--5.9.0-civ-release.apk --repo takwerx/Gamma"
+has "it says when the upload runs" "$out" "BEFORE its subtree push"
+# A new version's plan says why too.
+out="$(wave plan w/c-)"
+has "a new version's why names the change" "$out" "Gamma 0.2 for ATAK 5.8.0: new version 0.1 -> 0.2 (plugins/Gamma/app/code.txt changed inside the APK)"
+hasnt "a signed target gets no why line" "$out" "Beta 0.2 for ATAK"
+
+echo "+target refusals"
+gr checkout -q -b w/u-gamma-v0.1 origin/main
+plugin Gamma 0.1 "5.8.0 5.9.0"; echo code > "$R/plugins/Gamma/app/code.txt"; commit "Gamma: 5.9.0 link and a code change"
+gr checkout -q -b w/o-oldie-v0.1 origin/main
+plugin Oldie 0.1 "5.8.0 5.9.0 6.0.0"; commit "Oldie: link 6.0.0"
+gr checkout -q -b w/s-gamma-v0.1 origin/main
+echo doc > "$R/plugins/Gamma/notes.txt"; commit "Gamma: no new link"
+gr push -q origin w/u-gamma-v0.1 w/o-oldie-v0.1 w/s-gamma-v0.1
+out="$(wave plan w/u-)"; rc=$?
+rc_is "plan fails on a +target branch that changes code inside the APK" "$rc" 1
+has "it says a code change is a new version" "$out" "plugins/Gamma/app/code.txt changes inside the APK. A code change is a new version"
+out="$(wave plan w/o-)"; rc=$?
+rc_is "plan fails on a +target branch of a retired plugin" "$rc" 1
+has "the retired +target plugin is named" "$out" "Oldie is retired (folded into Beta)"
+out="$(wave plan w/s-)"; rc=$?
+rc_is "a shipped version with no new link still passes" "$rc" 0
+has "a shipped version with no new link is still already on main" "$out" "already on main: Gamma 0.1"
+
+echo "check-version-code --live --adds-target (stub gh)"
+V="$T/vc"
+mkdir -p "$V/scripts" "$V/plugins/Vee/app" "$V/signed" "$V/bin"
+cp "$HERE/check-version-code.sh" "$V/scripts/"
+printf 'ext.PLUGIN_VERSION = "0.2"\next.PLUGIN_VERSION_CODE = 1 // ATAK_VERSION.tokenize\ndefaultConfig.versionCode = PLUGIN_VERSION_CODE\n' > "$V/plugins/Vee/app/build.gradle"
+printf 'All releases: https://github.com/takwerx/Vee/releases\n' > "$V/plugins/Vee/README.md"
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" $GH_TAGS\n' > "$V/bin/gh"
+chmod +x "$V/bin/gh"
+vc() { GH_TAGS="$1" ATAK_SIGNED_DIR="$V/signed" PATH="$V/bin:$PATH" bash "$V/scripts/check-version-code.sh" Vee "${@:2}" 2>&1; }
+out="$(vc "v0.1 v0.2" --live --adds-target)"; rc=$?
+rc_is "--adds-target passes when v0.2 is live and nothing is newer" "$rc" 0
+has "it says the live release gets the target" "$out" "v0.2 is live and gets the new target"
+out="$(vc "v0.1" --live --adds-target)"; rc=$?
+rc_is "--adds-target fails when v0.2 is not live" "$rc" 1
+has "it names the missing release" "$out" "has no release v0.2 to add the new target to"
+out="$(vc "v0.1 v0.2 v0.3" --live --adds-target)"; rc=$?
+rc_is "--adds-target fails when a newer release is live" "$rc" 1
+has "it names the newer release" "$out" "already has release v0.3"
+out="$(vc "v0.1 v0.2" --live)"; rc=$?
+rc_is "without --adds-target the live v0.2 is a finding" "$rc" 1
+out="$(vc "v0.1" --adds-target)"; rc=$?
+rc_is "--adds-target without --live is a usage error" "$rc" 2
 
 echo
 echo "test-wave: $PASS passed, $FAILN failed"

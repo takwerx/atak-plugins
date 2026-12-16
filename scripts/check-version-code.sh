@@ -24,26 +24,33 @@
 #     that target, no two targets sharing one, the same package name and the
 #     same signing certificate as the last signed release
 #   - --live: no release on the plugin's public repo is this version or newer
+#   - --live --adds-target: a new ATAK target for a version already shipped
+#     (ops #1963). The release v<version> must be live (the new APK goes into
+#     it with gh release upload); no release may be newer
 #
 #   scripts/check-version-code.sh <Plugin>                    # tree + dist/signed, no network
 #   scripts/check-version-code.sh <Plugin> --target 5.7.0     # what submission-zip.sh runs
 #   scripts/check-version-code.sh <Plugin> --signed [--live]  # ship pre-flight and the release hook
+#   scripts/check-version-code.sh <Plugin> --signed --live --adds-target  # a new target, shipped version
 #
 # Exit 1 on any finding, 2 on usage.
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PLUGIN="${1:-}"; [ $# -gt 0 ] && shift
-SIGNED=0; LIVE=0; TARGET=""
+SIGNED=0; LIVE=0; TARGET=""; ADDS=0
+USAGE="usage: $0 <Plugin> [--target <atak>] [--signed] [--live [--adds-target]]"
 while [ $# -gt 0 ]; do
   case "$1" in
     --signed) SIGNED=1 ;;
     --live)   LIVE=1 ;;
+    --adds-target) ADDS=1 ;;
     --target) TARGET="${2:-}"; shift ;;
-    *) echo "usage: $0 <Plugin> [--target <atak>] [--signed] [--live]" >&2; exit 2 ;;
+    *) echo "$USAGE" >&2; exit 2 ;;
   esac
   shift
 done
-[ -n "$PLUGIN" ] || { echo "usage: $0 <Plugin> [--target <atak>] [--signed] [--live]" >&2; exit 2; }
+[ -n "$PLUGIN" ] || { echo "$USAGE" >&2; exit 2; }
+[ "$ADDS" = 0 ] || [ "$LIVE" = 1 ] || { echo "check-version-code: --adds-target only changes --live" >&2; echo "$USAGE" >&2; exit 2; }
 DIR="$ROOT/plugins/$PLUGIN"
 GRADLE="$DIR/app/build.gradle"
 [ -f "$GRADLE" ] || { echo "check-version-code: no plugin at plugins/$PLUGIN" >&2; exit 2; }
@@ -220,12 +227,20 @@ if [ "$LIVE" = 1 ]; then
   else
     if tags="$(gh api "repos/takwerx/$repo/releases?per_page=100" --jq '.[].tag_name' 2>&1)"; then
       [ -n "$tags" ] || echo "  note  takwerx/$repo has no releases yet (first release)"
+      own=0
       for tg in $tags; do
+        # --adds-target: v$VER is the live release the new target goes into.
+        if [ "$ADDS" = 1 ] && [ "$tg" = "v$VER" ]; then own=1; continue; fi
         tc="$(code_of "${tg#v}")" || tc=""
         [ -n "$tc" ] || continue
         [ "$tc" -lt "$EXPECT" ] || finding "takwerx/$repo already has release $tg (code $tc); $VER (code $EXPECT) is not newer"
       done
-      [ "$fail" = 0 ] && echo "  ok    takwerx/$repo: every existing release is older than $VER"
+      if [ "$ADDS" = 1 ]; then
+        [ "$own" = 1 ] || finding "--adds-target: takwerx/$repo has no release v$VER to add the new target to"
+        [ "$fail" = 0 ] && echo "  ok    takwerx/$repo: v$VER is live and gets the new target; no release is newer"
+      else
+        [ "$fail" = 0 ] && echo "  ok    takwerx/$repo: every existing release is older than $VER"
+      fi
     else
       finding "gh api repos/takwerx/$repo/releases failed: $tags"
     fi

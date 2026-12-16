@@ -1,7 +1,7 @@
 #!/bin/bash
 # release-links-guard: PreToolUse hook for Bash. Before a plugin's tree is
 # subtree-pushed to its public repo's main, or a GitHub Release is created
-# there, run scripts/check-download-links.sh for that plugin and block on
+# there or gets a new APK (gh release upload, ops #1963), run scripts/check-download-links.sh for that plugin and block on
 # failure. Map Depot 1.6 went out with every README download link aimed at a
 # release that did not exist; git-guard only scopes to the monorepo, so the
 # subtree push that published those links was never checked.
@@ -29,9 +29,19 @@ repo = None
 m = re.search(r'\bgit\b[^|;&]*\bpush\b[^|;&]*github\.com[/:]takwerx/([A-Za-z0-9._-]+?)(?:\.git)?\s+\S*:(?:refs/heads/)?main\b', cmd)
 if m:
     repo = m.group(1)
-m2 = re.search(r'\bgh\s+release\s+create\b[^|;&]*--repo\s+takwerx/([A-Za-z0-9._-]+)', cmd)
+m2 = re.search(r'\bgh\s+release\s+(?:create|upload)\b[^|;&]*(?:--repo[=\s]\s*|-R\s*)takwerx/([A-Za-z0-9._-]+)', cmd)
 if m2:
     repo = m2.group(1)
+# ops #1963: a live plugin release is what devices and the MDM download. A
+# session never edits or deletes one, even after the /release yes; the
+# operator does that on GitHub by hand. (upload is checked like create.)
+m3 = re.search(r'\bgh\s+release\s+(edit|delete-asset|delete)\b[^|;&]*(?:--repo[=\s]\s*|-R\s*)takwerx/([A-Za-z0-9._-]+)', cmd)
+if m3 and m3.group(2) != "atak-plugins":
+    sys.stderr.write("BLOCKED by release-links-guard: gh release " + m3.group(1) + " on takwerx/"
+                     + m3.group(2) + ". A live plugin release is what devices download; it is "
+                     "changed only by the operator on GitHub, never from a session. "
+                     "Do not work around this.\n")
+    sys.exit(2)
 if not repo or repo == "atak-plugins":
     sys.exit(0)
 

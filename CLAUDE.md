@@ -94,6 +94,9 @@ never happens again"*. Three guards hold it now: `wave.sh plan` fails a
 version-only bump and a plugin in `scripts/retired-plugins.txt`;
 `submission-zip.sh` refuses a retired plugin; and every tak.gov question
 states the submission count and its reason before any upload.
+In a wave, that build is a `+target` branch: the shipped version plus the
+README link for the new target. It ships into the live release with
+`gh release upload` (no tag, no new release); `scripts/wave.md` steps 2 and 6.
 
 A plugin that did change, for many plugins at once, is a
 **wave**: one branch per plugin on origin, `<prefix><plugin>-v<version>`

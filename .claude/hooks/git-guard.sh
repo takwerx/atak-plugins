@@ -1,7 +1,7 @@
 #!/bin/bash
 # git-guard: PreToolUse hook enforcing the CLAUDE.md release hard-stops for the
 # PUBLIC repo takwerx/atak-plugins. Blocks merge-into-main, git tag creation,
-# pushes to main/tags, and gh release create — unless /release has created a fresh
+# pushes to main/tags, and gh release create/upload/edit/delete — unless /release has created a fresh
 # authorization sentinel (.claude/.ship-authorized, valid 30 minutes).
 # Ported from infra-TAK; same semantics, different repo.
 GG_INPUT="$(cat)" GG_ROOT="${CLAUDE_PROJECT_DIR:-$PWD}" exec python3 <<'PYEOF'
@@ -97,6 +97,14 @@ def block(what):
 
 if re.search(r'\bgh\s+release\s+create\b', cmd):
     block("gh release create")
+
+# A new ATAK target for a version already shipped goes into the live release
+# with gh release upload (ops #1963): no tag and no create, so the rule above
+# never saw it. upload, edit and delete all change what a live release gives
+# devices, so they need the same /release yes.
+m = re.search(r'\bgh\s+release\s+(upload|edit|delete-asset|delete)\b', cmd)
+if m:
+    block("gh release " + m.group(1))
 
 if re.search(r'\bgit\b[^|;&]*\bpush\b', cmd):
     if re.search(r'--tags\b', cmd):
