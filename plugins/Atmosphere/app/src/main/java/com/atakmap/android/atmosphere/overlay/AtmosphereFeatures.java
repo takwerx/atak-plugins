@@ -32,6 +32,7 @@ import com.atakmap.map.layer.feature.style.BasicStrokeStyle;
 import com.atakmap.map.layer.feature.style.CompositeStyle;
 import com.atakmap.map.layer.feature.style.IconPointStyle;
 import com.atakmap.map.layer.feature.style.LabelPointStyle;
+import com.atakmap.map.layer.feature.style.PatternStrokeStyle;
 import com.atakmap.map.layer.feature.style.Style;
 import com.atakmap.android.features.FeatureDataStoreDeepMapItemQuery;
 
@@ -249,6 +250,29 @@ final class AtmosphereFeatures {
         return new CompositeStyle(new Style[] { stroked,
                 new LabelPointStyle(name, 0xFFFFFFFF, 0x99000000,
                         LabelPointStyle.ScrollMode.DEFAULT) });
+    }
+
+    /**
+     * A dashed line, the edge of an area drawn without any fill under it.
+     *
+     * <p>A collision zone is wide, and a translucent fill over one is a wash over
+     * whatever the operator came to the map to look at (operator, 2026-12-07: "these
+     * zones are obscuring the view rather than contributing new data ... it'd be cool
+     * if they could be dashed lines"). A dash says "this is a zone, not a line" with
+     * nothing hidden inside it.
+     *
+     * <p>{@code factor} is how many pixels each bit of {@code pattern} draws, and
+     * {@code pattern} is a 16-bit stipple whose least significant bit is the first
+     * pixel. The engine takes the color as components, so the packed ARGB the rest of
+     * this file passes around is split here.
+     */
+    static Style dashed(int color, float weight, int factor, short pattern) {
+        return new PatternStrokeStyle(factor, pattern,
+                ((color >> 16) & 0xFF) / 255f,
+                ((color >> 8) & 0xFF) / 255f,
+                (color & 0xFF) / 255f,
+                ((color >>> 24) & 0xFF) / 255f,
+                weight);
     }
 
     /** An area's style: a faint fill under a full-color edge. */

@@ -9,6 +9,7 @@
 #
 #   scripts/ci-load-smoke.sh <apk> [--screenshot FILE] [--keep]
 #   scripts/ci-load-smoke.sh --catalog <Plugin> [--target 5.8.0] [--screenshot FILE] [--keep]
+#   scripts/ci-load-smoke.sh <apk> --cross [--screenshot FILE]   # old build on newer ATAK (ops #1959)
 #   scripts/ci-load-smoke.sh --judge <logfile> <package>      # log verdict only, no emulator
 #
 # <apk>      a locally built APK (ci-plugin-check.sh <Plugin> --release prints its
@@ -21,6 +22,10 @@
 #            "Release builds differ from debug builds"). The emulator has dev
 #            ATAK, so the load step exits 3 ("not run") and says why. The file
 #            checks still run and print their own result.
+# --cross    "does the build we shipped for ATAK 5.8 still load on ATAK 5.9?" Skips the
+#            check that the plugin targets the emulator's ATAK, and lets a tak.gov-signed
+#            APK given by path load on official ATAK (tak-official emulator, ops #706).
+#            This is what users hit when they update ATAK before we ship a new build.
 # --keep     leave the plugin installed afterwards (default: uninstall it).
 #
 # Exit codes: 0 loaded cleanly; 1 ATAK refused it or crashed; 2 usage error;
@@ -39,7 +44,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EMU="${TAK_DEV_EMU:-$HOME/tak-agent/workers/bin/tak-dev-emu}"
 ATAK_PKG="com.atakmap.app.civ"
 
-usage() { sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
 # judge <logfile> <package>: the verdict from the registry log lines.
 # The log is `logcat -d -v threadtime` output, cleared just before the install.
@@ -71,13 +76,14 @@ if [ "${1:-}" = "--judge" ]; then
   judge "$2" "$3"; exit $?
 fi
 
-APK=""; CATALOG=""; TARGET=""; SHOT=""; KEEP=0
+APK=""; CATALOG=""; TARGET=""; SHOT=""; KEEP=0; CROSS=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --catalog)    CATALOG="${2:-}"; shift 2 || usage ;;
     --target)     TARGET="${2:-}"; shift 2 || usage ;;
     --screenshot) SHOT="${2:-}"; shift 2 || usage ;;
     --keep)       KEEP=1; shift ;;
+    --cross)      CROSS=1; shift ;;
     -*)           usage ;;
     *)            [ -z "$APK" ] || usage; APK="$1"; shift ;;
   esac
@@ -138,19 +144,24 @@ if printf '%s\n' "$ATAK_INFO" | grep -q 'pkgFlags=.*DEBUGGABLE'; then ATAK_KIND=
 # The plugin must target the ATAK on the emulator, or the refusal says nothing about the plugin.
 API="$("$AAPT" dump xmltree "$APK" AndroidManifest.xml 2>/dev/null | grep -A2 'plugin-api' | sed -n 's/.*"\(com\.atakmap\.app@[^"]*\)".*/\1/p' | head -1)"
 API_VER="${API#com.atakmap.app@}"; API_VER="${API_VER%.CIV}"
-case "$ATAK_VER" in "$API_VER"*) ;; *) echo "NOT RUN: the plugin targets ATAK $API_VER but the emulator has ATAK $ATAK_VER"; exit 3 ;; esac
+if [ "$CROSS" = 1 ]; then
+  echo "cross-version: plugin targets ATAK $API_VER, emulator has ATAK $ATAK_VER"
+else
+  case "$ATAK_VER" in "$API_VER"*) ;; *) echo "NOT RUN: the plugin targets ATAK $API_VER but the emulator has ATAK $ATAK_VER"; exit 3 ;; esac
+fi
 
 if [ "$CATALOG_APK" = 1 ] && [ "$ATAK_KIND" = dev ]; then
   echo "NOT RUN: catalog APKs are signed by tak.gov and load only on official ATAK; the emulator has the dev build ($ATAK_VER)."
   echo "  The file checks above passed. The load check of a signed build is still the phone with official ATAK."
   exit 3
 fi
-if [ "$CATALOG_APK" = 0 ] && [ "$ATAK_KIND" = official ]; then
+if [ "$CATALOG_APK" = 0 ] && [ "$CROSS" = 0 ] && [ "$ATAK_KIND" = official ]; then
   echo "NOT RUN: a locally built APK cannot load on official ATAK (it is signed with the SDK dev key)"; exit 3
 fi
 
 # ATAK must be in front, showing the map. A first-run dialog would hide the prompt.
 emu shell "am start -n $ATAK_PKG/com.atakmap.app.ATAKActivity" >/dev/null 2>&1
+emu shell "am start -n $ATAK_PKG/com.atakmap.app.ATAKActivityCiv" >/dev/null 2>&1   # official ATAK names the activity ...Civ
 sleep 4
 PID_BEFORE="$(emu shell "pidof $ATAK_PKG" 2>/dev/null | tr -d '\r')"
 [ -n "$PID_BEFORE" ] || { echo "NOT RUN: ATAK did not start"; exit 3; }

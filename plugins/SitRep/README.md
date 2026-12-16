@@ -1,10 +1,11 @@
 ATAK Plugin — Sit Rep
 
-**Download Sit Rep 0.10** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Sit Rep 0.11** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/sit-rep/releases/download/v0.10/ATAK-Plugin-SitRep-0.10--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/sit-rep/releases/download/v0.10/ATAK-Plugin-SitRep-0.10--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/sit-rep/releases/download/v0.10/ATAK-Plugin-SitRep-0.10--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/sit-rep/releases/download/v0.11/ATAK-Plugin-SitRep-0.11--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/sit-rep/releases/download/v0.11/ATAK-Plugin-SitRep-0.11--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/sit-rep/releases/download/v0.11/ATAK-Plugin-SitRep-0.11--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/sit-rep/releases/download/v0.11/ATAK-Plugin-SitRep-0.11--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/sit-rep/releases
 
@@ -48,6 +49,9 @@ and others), with an Open or Get button.
 
 _________________________________________________________________
 STATUS
+
+Version 0.11: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+The same plugin as 0.10; nothing else changed.
 
 Version 0.10: 911 calls load on older phones. The Seattle, Austin, San
 Francisco and Chicago call feeds use a certificate authority that Android 12
@@ -171,7 +175,7 @@ PORTS REQUIRED
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-  Android device supported by ATAK-CIV 5.6, 5.7 or 5.8.
+  Android device supported by ATAK-CIV 5.6, 5.7, 5.8 or 5.9.
   A network connection to make or refresh a report. Saved reports are kept on
   the device (a few hundred KB each) and open with no network.
 

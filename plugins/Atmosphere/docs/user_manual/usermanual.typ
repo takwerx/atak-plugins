@@ -3,7 +3,7 @@
 
 #show: userguide.with(
    plugin-name: "Atmosphere",
-   plugin-version: "0.27",
+   plugin-version: "0.28",
    platform: "ATAK",
    platform-version: "5.8.0",
 )
@@ -1173,6 +1173,10 @@ classes, lower 48 only.
 
   Each plate is named inside it in white; the collision zones, wide areas
   where plates crumple into mountains, are named in amber.
+
+  *Collision zones*, under Plate boundaries, cycles how those zones draw:
+  Dashed outline (the default), Off, or Filled with an amber wash. The
+  choice is saved.
 ]
 ]
 

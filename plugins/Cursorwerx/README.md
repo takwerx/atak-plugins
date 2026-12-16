@@ -1,10 +1,11 @@
 ATAK Plugin — Cursorwerx
 
-**Download Cursorwerx 0.5** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Cursorwerx 0.6** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/cursorwerx/releases/download/v0.5/ATAK-Plugin-Cursorwerx-0.5--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/cursorwerx/releases/download/v0.5/ATAK-Plugin-Cursorwerx-0.5--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/cursorwerx/releases/download/v0.5/ATAK-Plugin-Cursorwerx-0.5--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/cursorwerx/releases/download/v0.6/ATAK-Plugin-Cursorwerx-0.6--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/cursorwerx/releases/download/v0.6/ATAK-Plugin-Cursorwerx-0.6--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/cursorwerx/releases/download/v0.6/ATAK-Plugin-Cursorwerx-0.6--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/cursorwerx/releases/download/v0.6/ATAK-Plugin-Cursorwerx-0.6--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/cursorwerx/releases
 
@@ -83,6 +84,9 @@ the one that matches your ATAK.
 _________________________________________________________________
 STATUS
 
+Version 0.6: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+The same plugin as 0.5; nothing else changed.
+
 Version 0.5: a click lands in a text field in every ATAK window, not only on
 the map. Up to 0.4 the click repair covered the main window alone, so a click
 into "Add Streaming CoT Endpoint", Go To and its MGRS boxes, or any other
@@ -147,7 +151,7 @@ PORTS REQUIRED
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-  Android device or Android environment supported by ATAK-CIV 5.6, 5.7 or 5.8,
+  Android device or Android environment supported by ATAK-CIV 5.6, 5.7, 5.8 or 5.9,
   with a mouse or trackpad: a desktop emulator, Samsung DeX, or a Chromebook.
 
 _________________________________________________________________

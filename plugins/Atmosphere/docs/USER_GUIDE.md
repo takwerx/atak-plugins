@@ -1,12 +1,12 @@
 # Atmosphere for ATAK — User Guide
 
-**Version 0.27 · takwerx**
+**Version 0.28 · takwerx**
 
-**Download Atmosphere 0.27** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Atmosphere 0.28** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/atmosphere/releases/download/v0.27/ATAK-Plugin-Atmosphere-0.27--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v0.27/ATAK-Plugin-Atmosphere-0.27--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v0.27/ATAK-Plugin-Atmosphere-0.27--5.8.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/atmosphere/releases
 
@@ -36,7 +36,7 @@ Fire Weather Zones page lists them.
 
 ## 1. Before you start
 
-- Published builds exist for **ATAK-CIV 5.6, 5.7 and 5.8**. Install the one that
+- Published builds exist for **ATAK-CIV 5.7, 5.8 and 5.9**. Install the one that
   matches your ATAK exactly; a build for another version will not load.
 - The phone needs a network path to the weather services; each map layer names
   its server when it first asks to be allowed. A reading that has been fetched stays
@@ -527,13 +527,23 @@ model of the plate boundaries, every boundary colored by what it does —
 subduction zones red, convergent boundaries orange, spreading ridges green and
 continental rifts a lighter green, transform faults yellow and amber — with the
 plate outlines in white, each plate named inside it, and the collision zones
-(wide areas where plates crumple into mountains, such as Tibet) as a faint amber
-wash. The
+(wide areas where plates crumple into mountains, such as Tibet) as a dashed
+amber outline. The
 key appears under the button while it is on. Tap a line for the plate pair, the
 boundary class. A string of quakes along
 a boundary explains itself; a quake far from every line stands out for the same
 reason. It draws with no network. Off on a new install. Boundary positions are
 approximate, to tens of kilometers, not survey data.
+
+While plate boundaries are on, a **Collision zones** button appears under it and
+cycles how those zones draw. **Dashed** outlines the zone and leaves the ground
+inside it readable. **Off** hides the zones completely — the outline, the zone
+names and the key row go with them. **Filled** paints the whole zone in the faint
+amber wash. The choice is saved, and the boundary lines themselves are the same
+in all three. **Dashed is the default.** Before 0.28 the zones were always
+filled and there was no choice to save, so after the update from 0.27 the zones
+draw dashed for every user. If you want the wash back, tap the button to Filled
+once and it stays.
 
 <img src="screenshots/137_plates_map.jpg" width="420"> <img src="screenshots/138_plates_key.png" width="420">
 

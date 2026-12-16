@@ -338,6 +338,7 @@ public final class AtmospherePane {
     private final LinearLayout quakesDayRow;
     private final LinearLayout quakesChoiceRow;
     private final Button platesToggle;
+    private final Button platesZones;
     private final LinearLayout platesLegend;
     private QuakesOverlay quakes;
     private boolean quakesOpen = true;
@@ -1073,6 +1074,7 @@ public final class AtmospherePane {
         quakesDayRow = find(R.id.quakes_day_row);
         quakesChoiceRow = find(R.id.quakes_choice_row);
         platesToggle = find(R.id.plates_toggle);
+        platesZones = find(R.id.plates_zones);
         platesLegend = find(R.id.plates_legend);
         fuelSettings = find(R.id.fuel_settings);
         fuelExpand = find(R.id.fuel_expand);
@@ -3228,12 +3230,21 @@ public final class AtmospherePane {
         for (String[] row : com.atakmap.android.atmosphere.data.Quakes.shakingKey())
             quakesShakingLegend.addView(legendLine(row[0], Integer.parseInt(row[1])));
         updateShakingSwitch();
-        platesLegend.removeAllViews();
-        for (String[] row : QuakesOverlay.PLATES_LEGEND)
-            platesLegend.addView(legendLine(row[0], Integer.parseInt(row[1])));
+        buildPlatesLegend();
         buildDayRow(quakesDayRow, quakes);
         buildChoiceRow(quakesChoiceRow, quakes);
         updateLayerControls();
+    }
+
+    /**
+     * The plates key. Rebuilt whenever the collision zone mode changes, because the
+     * zone row drops out of the key when the zones are not on the map.
+     */
+    private void buildPlatesLegend() {
+        platesLegend.removeAllViews();
+        for (String[] row : QuakesOverlay.platesLegend(
+                quakes == null ? QuakesOverlay.ZONES_FILLED : quakes.zones()))
+            platesLegend.addView(legendLine(row[0], Integer.parseInt(row[1])));
     }
 
     /** Fuel Moisture: the status line under the switch and the key. */
@@ -3960,6 +3971,18 @@ public final class AtmospherePane {
                 if (quakes == null)
                     return;
                 quakes.setPlatesOn(!quakes.platesOn());
+                updateLayerControls();
+            }
+        });
+        platesZones.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // Filled, dashed, off. The boundary lines are untouched by all three:
+                // the zones are what wash out the map, not the lines.
+                if (quakes == null)
+                    return;
+                quakes.setZones(quakes.nextZones());
+                buildPlatesLegend();
                 updateLayerControls();
             }
         });
@@ -7678,6 +7701,13 @@ public final class AtmospherePane {
         platesToggle.setText(platesOn ? R.string.plates_on : R.string.plates_off);
         platesToggle.setTextColor(pluginContext.getResources().getColor(
                 platesOn ? R.color.state_on : R.color.state_off));
+        final int zones = quakes == null ? QuakesOverlay.ZONES_FILLED : quakes.zones();
+        platesZones.setText(zones == QuakesOverlay.ZONES_OFF ? R.string.plates_zones_off
+                : zones == QuakesOverlay.ZONES_DASHED ? R.string.plates_zones_dashed
+                        : R.string.plates_zones_filled);
+        platesZones.setTextColor(pluginContext.getResources().getColor(
+                zones == QuakesOverlay.ZONES_OFF ? R.color.state_off : R.color.state_on));
+        platesZones.setVisibility(platesOn ? View.VISIBLE : View.GONE);
         platesLegend.setVisibility(platesOn ? View.VISIBLE : View.GONE);
         final boolean fuelOn = fuel != null && fuel.isOn();
         fuelToggle.setText(fuelOn ? R.string.fuel_on : R.string.fuel_off);

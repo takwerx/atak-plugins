@@ -1,10 +1,11 @@
 ATAK Plugin — Comms
 
-**Download Comms 0.10** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Comms 0.11** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/comms/releases/download/v0.10/ATAK-Plugin-Comms-0.10--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/comms/releases/download/v0.10/ATAK-Plugin-Comms-0.10--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/comms/releases/download/v0.10/ATAK-Plugin-Comms-0.10--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/comms/releases/download/v0.11/ATAK-Plugin-Comms-0.11--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/comms/releases/download/v0.11/ATAK-Plugin-Comms-0.11--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/comms/releases/download/v0.11/ATAK-Plugin-Comms-0.11--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/comms/releases/download/v0.11/ATAK-Plugin-Comms-0.11--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/comms/releases
 
@@ -51,6 +52,9 @@ Capabilities:
 _________________________________________________________________
 STATUS
 
+Version 0.11: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
+The same plugin as 0.10; nothing else changed.
+
 Version 0.10 (0.9 was built but not released): a tone number belongs to the
 plan, not the frequency. A California site still reads "Tone 8 (103.5)"; a site
 anywhere else reads the Hz alone, because another plan's Tone 9 is another
@@ -88,7 +92,7 @@ inbound. The plugin works offline from its built-in catalog.
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-An Android device running ATAK-CIV 5.6, 5.7 or 5.8. Elevation data on the
+An Android device running ATAK-CIV 5.6, 5.7, 5.8 or 5.9. Elevation data on the
 device (DTED, for example from Map Depot) for the line-of-sight check.
 
 _________________________________________________________________
