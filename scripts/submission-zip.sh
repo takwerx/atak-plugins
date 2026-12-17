@@ -27,6 +27,12 @@ DO_BUILD=1
 
 [ -n "$NAME" ] || { echo "usage: $0 <PluginName> [--no-build]" >&2; exit 1; }
 
+# A retired plugin ships nowhere, so it gets no tak.gov build (ops #1963:
+# four UAS Flight Plan builds went up after it had been folded into AirAware).
+RETIRED="$(awk -v p="$NAME" '!/^#/ && $1 == p { $1 = ""; sub(/^ +/, ""); print; exit }' \
+    "$REPO_ROOT/scripts/retired-plugins.txt" 2>/dev/null)"
+[ -z "$RETIRED" ] || { echo "error: $NAME is retired ($RETIRED); not zipping it" >&2; exit 1; }
+
 PARENT="$REPO_ROOT/plugins"
 PROJECT="$PARENT/$NAME"
 # One place for every checkout's zips: there is a worktree per plugin, and a
@@ -54,6 +60,14 @@ OUT="$DIST/$NAME-$PLUGIN_VERSION-$ATAK_VERSION.zip"
 echo "==> version code (the MDM must see this as an update)"
 "$REPO_ROOT/scripts/check-version-code.sh" "$NAME" --target "$ATAK_VERSION" || {
     echo "error: not zipping a version an MDM could not push as an update — bump PLUGIN_VERSION" >&2; exit 1; }
+
+# FirstNet gives the device IPv6, and some agency firewalls reject FirstNet's
+# IPv6 or never answer it (Census, EPA; Sit Rep in Arlington VA, 2026-11-17).
+# No desk test sees it, so every host the plugin calls has a probe result from a
+# FirstNet device, and a host that fails there needs the IPv4 fallback.
+echo "==> FirstNet (every server the plugin calls works from FirstNet LTE)"
+"$REPO_ROOT/scripts/check-firstnet.sh" "$NAME" || {
+    echo "error: probe new hosts with check-firstnet.sh --probe $NAME on a FirstNet device, or add the IPv4 fallback" >&2; exit 1; }
 
 PF="${ATAK_PREFLIGHT:-$HOME/atak-plugin-preflight}"
 # Josh Fuller's preflight scans the source the way the pipeline's reviewers
@@ -319,7 +333,9 @@ echo "==> clean-extract build test (a zip that fails here fails on tak.gov)"
             "$TMP/$NAME/app/build.gradle" | head -1)"
     BUILD_SDK="$ATAK_SDK"
     if [ -n "$WANT" ]; then
-        MATCH="$(ls -d "$HOME"/atak-sdk/ATAK-CIV-"$WANT"* 2>/dev/null | sort -V | tail -1)"
+        # Folders holding main.jar only: a downloaded ATAK-CIV-<v>-SDK.zip beside
+        # them sorts last and was picked as the SDK (2026-11-18).
+        MATCH="$(for d in "$HOME/atak-sdk"/ATAK-CIV-"$WANT"*/; do [ -f "$d/main.jar" ] && echo "${d%/}"; done | sort -V | tail -1)"
         if [ -n "$MATCH" ]; then
             BUILD_SDK="$MATCH"
         else
@@ -422,6 +438,7 @@ fi
 echo
 if [ "$FAIL" = 0 ]; then
     echo "$OUT ($SIZE_HUMAN) — ready to submit"
+    echo "Next: /takgov uploads the zips to tak.gov (operator: be logged in as takwerx)."
 else
     echo "$OUT — FIX THE FAILURES ABOVE BEFORE SUBMITTING"
     exit 1

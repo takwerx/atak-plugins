@@ -1,12 +1,13 @@
 # TAKwerx Market for ATAK — User Guide
 
-**Version 1.8 · takwerx**
+**Version 1.13 · takwerx**
 
-**Download TAKwerx Market 1.8** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download TAKwerx Market 1.13** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/takwerx-market/releases/download/v1.8/ATAK-Plugin-TakwerxMarket-1.8--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/takwerx-market/releases/download/v1.8/ATAK-Plugin-TakwerxMarket-1.8--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/takwerx-market/releases/download/v1.8/ATAK-Plugin-TakwerxMarket-1.8--5.8.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/takwerx-market/releases/download/v1.13/ATAK-Plugin-TakwerxMarket-1.13--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/takwerx-market/releases/download/v1.13/ATAK-Plugin-TakwerxMarket-1.13--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/takwerx-market/releases/download/v1.13/ATAK-Plugin-TakwerxMarket-1.13--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/takwerx-market/releases/download/v1.13/ATAK-Plugin-TakwerxMarket-1.13--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/takwerx-market/releases
 
@@ -20,10 +21,11 @@ plugin from the same list.
 
 ## Before you start
 
-Published builds exist for **ATAK-CIV 5.6, 5.7 and 5.8**. Plugins are matched to
-the ATAK release they were built against, so download the one for the ATAK
-version on your device — a mismatch will not load, and the failure does not look
-like a version problem.
+Published builds exist for **ATAK-CIV 5.6, 5.7, 5.8 and 5.9**. Plugins are matched
+to the ATAK release they were built against, so download the one for the ATAK
+version on your device. A build for an older ATAK often still loads on a newer
+one, but it can fail when you use it, if ATAK removed something the plugin
+calls, and the failure does not look like a version problem.
 
 The market needs outbound HTTPS to read the catalog and to download a plugin.
 No account, no key, no configuration, and no TAK server involvement. It does not
@@ -72,6 +74,12 @@ The market reads the ATAK you are running and offers only what matches it.
 Anything built for a different ATAK is still listed, grayed out, saying which
 release it was built for. It is not hidden: a list that silently drops things
 reads as though nothing else exists.
+
+One kind of row is not grayed: a plugin built for the previous ATAK that we
+tested on your ATAK (it loaded, its main screen opened, and it calls nothing the
+new ATAK removed). It reads **Install** or **Update** with *checked on this ATAK*
+beside the version. When its developer ships a build for your ATAK, that build
+replaces it by itself. Plugins we have not tested on your ATAK stay grayed.
 
 ---
 
@@ -163,21 +171,29 @@ when it means all.
 ### After an ATAK upgrade
 
 Move from ATAK 5.7 to 5.8 and every plugin you had is still installed but was
-built for 5.7, so ATAK marks it incompatible and it will not load. Get the 5.8
-market from the downloads above, and each of those plugins shows up amber as
+built for 5.7. Many keep loading (on ATAK 5.9.0.4 every build made for 5.8 that we
+tried loaded), but a plugin can still fail when the new ATAK removed
+something it uses. Get the 5.8 market from the downloads above, and each of those
+plugins shows up amber as
 **built for 5.7.0.CIV → 5.8.0.CIV** with an **Update** button. One tap each and
 you are moved over.
 
 ![After an ATAK upgrade: Cam Depot 1.1 built for 5.7.0.CIV, offered the 5.8.0.CIV build](screenshots/18-after-atak-upgrade.png)
 
 If you update ATAK yourself, you sideload the matching market once, because the
-market you had was built for the old ATAK and will not load on the new one. If
+market you had was built for the old ATAK. It may still load, but the matching
+build is the one the market keeps current. If
 the market updates ATAK, you do not: it puts its own new build on first.
 
 The market also updates itself. When a new market is out it is a row like any
-other; Update replaces it and ATAK asks to load the new one. After that, quit
-and reopen ATAK: it keeps running the copy it already loaded until restarted,
-so the new market is on the phone but not yet the one running.
+other; Update replaces it and ATAK loads the new one. The pane you are
+looking at belonged to the old copy, so it clears its list and says only
+"TAKwerx Market updated. Press Back, then open the market again." Do that. If
+the market then looks the same as before, quit and reopen ATAK once.
+
+If the market is updated or unloaded some other way while its pane is open (an
+MDM push, or TAK Package Mgmt), the pane says "This pane is out of date. Press
+Back, then open the market again."
 
 ### Updating ATAK itself
 
@@ -207,6 +223,21 @@ downloads ATAK (about 370 MB), then its own build for the new ATAK, and checks
 both. Then two Android prompts, back to back: first the market's new build,
 then ATAK. If ATAK asks to load TAKwerx Market between the two, tap Cancel; it
 loads after the restart. Do not cancel the ATAK install once it starts.
+
+**The first time, Android asks to allow installs from ATAK.** The market opens
+that Android screen for you. Switch on **Allow from this source**, then press
+Back. The update goes on by itself, with the same file, nothing downloads
+twice. If you press Back without allowing it, or an install does not finish,
+the ATAK row says **Install did not finish. Tap Try again.** after about a
+minute. Tap Try again and the market asks again. (Before 1.10 this case left the
+row on *Installing…* until you closed and reopened ATAK. If a device is still on
+an older market, do that once and tap Update again.)
+
+**If the market says the device's ATAK is a later build**, Android will not
+install the offered ATAK over it, even when its version number is higher. ATAK's
+build number is the date it was built, and some Play Store builds are newer than
+the tak.gov release. Update that ATAK from where it came from. The market says so
+before it downloads anything.
 
 ATAK comes back on the new version. Open the market: every plugin you had is
 listed as *built for 5.7.0.CIV → 5.8.0.CIV*, and **Update all** moves them over

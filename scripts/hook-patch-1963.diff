@@ -1,0 +1,62 @@
+diff --git a/.claude/hooks/git-guard.sh b/.claude/hooks/git-guard.sh
+index 9abda5e..fe39615 100755
+--- a/.claude/hooks/git-guard.sh
++++ b/.claude/hooks/git-guard.sh
+@@ -1,7 +1,7 @@
+ #!/bin/bash
+ # git-guard: PreToolUse hook enforcing the CLAUDE.md release hard-stops for the
+ # PUBLIC repo takwerx/atak-plugins. Blocks merge-into-main, git tag creation,
+-# pushes to main/tags, and gh release create — unless /release has created a fresh
++# pushes to main/tags, and gh release create/upload/edit/delete — unless /release has created a fresh
+ # authorization sentinel (.claude/.ship-authorized, valid 30 minutes).
+ # Ported from infra-TAK; same semantics, different repo.
+ GG_INPUT="$(cat)" GG_ROOT="${CLAUDE_PROJECT_DIR:-$PWD}" exec python3 <<'PYEOF'
+@@ -98,6 +98,14 @@ def block(what):
+ if re.search(r'\bgh\s+release\s+create\b', cmd):
+     block("gh release create")
+ 
++# A new ATAK target for a version already shipped goes into the live release
++# with gh release upload (ops #1963): no tag and no create, so the rule above
++# never saw it. upload, edit and delete all change what a live release gives
++# devices, so they need the same /release yes.
++m = re.search(r'\bgh\s+release\s+(upload|edit|delete-asset|delete)\b', cmd)
++if m:
++    block("gh release " + m.group(1))
++
+ if re.search(r'\bgit\b[^|;&]*\bpush\b', cmd):
+     if re.search(r'--tags\b', cmd):
+         block("git push --tags")
+diff --git a/.claude/hooks/release-links-guard.sh b/.claude/hooks/release-links-guard.sh
+index 301427e..5bc085f 100755
+--- a/.claude/hooks/release-links-guard.sh
++++ b/.claude/hooks/release-links-guard.sh
+@@ -1,7 +1,7 @@
+ #!/bin/bash
+ # release-links-guard: PreToolUse hook for Bash. Before a plugin's tree is
+ # subtree-pushed to its public repo's main, or a GitHub Release is created
+-# there, run scripts/check-download-links.sh for that plugin and block on
++# there or gets a new APK (gh release upload, ops #1963), run scripts/check-download-links.sh for that plugin and block on
+ # failure. Map Depot 1.6 went out with every README download link aimed at a
+ # release that did not exist; git-guard only scopes to the monorepo, so the
+ # subtree push that published those links was never checked.
+@@ -29,9 +29,19 @@ repo = None
+ m = re.search(r'\bgit\b[^|;&]*\bpush\b[^|;&]*github\.com[/:]takwerx/([A-Za-z0-9._-]+?)(?:\.git)?\s+\S*:(?:refs/heads/)?main\b', cmd)
+ if m:
+     repo = m.group(1)
+-m2 = re.search(r'\bgh\s+release\s+create\b[^|;&]*--repo\s+takwerx/([A-Za-z0-9._-]+)', cmd)
++m2 = re.search(r'\bgh\s+release\s+(?:create|upload)\b[^|;&]*(?:--repo[=\s]\s*|-R\s*)takwerx/([A-Za-z0-9._-]+)', cmd)
+ if m2:
+     repo = m2.group(1)
++# ops #1963: a live plugin release is what devices and the MDM download. A
++# session never edits or deletes one, even after the /release yes; the
++# operator does that on GitHub by hand. (upload is checked like create.)
++m3 = re.search(r'\bgh\s+release\s+(edit|delete-asset|delete)\b[^|;&]*(?:--repo[=\s]\s*|-R\s*)takwerx/([A-Za-z0-9._-]+)', cmd)
++if m3 and m3.group(2) != "atak-plugins":
++    sys.stderr.write("BLOCKED by release-links-guard: gh release " + m3.group(1) + " on takwerx/"
++                     + m3.group(2) + ". A live plugin release is what devices download; it is "
++                     "changed only by the operator on GitHub, never from a session. "
++                     "Do not work around this.\n")
++    sys.exit(2)
+ if not repo or repo == "atak-plugins":
+     sys.exit(0)
+ 

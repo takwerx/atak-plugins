@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <!-- A sun low behind a ridge, the ridge's far side filled: terrain shade. -->
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round"
+        android:pathData="M18 4 A2.6 2.6 0 1 1 17.99 4 Z"/>
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M2 20 L9 9 L13 15 L15.5 12 L22 20 Z"/>
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M9 9 L13 15 L15.5 12 L22 20 L9 20 Z"/>
+</vector>

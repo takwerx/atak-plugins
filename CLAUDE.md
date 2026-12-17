@@ -25,7 +25,7 @@ in one place outside all of them. The layout on the dev Mac:
 
 | Path | What it is |
 |---|---|
-| `~/GitHub/atak-plugins` | The **main checkout**, on `main`, always. Nobody's workspace: `/ship` merges here and `refresh_depot.py` reads here. |
+| `~/GitHub/atak-plugins` | The **main checkout**, on `main`, always. Nobody's workspace: `/release` merges here and `refresh_depot.py` reads here. |
 | `~/GitHub/atak-plugins-<plugin>` | One worktree per plugin, lowercase (`atak-plugins-fobs`, `atak-plugins-camdepot`), on that plugin's branch. It lives as long as the plugin; the branch inside it changes per release. |
 | `~/GitHub/atak-plugins-tooling` | The worktree for shared files, on a `tooling-<topic>` branch. |
 | `~/atak-dist/` | Every submission zip, and every tak.gov-signed APK under `signed/`. `dist` in each checkout is a symlink to it, so `ls dist/` is the same list everywhere and `submission-zip.sh` writes to one place. `env.sh` exports it as `ATAK_DIST`. |
@@ -61,7 +61,7 @@ The rules:
 - **Shared files change only on a tooling branch** in `atak-plugins-tooling`:
   `scripts/`, `.claude/`, this file, the root `README.md`, `.gitignore`, and
   any rule applied to every plugin's `app/build.gradle`. They reach `main` the
-  same day with `/ship tooling` (merge and push, nothing published) and never
+  same day with `/release tooling` (merge and push, nothing published) and never
   ride a plugin's release branch. The MDM versionCode rule sat on
   `camdepot-v1.3` for a day while FOBS 0.4 shipped without it.
 - **A plugin branch contains `main` before it builds a zip or ships, and
@@ -69,16 +69,50 @@ The rules:
   into its branch (SessionStart hook `.claude/hooks/update-from-main.sh`),
   and `submission-zip.sh` does the same before zipping; both go through
   `scripts/check-main-merged.sh --merge`, which touches only a clean tree and
-  on a conflict aborts and names the files. `/ship` runs the plain check. A
+  on a conflict aborts and names the files. `/release` runs the plain check. A
   conflict is the one case for a person: `git merge main`, resolve, commit.
   Before 2026-09-07 the check only refused, and every plugin worktree fell one
   commit behind at every ship.
-- **The main checkout stays on `main`.** `/ship` merges there with
+- **The main checkout stays on `main`.** `/release` merges there with
   `git -C ~/GitHub/atak-plugins`, so `main` is checked out in exactly one
   place and every worktree sees a new `main` the moment it lands. Never
   `git checkout main` in a worktree; git refuses anyway.
 - **In the notes repo, add files by name.** `git add -A` there sweeps up
   another session's half-written handoff; `git pull --rebase` before a push.
+
+## Release wave — every plugin from one session, one yes
+
+**A new ATAK version does not mean a new version of every plugin.** A plugin
+whose code does not change gets one build for the new target at the version
+it already shipped (`check-version-code.sh <Plugin> --target <atak>`, then
+`submission-zip.sh`): one tak.gov submission, no new version, nothing for the
+older targets. On 2026-12-14 the ATAK 5.9 wave bumped all 21 plugins anyway,
+15 of them with no change, and one retired (UAS Flight Plan). It sent 60
+submissions to tak.gov's shared pipeline where 20 were needed. The operator:
+*"we just flooded their entire pipeline uneccessarilY ... make sure this
+never happens again"*. Three guards hold it now: `wave.sh plan` fails a
+version-only bump and a plugin in `scripts/retired-plugins.txt`;
+`submission-zip.sh` refuses a retired plugin; and every tak.gov question
+states the submission count and its reason before any upload.
+In a wave, that build is a `+target` branch: the shipped version plus the
+README link for the new target. It ships into the live release with
+`gh release upload` (no tag, no new release); `scripts/wave.md` steps 2 and 6.
+
+A plugin that did change, for many plugins at once, is a
+**wave**: one branch per plugin on origin, `<prefix><plugin>-v<version>`
+(e.g. `claude/issue-1963-fobs-v0.8`), each with its zips built. A wave is
+shipped from **one** session in the **main checkout**, never from the plugin
+worktrees (operator, 2026-12-14: *"i dont have to go to each folder and have
+it run it? which folder do i start in"*, and *"think about the next time atak
+updates i need an easy way to update all my plugins"*).
+
+When the operator says "ship the wave <prefix>", "release all the plugins" or
+"update all my plugins", follow **`scripts/wave.md`** from its first step:
+the operator's own phone first (nothing goes to tak.gov before their
+**go**), tak.gov for every zip, the official phones, the /release pre-flight
+on every branch, **one** ship prompt, then the /release execute steps per
+plugin, in the order `./scripts/wave.sh plan <prefix>` prints. The one yes to that prompt is the
+/release authorization for every plugin it lists, and for nothing else.
 
 ## One public repo per plugin; this monorepo is where they are built
 
@@ -90,7 +124,7 @@ attached) and its own Issues. GitHub Releases and Issues are per repository, so
 sharing them across plugins in one repo was confusing to hand out.
 
 `takwerx/atak-plugins` (this repo) is the **development workspace**: shared
-scripts, these rules, the scrub/ship gates, all plugins side by side under
+scripts, these rules, the scrub/release gates, all plugins side by side under
 `plugins/`. A plugin reaches its public repo by subtree push, history preserved:
 
 ```bash
@@ -102,7 +136,7 @@ That push is refused when the public repo holds a commit the split does not:
 a pull request merged there (the Claude worker opens them), the worker
 workflow, the Market's community list. On 2026-10-31 all 16 public repos did.
 `scripts/sync-public-repo.sh <Plugin>` checks it and `--merge` brings the
-public commits back into `plugins/<Name>`; `/ship` runs it in pre-flight.
+public commits back into `plugins/<Name>`; `/release` runs it in pre-flight.
 Merging alone is not enough: the plain split drops a parent it was never told
 about, so the script also writes a recorded split (the `--rejoin` commit)
 whose split has the public main as a parent, and that is what makes the next
@@ -137,6 +171,19 @@ with no license is not permissive by default, it is all rights reserved: two
 people offered work on takwerx/comms in September 2026 and neither could open a
 pull request, and the same question sat unanswered on takwerx/map-depot for a
 week.
+
+**Every plugin carries its issue forms and SECURITY.md.** `.github/ISSUE_TEMPLATE/`
+(`bug.yml`, `feature.yml`, `config.yml`) and `SECURITY.md`, so a bug report
+arrives with the plugin version, ATAK version and device already in it instead
+of after a round trip, and a vulnerability goes to the repo's private reporting
+rather than a public issue. The text lives once in
+`scripts/templates/community-health/`; `scripts/add-community-health.sh
+<Plugin>|--all [--force]` writes it, filling in the display name and public
+repo name from the README (title line and the `All releases:` link), and
+`new-plugin.sh` runs it. Change the template, re-run with `--force`, and
+publish each plugin with `/ship <Plugin> docs`. No email address goes in these
+files: publish-scrub blocks them, and SECURITY.md points at GitHub's private
+reporting instead.
 
 The exception matters and is not boilerplate. A plugin's classes load into
 ATAK's process and call its API directly, so the AGPL needs an additional
@@ -200,7 +247,7 @@ trip. like menus ... that arent map features"*). Only map shots wait for the
 signed build, and the operator frames those on the screenshot phone.
 `submission-zip.sh` stops when a release changes layouts, strings or UI code
 and no manual picture; `PICTURES_CHECKED=1` answers it when the manual shows
-none of those screens, or only map shots need retaking. `/ship` asks again.
+none of those screens, or only map shots need retaking. `/release` asks again.
 
 A plugin's *support surface* is its own repo: its Releases carry the
 tak.gov-signed APKs, its Issues take the bug reports. Anything that is not a
@@ -211,7 +258,7 @@ list does not read as if it were something to install.
 Each `plugins/<Name>/` carries its own `.gitignore` so it is safe as a standalone
 repo root. Per-plugin tags/releases live in the plugin repo (`v0.3`); this repo
 does not carry plugin release tags. The root README is the index of plugins →
-public repos. `/ship` covers the subtree push and the per-plugin release.
+public repos. `/release` covers the subtree push and the per-plugin release.
 
 ## Plugin UI standard — look like ATAK, not like a plugin
 
@@ -235,7 +282,7 @@ not have to be taught it again. The rules below are the base it builds on.
 **When the operator likes something and says it should be the standard** ("make
 this the standard", "I want this in my other plugins"), add it to the skill the
 same day, from any session: a `tooling-<topic>` branch in `atak-plugins-tooling`,
-then `/ship tooling`. A memory alone is not enough; memory is recalled by chance,
+then `/release tooling`. A memory alone is not enough; memory is recalled by chance,
 the skill is loaded for every new plugin. It changes new plugins only, never the
 existing ones unless the operator asks there.
 
@@ -296,8 +343,12 @@ silently trimmed map reads as the whole picture.
 ## The SDK lives outside this repo
 
 - Path: `~/atak-sdk/ATAK-CIV-<version>/`, one per target, all from tak.gov:
-  `5.6.0.23`, `5.7.0.14`, `5.8.0.3` (`local-properties.sh` picks the newest per
-  target). `5.6.0.8` is older and only still supplies `takdev.plugin`. The open
+  `5.6.0.23`, `5.7.0.14`, `5.8.0.10`, `5.9.0.4` (`local-properties.sh` picks the newest per
+  target; 5.8.0.3 and 5.8.0.5 stay installed; every plugin that targets 5.8.0 builds
+  against 5.8.0.10, debug and release, ops #802; every plugin retargeted to 5.9.0
+  builds against 5.9.0.4, debug and release, ops #1959). ATAK 5.9.0.4 removed
+  `Marker.setMarkerHitBounds`: FOBS calls it through `HitBounds` (reflection), so one
+  source still builds for 5.6 to 5.9. `5.6.0.8` is older and only still supplies `takdev.plugin`. The open
   source at `TAK-Product-Center/atak-civ` (checked out at `~/atak-sdk/atak-civ-source`)
   stops at 5.5.1.10 and is not what any plugin builds against.
 - Contains `main.jar` (the ATAK API you compile against), `atak-gradle-takdev.jar`
@@ -323,6 +374,47 @@ Consequence: **GitHub Actions cannot build these plugins today.** CI would need 
 which we may not ship. The supported CI path is `takrepo.url/user/password`
 (artifacts.tak.gov Artifactory) as repo secrets — wire that up if/when a tak.gov
 Artifactory account exists. Do not "solve" CI by committing the SDK.
+
+**PR checks (`.github/workflows/pr-checks.yml`, takwerx/ops#238).** The Studio can
+build them, because the SDK is on its disk: every pull request runs
+`scripts/ci-plugin-check.sh <Plugin>` (civ debug build + unit tests, through
+`heavy`) for each plugin it touches, and a free GitHub job fails any PR that adds
+SDK binaries or signing keys. The build job only runs for same-repo branches,
+never forks, and only once repo variable `TIER1_PLUGIN_BUILDS` is `true` and a
+`tak-worker` runner is registered to this repo. Branch protection requires
+`checks-ok`. The same command works by hand. A plugin with no `junit`
+dependency (the SDK template ships none) is built without running tests.
+
+**Release checks (ops #692).** A green debug build says nothing about what ships.
+`scripts/ci-plugin-check.sh <Plugin> --release` builds `assembleCivRelease` (minify
+and proguard on) plus the unit tests, and prints `APK=<path>`. `scripts/ci-load-smoke.sh
+<apk>` installs that APK on the tak-dev emulator, answers ATAK's "Load plugin?" prompt
+and judges ATAK's own log: `PASS`, or a refusal quoting the log line. Exit 3 means it
+could not run (emulator down, wrong ATAK) and is never a pass. `--catalog <Plugin>` checks
+the exact file the TAKwerx Market would download (size, SHA-256, version code, package);
+it can only load a tak.gov-signed APK on official ATAK, so on the dev-ATAK emulator that
+step reports "not run" and the phone check stays. `scripts/ci-static-check.sh [<plugin
+dir>]` needs no SDK and no network: build-file invariants, manifest, proguard keep rule,
+SDK artifacts, publish scrub; the `static` job runs it on every PR, forks included.
+Their offline tests are `scripts/test-ci-*.sh`. `/ship` runs the first two in pre-flight
+(the patch is in ops #692).
+
+**CloudTAK web plugins (ops #692).** No APK, so the emulator is not the gate. The gate is a
+real Marketplace install on a box with TAK Portal and CloudTAK, then a look at what CloudTAK
+serves: `scripts/ci-cloudtak-plugin-check.py --via '<cmd that runs a shell line on the box>'
+--plugin <marketplace id> --map-url https://map.<domain> [--reinstall] [--label '<menu text>']
+[--screenshot FILE]`. It stages the install and presses Deploy (the Marketplace page's own two
+calls to TAK Portal on the box), waits for the job (it must end `complete`), checks the plugin's
+folder and the Portal's installed flag, then fetches the map page's scripts and requires
+`plugins/<id>/index` for the plugin AND for every other plugin the Portal lists installed. A
+folder on disk is not proof: on Nov 12, 2026 installs ended `complete` with the files in place
+while CloudTAK's app loaded no plugin (ops #687). With `--screenshot` a headless browser signs
+in (token signed inside the api container) and screenshots the plugin's menu entry. Examples of
+`--via`: `ssh test12`, or `fresh-install/box <run id>` from the ops checkout for a kept
+fresh-install VM. Exit 0 is the only pass (3 = could not run). Offline test:
+`scripts/test-ci-cloudtak-plugin-check.sh` (real broken and good served apps). Use a fresh
+box (`fresh-install/run --full --keep`) or a fleet box nobody else is using
+(`testing-activity.py` first); never test8. A rebuild takes 15 to 40 minutes.
 
 ## Toolchain (already installed on the dev Mac)
 
@@ -351,7 +443,7 @@ visible (the Studio's emulator disappears); unset it for emulator work.
 that first proposes one, *before* any design conversation: it settles the name,
 makes the worktree, scaffolds inside it, removes the template manual, opens the
 PLAN, and hands the session over to the new worktree. This is a skill for the
-same reason `/ship` is: the rule was prose and prose lost to momentum. Comms
+same reason `/release` is: the rule was prose and prose lost to momentum. Comms
 and Feature Layer both got their folder late, because a session that starts
 talking about an idea keeps working in whatever directory it is already in.
 
@@ -377,7 +469,7 @@ git add plugins/<Name> && git commit
 package/class/descriptor, sets `rootProject.name`, removes the template's
 placeholder manual, and writes a gitignored `local.properties`. Open the session in that worktree; the plugin lives there
 through every release, the branch changing per version. Before its first
-`/ship`, its public repo `takwerx/<plugin-repo>` must exist (see "One public
+`/release`, its public repo `takwerx/<plugin-repo>` must exist (see "One public
 repo per plugin") and `refresh_depot.py` must list it (HARD RULE 2).
 
 **Plugin names are letters and digits only — no dashes, no underscores.** Capitals are
@@ -514,6 +606,11 @@ not look like a version problem.
 - `ext.ATAK_VERSION` in `app/build.gradle` sets the target.
 - Request a build artifact for **every** ATAK version the fleet runs. One APK is not
   enough once customers are on mixed versions.
+- A new ATAK version (5.9 from ops #1963) is a new target of the NEXT release, never
+  an extra APK on a released version: `check-version-code.sh --live`, the `v<version>`
+  tag and the GitHub release all refuse a version that already exists, so the plugin's
+  version moves up and ships every target again (5.6, 5.7, 5.8 and 5.9). The Market
+  lists a new ATAK version only after every plugin in its catalog has that build out.
 - Prefer the stable `gov.tak.api.*` classes over `com.atakmap.android.*` internals wherever
   an equivalent exists — the stable API is not obfuscated and survives version changes.
   This is a design rule, not a preference: it decides whether a plugin survives an ATAK
@@ -596,6 +693,12 @@ Check it on a device by opening Settings → Tool Preferences, not by unzipping 
 The script's last check extracts the zip to a clean directory and builds it — a zip that
 does not build from a clean extract will not build on tak.gov.
 
+**Upload with `/takgov`.** It submits the zips in the operator's Chrome, watches the
+takwerx inbox for the "finished" email, then downloads the return zips and runs
+`takgov-intake.sh`. It asks the operator one thing: be logged in to tak.gov as takwerx. It needs the
+Claude in Chrome tools (`/chrome` -> Enabled by default, once). Claude never types a
+password or 2FA code.
+
 ### When some ATAK targets build at tak.gov and others do not
 
 tak.gov reports no failure reason, so this reads like a version-compatibility
@@ -603,7 +706,7 @@ problem. It usually is not. **Diff the zips before suspecting the plugin** — t
 three zips for a release differ in exactly one character, `ext.ATAK_VERSION`:
 
 ```bash
-for v in 5.6.0 5.7.0 5.8.0; do unzip -q dist/<Name>-<ver>-$v.zip -d /tmp/z/$v; done
+for v in 5.6.0 5.7.0 5.8.0 5.9.0; do unzip -q dist/<Name>-<ver>-$v.zip -d /tmp/z/$v; done
 diff -rq /tmp/z/5.6.0 /tmp/z/5.7.0        # expect: app/build.gradle only
 ```
 
@@ -670,7 +773,7 @@ checked against the SBOM: a product the SBOM does not list is reported as a
 misidentified artifact and does not fail the gate, and one the SBOM *does* list
 fails it and has to be updated.
 
-`/ship` runs this before it will publish anything, and the scans stay on disk as
+`/release` runs this before it will publish anything, and the scans stay on disk as
 the record of what was checked.
 
 ### Point of contact — recorded once, injected automatically
@@ -756,7 +859,7 @@ git push https://github.com/takwerx/atak-plugin-pipeline.git pipeline-export:ref
 ```
 
 Its scripts are **deliberate forks** of `scripts/`, not links: they drop the
-worktrees, the notes repo, the depot catalog and `/ship`, and resolve a plugin
+worktrees, the notes repo, the depot catalog and `/release`, and resolve a plugin
 through `plugin_dir()` instead of assuming `plugins/<Name>/`. So a fix to a gate
 here is a fix there too, in the same tooling branch, or the public copy drifts.
 It must never carry an SDK artifact, a takwerx server, catalog or fleet detail,
@@ -767,7 +870,7 @@ or a notes-repo path; its own CI refuses binaries and SDK file names.
 `joshuafuller/atak-plugin-skill` is installed at `~/.claude/skills/atak-plugin` and
 auto-triggers on ATAK work. It is good and worth reading, particularly
 `references/testing.md`. Its facts were measured on one ATAK-CIV 5.8.0.1 device;
-ours were measured on this operator's phones across 5.6, 5.7 and 5.8. **Where they
+ours were measured on this operator's phones across 5.6, 5.7 and 5.8 (and on emulators on 5.9). **Where they
 disagree, this file is authoritative.** Three specific places it will steer a
 session wrong:
 
@@ -858,8 +961,8 @@ it could neither upgrade one with the other nor treat them as one file.
 Watchtower had accepted Cam Depot 1.3 because only one target was loaded. Since
 2026-09-20 the code is `(MAJOR*10000 + MINOR*100 + PATCH) * 10000 + ATAK_MAJOR*1000
 + ATAK_MINOR*10 + ATAK_PATCH`, from `PLUGIN_VERSION` and `ATAK_VERSION` (1.3 on
-5.8.0 → 103005080), so the three builds of a release carry three codes, ordered
-5.6 < 5.7 < 5.8, and every release is above the last on every target. Every
+5.8.0 → 103005080), so the builds of a release carry one code each, ordered
+5.6 < 5.7 < 5.8 < 5.9, and every release is above the last on every target. Every
 new-scheme code is above every old one, so the switch is a plain upgrade on
 every phone. The ceilings are plugin major 20, ATAK major 9, ATAK patch 9; the
 build throws past them. `check-version-code.sh --signed` reads each target's
@@ -877,7 +980,7 @@ resubmission is a new version; `--target` lets one target that was never
 signed be re-zipped), and with `--signed` this version's APKs are all present,
 one per target the README links, carry that target's code, and keep the package
 name and signing certificate of the last release. `submission-zip.sh` runs it per
-target before zipping, `/ship` runs it with `--signed --live`, and
+target before zipping, `/release` runs it with `--signed --live`, and
 `release-links-guard.sh` blocks the subtree push and `gh release create` on a
 FAIL. Watchtower accepted Cam Depot 1.3 as the update to 1.2 on 2026-09-06,
 which is the proof this is the shape an update has to have. What remains:
@@ -985,6 +1088,40 @@ never runs the plugin's `onStop`, an install or upgrade does, and UAS Flight
 Plan passed the kill while every reinstall lost the plan. Where every plugin stood on 2026-10-06, with the
 fix for each: `../atak-plugins-notes/docs/AUDIT-2026-10-06-offline-after-restart.md`.
 
+## Every plugin works on FirstNet
+
+The crews are on FirstNet LTE, and FirstNet gives the device an IPv6 address
+that Android tries first. Some agency firewalls block that address. On
+2026-11-17 Sit Rep showed "no census data" in Arlington VA on a Note 20: the
+Census Bureau's firewall answered every FirstNet IPv6 request with a
+`Request Rejected` page (HTTP 200, HTML) and the same request over IPv4 with
+data. EPA's `geodata.epa.gov` never answers FirstNet IPv6 at all, so each
+request waited out the 15 s connect timeout. Every one of those hosts works
+from the Studio, so no desk test finds this. The operator made it a rule the
+next day: whatever caused this is addressed across the whole fleet.
+
+- **Every host a plugin calls has a probe result from a FirstNet device.**
+  `scripts/check-firstnet.sh --probe <Plugin>` runs curl on the device over
+  IPv6 and IPv4 and records each host in
+  `../atak-plugins-notes/firstnet-hosts.txt` (commit it there by name). A
+  device on a FirstNet phone's hotspot counts: its egress is rejected the
+  same way (s10-dev-3 on the Note 20's hotspot, 2026-11-18).
+- **A host that fails on FirstNet needs the IPv4 fallback.** Copy Sit Rep's
+  `net/Http.java`: it retries a `Request Rejected` page over the host's IPv4
+  address on a TLS socket that still checks the certificate, and
+  `ipv6Dead()` sends a host whose IPv6 address does not take a connection in
+  3 s to IPv4 for the session.
+- **The gate:** `scripts/check-firstnet.sh <Plugin>` needs no device. It fails
+  on a host never probed or probed more than 120 days ago, and on a bad host
+  in a plugin with no fallback. `submission-zip.sh` runs it before zipping
+  and `/release` runs it again.
+
+Status on 2026-11-18 (all 116 hosts on `main` plus FireView probed): bad on
+FirstNet are `tigerweb.geo.census.gov` and `geocoding.geo.census.gov`
+(rejected) and `geodata.epa.gov` (silent). Sit Rep 0.3 handles all three;
+Feature Layer (TIGERweb) and FireCast (Census geocoder) need the fallback in
+their next release.
+
 ## Anything that keeps running after the tap
 
 ATAK runs one tool at a time and ends the active tool whenever another starts,
@@ -1016,8 +1153,8 @@ Mechanics: `scripts/check-depot-catalog.sh <Plugin>` checks the live catalog
 against `PLUGIN_VERSION` on every target the README links; `--refresh` first
 rebuilds and publishes it from the GitHub Releases
 (`../atak-plugins-notes/tools/publish_depot.sh`, which refuses to remove or
-downgrade anything). `/ship` runs it as a step, and
-`.claude/hooks/ship-close-guard.sh` blocks `/ship` from re-locking until the
+downgrade anything). `/release` runs it as a step, and
+`.claude/hooks/ship-close-guard.sh` blocks `/release` from re-locking until the
 check passes. A nightly launchd job on the dev Mac runs the same publisher, so
 a missed step self-heals within a day. Do not work around the guard; fix the
 catalog.
@@ -1037,20 +1174,23 @@ catalog.
   whenever a change touches any of: network fetch, file writes or deletes, path
   construction from external input, parsing anything a server sent, or a version
   bump of vendored third-party code. Record the result (date, commit, outcome) in
-  `../atak-plugins-notes/docs/`. `/ship` then cites that record instead of
+  `../atak-plugins-notes/docs/`. `/release` then cites that record instead of
   discovering things when the APKs are already signed.
 - **`/new-plugin` is the ONLY way a new plugin starts**, invoked on the first
   message that proposes one — see "Creating a plugin".
-- **`/ship` is the ONLY path to `main`, a tag, or a GitHub Release.** The
+- **`/release` is the ONLY path to `main`, a tag, or a GitHub Release.** It was
+  `/ship` until 2026-11-24, when Claude Code shipped a built-in `ship` skill
+  (commit, push, open a pull request) that took the name: the operator typed
+  `/ship SitRep` and got its usage text. Never name this skill `ship` again. The
   PreToolUse hook `.claude/hooks/git-guard.sh` mechanically blocks merge-to-main,
-  `git tag`, pushes of main/tags, and `gh release create`; `/ship` runs pre-flight
+  `git tag`, pushes of main/tags, and `gh release create`; `/release` runs pre-flight
   (publish scrub, device-verification evidence, security scan, zips, open issues,
   commit scan), presents the ship prompt, and unlocks the guard for 30 minutes
   after an explicit "Ship it". Never create `.claude/.ship-authorized` outside
-  `/ship`. General approval given before the prompt does not count. Shared
-  files (scripts, hooks, this file) go to `main` with `/ship tooling` the same
+  `/release`. General approval given before the prompt does not count. Shared
+  files (scripts, hooks, this file) go to `main` with `/release tooling` the same
   day they change: merge and push, nothing published anywhere.
-- **A file that cannot change the APK is published with `/ship <Plugin> docs`,
+- **A file that cannot change the APK is published with `/release <Plugin> docs`,
   not with a version.** A README, a guide, a screenshot, a LICENSE. Until
   2026-09-14 the only route to a plugin's public repo was the subtree push
   inside a release, and a release refuses a version already signed -- so the

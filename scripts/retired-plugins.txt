@@ -1,0 +1,5 @@
+# Plugins takwerx no longer makes. One per line: <PluginDir> <note>.
+# wave.sh refuses a wave branch for any of them, and submission-zip.sh refuses
+# to zip one, so no tak.gov build is ever made for a plugin that ships nowhere
+# (ops #1963, 2026-12-14: four UAS Flight Plan builds went to tak.gov).
+UASFlightPlan folded into AirAware
