@@ -1050,6 +1050,8 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
             goes.append("Ignition set to ").append(clock(r.originAt)).append(", ").append(r.nowMinutes())
                     .append(" min before this run: each ring is where the fire should be by its time, the ")
                     .append(clock(r.ranAt)).append(" one now.\n");
+        if (r.offlineGround)
+            goes.append(OFFLINE_GROUND_LINE).append('\n');
         if (r.ground != null) {
             for (int i = 0; i < r.steps.length; i++) {
                 final int min = r.steps[i];
@@ -1215,8 +1217,13 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
         inputs(r);
     }
 
+    /** Said on the page when the run read the ground downloaded to this device. */
+    static final String OFFLINE_GROUND_LINE = "Ground: offline ground on this device (downloaded LANDFIRE 2024), no network used for it.";
+
     private void inputs(FireModel.Run r) {
         final StringBuilder in = new StringBuilder();
+        if (r.offlineGround)
+            in.append(OFFLINE_GROUND_LINE).append('\n');
         if (r.site != null) {
             in.append("Fuel: ").append(r.fuelName == null || r.fuelName.isEmpty() ? "code " + r.site.fuelModel : r.fuelName).append(" (LANDFIRE 2024).\n");
             in.append(String.format(Locale.US, "Slope %.0f°, facing %s (%.0f°), canopy %.0f%%.\n",

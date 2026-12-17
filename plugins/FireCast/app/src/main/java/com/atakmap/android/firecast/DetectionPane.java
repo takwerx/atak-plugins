@@ -14,6 +14,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import com.atak.plugins.impl.PluginLayoutInflater;
+import com.atakmap.android.firecast.model.OfflineGround;
 import com.atakmap.android.firecast.plugin.R;
 import com.atakmap.android.maps.MapView;
 
@@ -31,7 +32,8 @@ import java.util.Locale;
  * what is in the map view, not everything fetched: a list of a thousand detections two
  * counties away is not a list.
  */
-public class DetectionPane implements DetectionFeed.Listener, FirisModels.Listener, PyrecastForecasts.Listener {
+public class DetectionPane implements DetectionFeed.Listener, FirisModels.Listener, PyrecastForecasts.Listener,
+        OfflineGround.Listener {
 
     /** Most rows in the list. Past this the list stops being readable long before it stops being slow. */
     private static final int MAX_ROWS = 300;
@@ -41,6 +43,7 @@ public class DetectionPane implements DetectionFeed.Listener, FirisModels.Listen
     private final DetectionFeed feed;
     private final FirisModels firis;
     private final PyrecastForecasts pyrecast;
+    private final OfflineGround ground;
     private final View root;
     private final View header;
     private final ListView list;
@@ -49,7 +52,7 @@ public class DetectionPane implements DetectionFeed.Listener, FirisModels.Listen
 
     private List<HeatDetection> rows = new ArrayList<>();
     private final android.content.SharedPreferences prefs;
-    private Fold models, feeds, filters, key;
+    private Fold models, feeds, filters, key, groundFold;
 
     /**
      * One drop-down row: a head reading "Name: value", an arrow, and a body hidden until
@@ -93,12 +96,13 @@ public class DetectionPane implements DetectionFeed.Listener, FirisModels.Listen
     }
 
     public DetectionPane(MapView mapView, Context pluginContext, DetectionFeed feed, FirisModels firis,
-            PyrecastForecasts pyrecast) {
+            PyrecastForecasts pyrecast, OfflineGround ground) {
         this.mapView = mapView;
         this.pluginContext = pluginContext;
         this.feed = feed;
         this.firis = firis;
         this.pyrecast = pyrecast;
+        this.ground = ground;
         this.root = PluginLayoutInflater.inflate(pluginContext, R.layout.main_layout, null);
         this.list = (ListView) root;
         this.header = PluginLayoutInflater.inflate(pluginContext, R.layout.pane_header, null);
@@ -107,6 +111,7 @@ public class DetectionPane implements DetectionFeed.Listener, FirisModels.Listen
         models = new Fold(R.id.fold_models_head, R.id.fold_models_chev, R.id.fold_models_body, "fold.models");
         feeds = new Fold(R.id.fold_feeds_head, R.id.fold_feeds_chev, R.id.source_buttons, "fold.feeds");
         filters = new Fold(R.id.fold_filters_head, R.id.fold_filters_chev, R.id.fold_filters_body, "fold.filters");
+        groundFold = new Fold(R.id.fold_ground_head, R.id.fold_ground_chev, R.id.fold_ground_body, "fold.ground");
         key = new Fold(R.id.fold_key_head, R.id.fold_key_chev, R.id.legend, "fold.key");
         list.addHeaderView(header, null, false);
         list.setAdapter(adapter);
@@ -124,6 +129,7 @@ public class DetectionPane implements DetectionFeed.Listener, FirisModels.Listen
         wireFilters();
         wireFiris();
         wirePyrecast();
+        onGroundChanged();
         refreshUi();
     }
 
@@ -755,6 +761,170 @@ public class DetectionPane implements DetectionFeed.Listener, FirisModels.Listen
         t.setTextColor(Color.WHITE);
         row.addView(t);
         return row;
+    }
+
+    // ---- Offline ground -----------------------------------------------------------
+
+    /** Any thread: the download worker calls this. The pane redraws on the map's thread. */
+    @Override
+    public void onGroundChanged() {
+        mapView.post(new Runnable() {
+            @Override
+            public void run() {
+                showGround();
+            }
+        });
+    }
+
+    /** Rebuilds the fold: the downloaded states with Delete, what is coming, and the picker button. */
+    private void showGround() {
+        if (groundFold == null)
+            return;
+        if (ground == null) {
+            groundFold.head.setVisibility(View.GONE);
+            groundFold.chevron.setVisibility(View.GONE);
+            groundFold.body.setVisibility(View.GONE);
+            return;
+        }
+        final OfflineGround.Snapshot snap = ground.snapshot();
+        final LinearLayout body = (LinearLayout) groundFold.body;
+        body.removeAllViews();
+        int held = 0;
+        long bytes = 0;
+        int whole = 0;
+        for (final OfflineGround.Row r : snap.rows) {
+            if (!r.wanted)
+                continue;
+            held++;
+            bytes += r.bytes;
+            if (r.complete())
+                whole++;
+            body.addView(groundRow(r));
+        }
+        final TextView status = new TextView(mapView.getContext());
+        status.setTextSize(12f);
+        status.setTextColor(0xFFBBBBBB);
+        status.setPadding(0, dp(2), 0, dp(6));
+        if (held == 0)
+            status.setText("Nothing downloaded. A model run fetches the ground it needs over the network. "
+                    + "Download a state and a run inside it needs no network.");
+        else if (snap.waiting)
+            status.setText("Waiting for the network" + (snap.error == null ? "" : " (" + snap.error + ")")
+                    + ". The download goes on by itself.");
+        else if (snap.busy)
+            status.setText("Downloading. It goes on if ATAK restarts or the signal drops.");
+        else
+            status.setText("A model run inside a downloaded state needs no network.");
+        body.addView(status);
+        final Button pick = (Button) PluginLayoutInflater.inflate(pluginContext, R.layout.source_button, null);
+        pick.setText("Download a state");
+        pick.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pickState();
+            }
+        });
+        body.addView(pick);
+        final TextView note = new TextView(mapView.getContext());
+        note.setText("Lower 48, LANDFIRE CONUS, 30 m: fuel, slope, aspect, vegetation type and canopy.");
+        note.setTextSize(12f);
+        note.setTextColor(0xFFBBBBBB);
+        note.setPadding(0, dp(2), 0, 0);
+        body.addView(note);
+        groundFold.label("Offline ground", held == 0 ? "none"
+                : held + (held == 1 ? " state, " : " states, ") + OfflineGround.size(bytes)
+                        + (whole < held ? ", downloading" : ""));
+    }
+
+    private View groundRow(final OfflineGround.Row r) {
+        final View row = PluginLayoutInflater.inflate(pluginContext, R.layout.ground_row, null);
+        final TextView t = row.findViewById(R.id.ground_text);
+        final String rest;
+        if (r.complete())
+            rest = "  ·  " + OfflineGround.size(r.bytes) + " on device";
+        else
+            rest = "  ·  " + r.tilesDone + " of " + r.tilesTotal + " tiles, " + OfflineGround.size(r.bytes)
+                    + " of about " + OfflineGround.size(r.estimate);
+        t.setText(listItem(r.name, rest));
+        final Button del = row.findViewById(R.id.ground_delete);
+        del.setText(r.complete() ? "Delete" : "Cancel");
+        del.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new AlertDialog.Builder(mapView.getContext())
+                        .setTitle((r.complete() ? "Delete " : "Cancel and delete ") + r.name + "?")
+                        .setMessage("This removes " + OfflineGround.size(r.bytes) + " from this device. "
+                                + "A model run there will fetch its ground over the network again.")
+                        .setPositiveButton("Delete", new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface d, int which) {
+                                ground.delete(r.code);
+                            }
+                        })
+                        .setNegativeButton("Keep", null)
+                        .show();
+            }
+        });
+        return row;
+    }
+
+    /** The states not downloaded yet, each with its size before anything starts. */
+    private void pickState() {
+        final List<OfflineGround.Row> left = new ArrayList<>();
+        for (OfflineGround.Row r : ground.snapshot().rows)
+            if (!r.wanted)
+                left.add(r);
+        if (left.isEmpty()) {
+            new AlertDialog.Builder(mapView.getContext())
+                    .setTitle("Download a state")
+                    .setMessage(ground.snapshot().rows.isEmpty()
+                            ? "The state list is still loading. Try again in a moment."
+                            : "Every state in the lower 48 is downloaded.")
+                    .setPositiveButton("Close", null)
+                    .show();
+            return;
+        }
+        final CharSequence[] items = new CharSequence[left.size()];
+        for (int i = 0; i < items.length; i++)
+            items[i] = listItem(left.get(i).name, "  ·  about " + OfflineGround.size(left.get(i).estimate));
+        new AlertDialog.Builder(mapView.getContext())
+                .setTitle("Download a state")
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        confirmDownload(left.get(which));
+                    }
+                })
+                .setNegativeButton("Close", null)
+                .show();
+    }
+
+    private void confirmDownload(final OfflineGround.Row r) {
+        final String why = ground.whyNot(r.code);
+        if (why != null) {
+            new AlertDialog.Builder(mapView.getContext())
+                    .setTitle(r.name)
+                    .setMessage(why + ".")
+                    .setPositiveButton("Close", null)
+                    .show();
+            return;
+        }
+        new AlertDialog.Builder(mapView.getContext())
+                .setTitle("Download " + r.name + "?")
+                .setMessage("About " + OfflineGround.size(r.estimate) + " (" + r.tilesTotal + " tiles) on this device. "
+                        + "It uses mobile data unless you are on Wi-Fi. "
+                        + "It resumes after a lost signal or an ATAK restart.")
+                .setPositiveButton("Download", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        final String err = ground.start(r.code);
+                        if (err != null)
+                            android.widget.Toast.makeText(mapView.getContext(), err, android.widget.Toast.LENGTH_LONG)
+                                    .show();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private int dp(int v) {

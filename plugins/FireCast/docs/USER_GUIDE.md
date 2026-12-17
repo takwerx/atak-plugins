@@ -270,6 +270,16 @@ PyreCast ranks its own runs by how much burned at the end of the forecast. FireC
 
 Everything FireCast has fetched or run stays on the device. After a restart of ATAK, or with no signal, your runs, the last detections, NASA's perimeters, the FIRIS runs with their structure counts and the PyreCast forecasts come back, with their age on the pane. Switching a layer off only hides it. A failed fetch never empties what you already have, and a new run with no signal says what it could not reach, for example "Could not read the fuel and slope here", and leaves your other runs alone.
 
+### Offline ground
+
+A model run needs the fuel, slope and canopy of the ground. Without a download, FireCast fetches them from LANDFIRE when you start a run, so a run needs signal.
+
+To run with no signal, download the ground for a state. Open **Offline ground** on the pane and tap **Download a state**. The list shows the size of each state before you start. Only the lower 48 states are on the list. The data is LANDFIRE CONUS at 30 m: fuel model, slope, aspect, vegetation type and the four canopy grids.
+
+A download is large. Use Wi-Fi where you can. The pane shows the progress. If the signal drops, or you restart ATAK, the download carries on from where it stopped. **Cancel** stops it. **Delete** removes the state from the device and frees the space.
+
+A run inside a downloaded state uses no network for the ground. The model page says *on offline ground*. A run outside every downloaded state still fetches the ground as before.
+
 ## 6. What to keep in mind
 
 A spread model gives a direction and an order of magnitude. It is not a plan to base a perimeter on. Fuel and slope are the real ground, but the wind is one reading or a coarse forecast and cannot know a canyon, there is no suppression in it, and house-to-house spread is an average over past fires, not this street. Run it again as the wind changes.

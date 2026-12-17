@@ -293,6 +293,39 @@
             android:text="Refresh now" />
     </LinearLayout>
 
+    <!-- Offline ground: LANDFIRE ground downloaded by state, so a run there needs no
+         network. The body is built in code from the downloaded states. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="6dp">
+        <Button
+            android:id="@+id/fold_ground_head"
+            style="@style/TakwerxButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="Offline ground" />
+        <ImageButton
+            android:id="@+id/fold_ground_chev"
+            style="@style/TakwerxIconButton"
+            android:layout_width="44dp"
+            android:layout_weight="0"
+            android:layout_marginRight="0dp"
+            android:contentDescription="Show offline ground"
+            android:src="@drawable/ic_expand" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/fold_ground_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:visibility="gone" />
+
     <!-- Map key -->
     <LinearLayout
         android:layout_width="match_parent"

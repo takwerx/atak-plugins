@@ -75,9 +75,12 @@ public final class Landscape {
     public final Raster cc, ch, cbh, cbd;
     /** The square asked for, degrees: south, west, north, east. */
     public final double south, west, north, east;
+    /** True when the grids came off the downloaded offline ground, not the network or a saved square. */
+    public final boolean offline;
 
     private Landscape(Raster fuel, Raster slope, Raster aspect, Raster evt, Raster[] canopy,
-            double s, double w, double n, double e) {
+            double s, double w, double n, double e, boolean offline) {
+        this.offline = offline;
         this.fuel = fuel;
         this.slope = slope;
         this.aspect = aspect;
@@ -106,6 +109,12 @@ public final class Landscape {
         final double dLat = halfKm * 1000d / 111320d;
         final double dLon = halfKm * 1000d / (111320d * Math.max(0.02d, Math.cos(Math.toRadians(lat))));
         final double s = lat - dLat, n = lat + dLat, w = lon - dLon, e = lon + dLon;
+        // A box inside the states the operator downloaded needs no network at all. A box
+        // that reaches past them (or any other trouble with the tiles) goes on to the
+        // saved squares and the service, as it did before there was an offline ground.
+        final Landscape off = fromTiles(tilesRoot(), s, w, n, e);
+        if (off != null)
+            return off;
         File dir = new File(root(), key(lat, lon, halfKm));
         // A square saved for another start that holds this whole one serves it with no
         // network: a run moved a few hundred meters, or run again a day later with the
@@ -135,11 +144,47 @@ public final class Landscape {
         } catch (Exception ex) {
             Log.w(TAG, "canopy grids unavailable, surface fire only: " + ex);
         }
-        return new Landscape(fuel, slope, aspect, evt, canopy, s, w, n, e);
+        return new Landscape(fuel, slope, aspect, evt, canopy, s, w, n, e, false);
     }
 
     private static File root() {
         return FileSystemUtils.getItem("tools/firecast/landscape");
+    }
+
+    /** Where the downloaded offline ground lives: one folder per tile, shared by every state. */
+    static File tilesRoot() {
+        return FileSystemUtils.getItem("tools/firecast/ground/tiles");
+    }
+
+    /**
+     * The box laid together from downloaded tiles; null when any tile it touches was not
+     * downloaded, or when a tile cannot be read. Never throws and never uses the network.
+     */
+    static Landscape fromTiles(File tiles, double s, double w, double n, double e) {
+        if (!Stitch.covers(tiles, s, w, n, e))
+            return null;
+        try {
+            final Raster fuel = Stitch.grid(tiles, "fuel.tif", s, w, n, e);
+            final Raster slope = Stitch.grid(tiles, "slope.tif", s, w, n, e);
+            final Raster aspect = Stitch.grid(tiles, "aspect.tif", s, w, n, e);
+            final Raster evt = Stitch.grid(tiles, "evt.tif", s, w, n, e);
+            // All ocean: the service has no ground here, so ask it as before.
+            if (fuel == null || slope == null || aspect == null || evt == null)
+                return null;
+            Raster[] canopy = null;
+            try {
+                final Raster cc = Stitch.grid(tiles, "cc.tif", s, w, n, e), ch = Stitch.grid(tiles, "ch.tif", s, w, n, e),
+                        cbh = Stitch.grid(tiles, "cbh.tif", s, w, n, e), cbd = Stitch.grid(tiles, "cbd.tif", s, w, n, e);
+                if (cc != null && ch != null && cbh != null && cbd != null)
+                    canopy = new Raster[] { cc, ch, cbh, cbd };
+            } catch (Exception ex) {
+                Log.w(TAG, "offline canopy unreadable, surface fire only: " + ex);
+            }
+            return new Landscape(fuel, slope, aspect, evt, canopy, s, w, n, e, true);
+        } catch (Exception ex) {
+            Log.w(TAG, "offline ground unreadable, using the network: " + ex);
+            return null;
+        }
     }
 
     /** The four grids a run cannot do without are on disk in this folder. */
@@ -204,6 +249,9 @@ public final class Landscape {
      * Worker thread.
      */
     public static Landfire.Site savedSite(double lat, double lon) {
+        final Landfire.Site off = tileSite(tilesRoot(), lat, lon);
+        if (off != null)
+            return off;
         final File d = covering(lat - 0.001, lon - 0.001, lat + 0.001, lon + 0.001);
         if (d == null)
             return null;
@@ -230,6 +278,32 @@ public final class Landscape {
         }
     }
 
+    /** The ground at one point from the downloaded tiles; null when its tile was not downloaded or the point has no fuel. */
+    static Landfire.Site tileSite(File tiles, double lat, double lon) {
+        final double pad = 0.0005d;
+        if (!Stitch.covers(tiles, lat - pad, lon - pad, lat + pad, lon + pad))
+            return null;
+        try {
+            final Raster fuel = Stitch.grid(tiles, "fuel.tif", lat - pad, lon - pad, lat + pad, lon + pad);
+            if (fuel == null)
+                return null;
+            final int f = fuel.at(lat, lon);
+            if (f == fuel.nodata)
+                return null;
+            final Raster slope = Stitch.grid(tiles, "slope.tif", lat - pad, lon - pad, lat + pad, lon + pad);
+            final Raster aspect = Stitch.grid(tiles, "aspect.tif", lat - pad, lon - pad, lat + pad, lon + pad);
+            final Raster cc = Stitch.grid(tiles, "cc.tif", lat - pad, lon - pad, lat + pad, lon + pad);
+            final int sl = slope == null ? 0 : slope.at(lat, lon), as = aspect == null ? 0 : aspect.at(lat, lon);
+            final int v = cc == null ? 0 : cc.at(lat, lon);
+            final int cover = cc != null && v != cc.nodata && v > 0 && v <= 100 ? v : 0;
+            return new Landfire.Site(f, slope == null || sl == slope.nodata || sl < 0 ? 0 : sl,
+                    aspect == null || as == aspect.nodata || as < 0 ? 0 : as, cover);
+        } catch (Exception ex) {
+            Log.w(TAG, "offline ground unreadable at the start: " + ex);
+            return null;
+        }
+    }
+
     private static Raster raster(File dir, String name, String workspace, String coverage,
             double s, double w, double n, double e, boolean mayFetch) throws Exception {
         final File f = new File(dir, name);
@@ -238,14 +312,18 @@ public final class Landscape {
             // box's, filed under that square's name.
             if (!mayFetch)
                 throw new IllegalStateException(name + " not in the saved square");
-            final String url = HOST + workspace + "/wcs?service=WCS&version=2.0.1&request=GetCoverage"
-                    + "&coverageId=" + coverage
-                    + "&subset=" + String.format(Locale.US, "Lat(%.5f,%.5f)", s, n)
-                    + "&subset=" + String.format(Locale.US, "Long(%.5f,%.5f)", w, e)
-                    + "&subsettingCrs=http://www.opengis.net/def/crs/EPSG/0/4326&format=image/tiff";
-            download(url, f);
+            download(coverageUrl(workspace, coverage, s, w, n, e), f);
         }
         return parse(f);
+    }
+
+    /** The GetCoverage request for one grid of a box. The run's fetch and the offline download ask the same question. */
+    static String coverageUrl(String workspace, String coverage, double s, double w, double n, double e) {
+        return HOST + workspace + "/wcs?service=WCS&version=2.0.1&request=GetCoverage"
+                + "&coverageId=" + coverage
+                + "&subset=" + String.format(Locale.US, "Lat(%.5f,%.5f)", s, n)
+                + "&subset=" + String.format(Locale.US, "Long(%.5f,%.5f)", w, e)
+                + "&subsettingCrs=http://www.opengis.net/def/crs/EPSG/0/4326&format=image/tiff";
     }
 
     /** A GET into a temp file then into place, 4 MB at most; the service is a constant. */
