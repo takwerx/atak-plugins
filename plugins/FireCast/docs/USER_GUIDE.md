@@ -280,6 +280,8 @@ A download is large. Use Wi-Fi where you can. The pane shows the progress. If th
 
 A run inside a downloaded state uses no network for the ground. The model page says *on offline ground*. A run outside every downloaded state still fetches the ground as before.
 
+**The weather is not offline.** Offline ground covers fuel, slope and canopy only. With no signal, a run on automatic weather has no wind and uses default dry-season moisture, so the result means little. For an offline run, set the wind and the moisture by hand before you start it.
+
 ## 6. What to keep in mind
 
 A spread model gives a direction and an order of magnitude. It is not a plan to base a perimeter on. Fuel and slope are the real ground, but the wind is one reading or a coarse forecast and cannot know a canyon, there is no suppression in it, and house-to-house spread is an average over past fires, not this street. Run it again as the wind changes.
