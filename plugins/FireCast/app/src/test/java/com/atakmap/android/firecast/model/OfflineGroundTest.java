@@ -105,7 +105,7 @@ public class OfflineGroundTest {
         assertEquals(4 * OfflineGround.TILE_BYTES, g.estimate("AA"));
         assertEquals(0, g.estimate("ZZ"));
         assertEquals(0, f.calls.get());
-        assertEquals("55 MB", OfflineGround.size(4 * OfflineGround.TILE_BYTES));
+        assertEquals("83 MB", OfflineGround.size(4 * OfflineGround.TILE_BYTES));
         assertEquals("27.4 GB", OfflineGround.size(27_400_000_000L));
     }
 

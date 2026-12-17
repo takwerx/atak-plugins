@@ -31,12 +31,12 @@ import java.util.TreeSet;
 public final class OfflineGround {
 
     /**
-     * What one tile weighs, for the size shown before a download: eight 16-bit grids of
-     * about 910 by 910 cells, uncompressed. This is arithmetic, not a measurement: the
-     * service was down when it was written (2026-12-16). Replace it with the size of a
-     * real tile once one has been fetched.
+     * What one full tile weighs, for the size shown before a download. Measured on a dev
+     * ATAK 5.9 emulator on 2026-12-16 from the live service: slope and aspect about 3.39 MB
+     * each, the other six grids about 2.34 MB each, 20.8 MB in all. The two Washington DC
+     * tiles, which are partly sea or river edge, came to 18.3 and 20.4 MB.
      */
-    static final long TILE_BYTES = 13_700_000L;
+    static final long TILE_BYTES = 20_800_000L;
     /** Space to keep free beyond the download itself. */
     static final long SPARE_BYTES = 200L * 1024 * 1024;
 
