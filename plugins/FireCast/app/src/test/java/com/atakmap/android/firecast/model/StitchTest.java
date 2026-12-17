@@ -90,9 +90,9 @@ public class StitchTest {
         tile(tiles, 0, -2);
         final Landscape.Raster g = Stitch.grid(tiles, "fuel.tif", 0.1, -0.3, 0.2, -0.2);
         assertNotNull(g);
-        // Both sides of the seam at -0.25.
-        assertEquals(TestTiff.truth(0.15, -0.2501), g.at(0.15, -0.2501));
-        assertEquals(TestTiff.truth(0.15, -0.2499), g.at(0.15, -0.2499));
+        // Both sides of the seam at -0.25 (points kept off the 0.01 cell edges, where float division picks either cell).
+        assertEquals(TestTiff.truth(0.155, -0.2501), g.at(0.155, -0.2501));
+        assertEquals(TestTiff.truth(0.155, -0.2499), g.at(0.155, -0.2499));
     }
 
     @Test
@@ -141,8 +141,8 @@ public class StitchTest {
         final Landscape.Raster g = Stitch.grid(tiles, "fuel.tif", 0.1, 0.2, 0.2, 0.3);
         assertNotNull(g);
         // West of the seam there is ground, east of it the service had none.
-        assertEquals(TestTiff.truth(0.15, 0.2), g.at(0.15, 0.2));
-        assertEquals(g.nodata, g.at(0.15, 0.27));
+        assertEquals(TestTiff.truth(0.155, 0.205), g.at(0.155, 0.205));
+        assertEquals(g.nodata, g.at(0.155, 0.275));
     }
 
     @Test
@@ -166,8 +166,8 @@ public class StitchTest {
         assertNotNull(l);
         assertTrue(l.offline);
         assertNotNull(l.cc);
-        assertEquals(TestTiff.truth(0.26, 0.24), l.fuel.at(0.26, 0.24));
-        assertEquals(TestTiff.truth(0.26, 0.24), l.cbd.at(0.26, 0.24));
+        assertEquals(TestTiff.truth(0.265, 0.245), l.fuel.at(0.265, 0.245));
+        assertEquals(TestTiff.truth(0.265, 0.245), l.cbd.at(0.265, 0.245));
     }
 
     @Test
