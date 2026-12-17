@@ -31,12 +31,31 @@ import java.util.TreeSet;
 public final class OfflineGround {
 
     /**
-     * What one full tile weighs, for the size shown before a download. Measured on a dev
-     * ATAK 5.9 emulator on 2026-12-16 from the live service: slope and aspect about 3.39 MB
-     * each, the other six grids about 2.34 MB each, 20.8 MB in all. The two Washington DC
-     * tiles, which are partly sea or river edge, came to 18.3 and 20.4 MB.
+     * What one tile is counted at for the size shown before a download. Measured on a dev
+     * ATAK 5.9 emulator on 2026-12-16 from the live service: a full inland tile is 20.8 MB
+     * (slope and aspect about 3.39 MB each, the other six grids about 2.34 MB each), but
+     * Delaware's 21 tiles averaged about 25 MB, so 20.8 MB showed 437 MB for a 526 MB state.
+     * The shown size must never be low (ops lead, Thu Dec 17, 2026), so a tile counts 26 MB.
      */
-    static final long TILE_BYTES = 20_800_000L;
+    static final long TILE_BYTES = 26_000_000L;
+    /**
+     * States whose real size was measured, bytes. The shown size is the larger of this and
+     * the tiles times {@link #TILE_BYTES}. Delaware: 21 tiles, 526 MB on the device.
+     * Washington DC: 2 tiles, 18.3 + 20.4 MB.
+     */
+    static final java.util.Map<String, Long> MEASURED_BYTES;
+    static {
+        final java.util.Map<String, Long> m = new java.util.HashMap<>();
+        m.put("DE", 526_000_000L);
+        m.put("DC", 39_000_000L);
+        MEASURED_BYTES = java.util.Collections.unmodifiableMap(m);
+    }
+
+    /** What a state of {@code tiles} tiles will weigh, bytes: never below what was measured. */
+    static long sizeOf(String code, int tiles) {
+        final Long known = MEASURED_BYTES.get(code);
+        return Math.max(tiles * TILE_BYTES, known == null ? 0 : known);
+    }
     /** Space to keep free beyond the download itself. */
     static final long SPARE_BYTES = 200L * 1024 * 1024;
 
@@ -161,7 +180,7 @@ public final class OfflineGround {
     /** What a state will weigh, bytes, from its tile count. Shown before the download starts. */
     public long estimate(String code) {
         final StateOutlines.State s = outlines.byCode(code);
-        return s == null ? 0 : outlines.tilesOf(s).size() * TILE_BYTES;
+        return s == null ? 0 : sizeOf(code, outlines.tilesOf(s).size());
     }
 
     /** The reason a download cannot start, in words, or null when it can. */
@@ -466,7 +485,7 @@ public final class OfflineGround {
                         for (File f : fs)
                             bytes += f.length();
                 }
-            rows.add(new Row(s.code, s.name, ts.size(), done, bytes, ts.size() * TILE_BYTES, w));
+            rows.add(new Row(s.code, s.name, ts.size(), done, bytes, sizeOf(s.code, ts.size()), w));
         }
         final boolean busy;
         final String err;

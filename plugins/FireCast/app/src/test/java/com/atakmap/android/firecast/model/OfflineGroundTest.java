@@ -103,9 +103,10 @@ public class OfflineGroundTest {
         final Fake f = new Fake();
         final OfflineGround g = ground(tmp.newFolder("g"), f);
         assertEquals(4 * OfflineGround.TILE_BYTES, g.estimate("AA"));
+        assertEquals("104 MB", OfflineGround.size(g.estimate("AA")));
         assertEquals(0, g.estimate("ZZ"));
         assertEquals(0, f.calls.get());
-        assertEquals("83 MB", OfflineGround.size(4 * OfflineGround.TILE_BYTES));
+        assertEquals("83 MB", OfflineGround.size(4 * 20_800_000L));
         assertEquals("27.4 GB", OfflineGround.size(27_400_000_000L));
     }
 
@@ -367,6 +368,29 @@ public class OfflineGroundTest {
             if (t[0] == Tiles.row(35.1983) && t[1] == Tiles.col(-111.6513))
                 found = true;
         assertTrue(found);
+    }
+
+    /**
+     * The size shown before a download must never be low (ops lead, Thu Dec 17, 2026). On the
+     * emulator on 2026-12-16 Delaware (21 tiles) weighed 526 MB and the screen said 437 MB.
+     * Real outlines, so a change to the tile count or the per-tile figure shows up here.
+     */
+    @Test
+    public void theShownSizeOfDelawareIsNotUnderItsRealSize() throws Exception {
+        final File asset = new File("src/main/assets/state-outlines.json");
+        final StateOutlines o = StateOutlines.read(new java.io.FileInputStream(asset));
+        assertEquals(21, o.tilesOf(o.byCode("DE")).size());
+        final OfflineGround g = new OfflineGround(tmp.newFolder("g"), new Fake(), o, new long[] { 10 });
+        opened.add(g);
+        final long shown = g.estimate("DE");
+        assertTrue("DE shown " + shown + " is under the real 526 MB", shown >= 526_000_000L);
+        assertEquals(shown, g.snapshotNow().row("DE").estimate);
+        // The same for Washington DC, 2 tiles, 39 MB real.
+        assertTrue(g.estimate("DC") >= 39_000_000L);
+        // A state with no measurement counts its tiles at the per-tile figure.
+        assertEquals(o.tilesOf(o.byCode("RI")).size() * OfflineGround.TILE_BYTES, g.estimate("RI"));
+        // A measured size larger than the tiles times the figure wins.
+        assertTrue(OfflineGround.sizeOf("DE", 1) >= 526_000_000L);
     }
 
     private static int countTmp(File dir) {
