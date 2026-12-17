@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import org.junit.After;
 import org.junit.Rule;
@@ -46,6 +47,7 @@ public class OfflineGroundTest {
         volatile int failAfter = Integer.MAX_VALUE;
         volatile boolean noGround;
         volatile boolean block;
+        volatile boolean garbage;
 
         @Override
         public void fetch(String workspace, String coverage, double[] box, File into) throws IOException {
@@ -56,7 +58,10 @@ public class OfflineGroundTest {
                 throw new OfflineGround.NoGround("LANDFIRE has no ground there (400)");
             // As the real fetch: a temp file, then the rename.
             final File t = new File(into.getPath() + ".tmp");
-            TestTiff.writeBox(t, box);
+            if (garbage)
+                java.nio.file.Files.write(t.toPath(), new byte[2000]);
+            else
+                TestTiff.writeBox(t, box);
             if (!t.renameTo(into))
                 throw new IOException("rename");
         }
@@ -238,6 +243,83 @@ public class OfflineGroundTest {
         assertFalse(g.snapshotNow().row("AA").wanted);
         assertFalse(g.snapshotNow().busy);
         assertTrue(left == null || left.length == 0);
+    }
+
+    @Test
+    public void onlyAnAnswerOfNoGroundMakesATileEmpty() throws Exception {
+        OfflineGround.HttpFetcher.check(200);
+        for (int code : new int[] { 400, 404 }) {
+            try {
+                OfflineGround.HttpFetcher.check(code);
+                fail("answer " + code + " was accepted");
+            } catch (OfflineGround.NoGround expected) {
+                // the service has no ground there
+            }
+        }
+        // Blocked, busy or rate-limited is trouble that passes: the tile must be tried again, never left empty.
+        for (int code : new int[] { 401, 403, 408, 429, 500, 502, 503 }) {
+            try {
+                OfflineGround.HttpFetcher.check(code);
+                fail("answer " + code + " was accepted");
+            } catch (OfflineGround.NoGround wrong) {
+                fail("answer " + code + " would leave a hole in the state for good");
+            } catch (IOException expected) {
+                // retried with the wait
+            }
+        }
+    }
+
+    @Test
+    public void aServiceThatKeepsSendingAGridThatDoesNotReadStopsTheDownload() throws Exception {
+        final Fake f = new Fake();
+        f.garbage = true;
+        final OfflineGround g = ground(tmp.newFolder("g"), f);
+        assertNull(g.start("AA"));
+        final long end = System.currentTimeMillis() + 15000;
+        while ((g.snapshotNow().busy || g.snapshotNow().error == null) && System.currentTimeMillis() < end)
+            Thread.sleep(20);
+        final OfflineGround.Snapshot s = g.snapshotNow();
+        assertFalse(s.busy);
+        assertFalse(s.waiting);
+        assertNotNull(s.error);
+        assertTrue(s.error, s.error.contains("does not read"));
+        assertEquals(OfflineGround.MAX_BAD_IN_A_ROW, f.calls.get());
+        assertEquals(0, s.row("AA").tilesDone);
+        // Nothing bad is kept, and tapping Download again tries again.
+        f.garbage = false;
+        assertNull(g.start("AA"));
+        waitFor(g, "AA", true);
+    }
+
+    @Test
+    public void aCodeThatIsNotAStateDeletesNothing() throws Exception {
+        final File root = tmp.newFolder("g");
+        final File outside = new File(root, "keep");
+        assertTrue(outside.createNewFile());
+        final OfflineGround g = ground(root, new Fake());
+        g.delete("../keep");
+        g.delete(null);
+        g.delete("ZZ");
+        Thread.sleep(200);
+        assertTrue(outside.exists());
+    }
+
+    @Test
+    public void aStateAddedWhileTheWorkerIsFinishingIsStillFetched() throws Exception {
+        final Fake f = new Fake();
+        final OfflineGround g = ground(tmp.newFolder("g"), f);
+        // Many rounds: the second start lands as the worker runs out of tiles.
+        for (int i = 0; i < 20; i++) {
+            final File root = tmp.newFolder("r" + i);
+            final OfflineGround h = new OfflineGround(root, f, outlines(), new long[] { 10 });
+            opened.add(h);
+            assertNull(h.start("AA"));
+            waitFor(h, "AA", true);
+            assertNull(h.start("BB"));
+            waitFor(h, "BB", true);
+            assertEquals(4, h.snapshotNow().row("BB").tilesDone);
+        }
+        assertNotNull(g);
     }
 
     @Test

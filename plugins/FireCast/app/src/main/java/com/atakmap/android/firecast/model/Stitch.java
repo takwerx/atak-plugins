@@ -76,8 +76,12 @@ final class Stitch {
                 dLon = tile.dLon;
                 dLat = tile.dLat;
                 nodata = tile.nodata;
-                width = Math.max(1, (int) Math.ceil((e - w) / dLon));
-                height = Math.max(1, (int) Math.ceil((n - s) / Math.abs(dLat)));
+                final double cols = Math.ceil((e - w) / dLon), rows = Math.ceil((n - s) / Math.abs(dLat));
+                if (!(cols < Landscape.MAX_TIFF_CELLS) || !(rows < Landscape.MAX_TIFF_CELLS)
+                        || Math.max(1d, cols) * Math.max(1d, rows) > Landscape.MAX_TIFF_CELLS)
+                    throw new IllegalStateException("The box is too big to read off the tiles");
+                width = Math.max(1, (int) cols);
+                height = Math.max(1, (int) rows);
                 lat0 = dLat < 0 ? n : s;
                 data = new short[width * height];
                 Arrays.fill(data, (short) nodata);

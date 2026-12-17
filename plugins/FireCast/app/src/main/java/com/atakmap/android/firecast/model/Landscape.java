@@ -367,7 +367,20 @@ public final class Landscape {
 
     // ---- the GeoTIFF, as the service writes it --------------------------------------
 
+    /** What a grid file may hold: the service sends under 8 MB a tile; a box for one run is far smaller than this. */
+    static final long MAX_TIFF_BYTES = 96L * 1024 * 1024;
+    static final long MAX_TIFF_CELLS = 40L * 1000 * 1000;
+    private static final int MAX_TAG_COUNT = 1 << 20;
+
+    /** Throws unless {@code len} bytes at {@code at} sit inside a file of {@code size} bytes. */
+    private static void inside(long at, long len, long size) {
+        if (at < 0 || len < 0 || at + len > size)
+            throw new IllegalStateException("TIFF points outside the file");
+    }
+
     static Raster parse(File f) throws Exception {
+        if (f.length() > MAX_TIFF_BYTES)
+            throw new IllegalStateException("TIFF over " + (MAX_TIFF_BYTES >> 20) + " MB");
         final byte[] d = new byte[(int) f.length()];
         final InputStream in = new FileInputStream(f);
         try {
@@ -389,7 +402,9 @@ public final class Landscape {
         if (b.getShort(2) != 42)
             throw new IllegalStateException("not a classic TIFF");
         final int ifd = b.getInt(4);
+        inside(ifd, 2, d.length);
         final int n = b.getShort(ifd) & 0xFFFF;
+        inside(ifd + 2L, n * 12L, d.length);
         final Map<Integer, long[]> tags = new HashMap<>();
         final Map<Integer, double[]> dtags = new HashMap<>();
         String nodataText = null;
@@ -398,7 +413,11 @@ public final class Landscape {
             final int tag = b.getShort(e) & 0xFFFF, type = b.getShort(e + 2) & 0xFFFF;
             final int count = b.getInt(e + 4);
             final int size = type == 3 ? 2 : type == 4 ? 4 : type == 12 ? 8 : type == 2 ? 1 : type == 1 ? 1 : 4;
+            if (count < 0 || count > MAX_TAG_COUNT)
+                throw new IllegalStateException("TIFF tag count out of range");
             final int at = size * count <= 4 ? e + 8 : b.getInt(e + 8);
+            if (type == 2 || type == 3 || type == 4 || type == 12)
+                inside(at, (long) size * count, d.length);
             if (type == 2) {
                 final StringBuilder sb = new StringBuilder();
                 for (int k = 0; k < count && d[at + k] != 0; k++)
@@ -417,18 +436,27 @@ public final class Landscape {
                 tags.put(tag, v);
             }
         }
-        final int width = (int) one(tags, 256), height = (int) one(tags, 257);
+        final long w = one(tags, 256), h = one(tags, 257);
+        if (w < 1 || h < 1 || w * h > MAX_TIFF_CELLS)
+            throw new IllegalStateException("TIFF size out of range");
+        final int width = (int) w, height = (int) h;
         if (one(tags, 258) != 16)
             throw new IllegalStateException("LANDFIRE grid is not 16-bit");
         if (tags.containsKey(259) && one(tags, 259) != 1)
             throw new IllegalStateException("LANDFIRE grid is compressed");
         final short[] data = new short[width * height];
         if (tags.containsKey(324)) {
-            final int tw = (int) one(tags, 322), th = (int) one(tags, 323);
+            final long twl = one(tags, 322), thl = one(tags, 323);
+            if (twl < 1 || thl < 1 || twl * thl > MAX_TIFF_CELLS)
+                throw new IllegalStateException("TIFF tile size out of range");
+            final int tw = (int) twl, th = (int) thl;
             final long[] offs = tags.get(324);
             final int across = (width + tw - 1) / tw;
             for (int t = 0; t < offs.length; t++) {
                 final int row0 = (t / across) * th, col0 = (t % across) * tw;
+                if (row0 >= height)
+                    break;
+                inside(offs[t], 2L * tw * th, d.length);
                 final int at = (int) offs[t];
                 for (int y = 0; y < th && row0 + y < height; y++)
                     for (int x = 0; x < tw && col0 + x < width; x++)
@@ -436,10 +464,14 @@ public final class Landscape {
             }
         } else if (tags.containsKey(273)) {
             final long[] offs = tags.get(273);
-            final int rps = tags.containsKey(278) ? (int) Math.min(one(tags, 278), height) : height;
+            final int rps = tags.containsKey(278) ? (int) Math.max(1, Math.min(one(tags, 278), height)) : height;
             for (int s = 0; s < offs.length; s++) {
+                if ((long) s * rps >= height)
+                    break;
+                final int rows = Math.min(rps, height - s * rps);
+                inside(offs[s], 2L * rows * width, d.length);
                 final int at = (int) offs[s];
-                for (int y = 0; y < rps && s * rps + y < height; y++)
+                for (int y = 0; y < rows; y++)
                     for (int x = 0; x < width; x++)
                         data[(s * rps + y) * width + x] = b.getShort(at + 2 * (y * width + x));
             }
@@ -462,6 +494,8 @@ public final class Landscape {
         } else {
             throw new IllegalStateException("LANDFIRE grid has no georeferencing");
         }
+        if (!(dLon > 0) || Double.isInfinite(dLon) || dLat == 0 || Double.isNaN(dLat) || Double.isInfinite(dLat))
+            throw new IllegalStateException("LANDFIRE grid has a bad cell size");
         int nodata = 32767;
         if (nodataText != null) {
             try {

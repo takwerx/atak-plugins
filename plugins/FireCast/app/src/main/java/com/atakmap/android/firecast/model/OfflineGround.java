@@ -212,6 +212,8 @@ public final class OfflineGround {
 
     /** Stops any fetch, forgets the state and removes the tiles no other wanted state needs. */
     public void delete(final String code) {
+        if (code == null || outlines.byCode(code) == null)
+            return;
         final File m = new File(markers, code);
         synchronized (this) {
             m.delete();
@@ -220,7 +222,7 @@ public final class OfflineGround {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                joinWorker();
+                joinWorker(15000);
                 final Set<String> keep = wantedTileKeys();
                 final StateOutlines.State s = outlines.byCode(code);
                 if (s != null)
@@ -238,9 +240,12 @@ public final class OfflineGround {
     }
 
     /** Ends the worker for good (plugin stop). The markers stay, so the next start resumes. */
-    public synchronized void stop() {
-        stopWorkerLocked();
-        listener = null;
+    public void stop() {
+        synchronized (this) {
+            stopWorkerLocked();
+            listener = null;
+        }
+        joinWorker(2000);
     }
 
     // ---- the worker -------------------------------------------------------------------
@@ -268,15 +273,15 @@ public final class OfflineGround {
             t.interrupt();
     }
 
-    private void joinWorker() {
+    private void joinWorker(long ms) {
         final Thread t;
         synchronized (this) {
             t = worker;
         }
-        if (t == null)
+        if (t == null || t == Thread.currentThread())
             return;
         try {
-            t.join(15000);
+            t.join(ms);
         } catch (InterruptedException ignored) {
             Thread.currentThread().interrupt();
         }
@@ -288,16 +293,39 @@ public final class OfflineGround {
         }
     }
 
+    /** The service sent a grid that does not read. Trying again may help once or twice, never forever. */
+    static final class BadGrid extends IOException {
+        BadGrid(String m) {
+            super(m);
+        }
+    }
+
+    /** Bad grids in a row after which the download stops and tells the operator, instead of retrying for ever. */
+    static final int MAX_BAD_IN_A_ROW = 5;
+
     private void work() {
         cleanTemp(tiles);
-        int fails = 0;
-        while (!stopped()) {
+        int fails = 0, bad = 0;
+        boolean gaveUp = false;
+        while (!gaveUp && !stopped()) {
             final int[] next = nextTile();
-            if (next == null)
-                break;
+            if (next == null) {
+                // Nothing left. A state may have been added since the look above, so look again
+                // under the lock that start() takes; only then is it safe to let the worker go.
+                synchronized (this) {
+                    if (stopping || Thread.currentThread() != worker || nextTile() == null) {
+                        waiting = false;
+                        if (worker == Thread.currentThread())
+                            worker = null;
+                        break;
+                    }
+                }
+                continue;
+            }
             try {
                 fetchTile(next[0], next[1]);
                 fails = 0;
+                bad = 0;
                 synchronized (this) {
                     error = null;
                     waiting = false;
@@ -307,16 +335,28 @@ public final class OfflineGround {
                 if (stopped())
                     break;
                 fails++;
+                bad = ex instanceof BadGrid ? bad + 1 : 0;
+                gaveUp = bad >= MAX_BAD_IN_A_ROW;
                 synchronized (this) {
-                    error = message(ex);
-                    waiting = true;
+                    error = gaveUp ? "The service keeps sending a grid that does not read. Stopped. Tap Download to try again."
+                            : message(ex);
+                    waiting = !gaveUp;
                 }
                 publish();
+                if (gaveUp)
+                    break;
                 try {
                     Thread.sleep(backoffMs[Math.min(fails - 1, backoffMs.length - 1)]);
                 } catch (InterruptedException e) {
                     break;
                 }
+            } catch (OutOfMemoryError oom) {
+                synchronized (this) {
+                    error = "Out of memory while reading a grid. Stopped. Tap Download to try again.";
+                    waiting = false;
+                }
+                gaveUp = true;
+                publish();
             }
         }
         synchronized (this) {
@@ -349,6 +389,8 @@ public final class OfflineGround {
         final File dir = Stitch.tileDir(tiles, row, col);
         if (!dir.isDirectory() && !dir.mkdirs())
             throw new IOException("Could not make " + dir.getName());
+        if (tiles.getUsableSpace() < 64L * 1024 * 1024)
+            throw new IOException("Not enough free space on the device");
         final double[] box = Tiles.requestBox(row, col);
         for (int i = 0; i < Stitch.GRIDS.length; i++) {
             if (stopped())
@@ -372,7 +414,10 @@ public final class OfflineGround {
                 Landscape.parse(f);
             } catch (Exception bad) {
                 f.delete();
-                throw new IOException("The service sent a grid that does not read: " + message(bad));
+                throw new BadGrid("The service sent a grid that does not read: " + message(bad));
+            } catch (OutOfMemoryError oom) {
+                f.delete();
+                throw new BadGrid("The service sent a grid that is too big to read");
             }
         }
         if (!new File(dir, Stitch.OK).createNewFile())
@@ -474,6 +519,9 @@ public final class OfflineGround {
     }
 
     private static void deleteTree(File f) {
+        // The markers go first: a tile half deleted must never still read as whole.
+        new File(f, Stitch.OK).delete();
+        new File(f, Stitch.EMPTY).delete();
         final File[] kids = f.listFiles();
         if (kids != null)
             for (File k : kids)
@@ -513,6 +561,19 @@ public final class OfflineGround {
     static final class HttpFetcher implements Fetcher {
         private volatile HttpURLConnection current;
 
+        /**
+         * What an answer means. Only 400 and 404 say the service has no ground for the box (the
+         * tile is then empty for good). Busy, blocked or rate-limited answers (403, 408, 429, 5xx)
+         * are trouble that passes: the download waits and tries the tile again.
+         */
+        static void check(int code) throws IOException {
+            if (code == 200)
+                return;
+            if (code == 400 || code == 404)
+                throw new NoGround("LANDFIRE has no ground there (" + code + ")");
+            throw new IOException("LANDFIRE answered " + code);
+        }
+
         @Override
         public void fetch(String workspace, String coverage, double[] box, File into) throws IOException {
             final String url = Landscape.coverageUrl(workspace, coverage, box[0], box[1], box[2], box[3]);
@@ -526,10 +587,7 @@ public final class OfflineGround {
                 final int code = c.getResponseCode();
                 if (!"https".equals(c.getURL().getProtocol()))
                     throw new IOException("not https");
-                if (code >= 400 && code < 500)
-                    throw new NoGround("LANDFIRE has no ground there (" + code + ")");
-                if (code != 200)
-                    throw new IOException("LANDFIRE answered " + code);
+                check(code);
                 final InputStream in = c.getInputStream();
                 final FileOutputStream out = new FileOutputStream(tmp);
                 try {
