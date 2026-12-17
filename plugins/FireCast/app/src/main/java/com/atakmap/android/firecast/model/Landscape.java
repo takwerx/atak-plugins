@@ -106,37 +106,138 @@ public final class Landscape {
         final double dLat = halfKm * 1000d / 111320d;
         final double dLon = halfKm * 1000d / (111320d * Math.max(0.02d, Math.cos(Math.toRadians(lat))));
         final double s = lat - dLat, n = lat + dLat, w = lon - dLon, e = lon + dLon;
-        final File dir = new File(FileSystemUtils.getItem("tools/firecast/landscape"), key(lat, lon, halfKm));
-        if (!dir.isDirectory() && !dir.mkdirs())
+        File dir = new File(root(), key(lat, lon, halfKm));
+        // A square saved for another start that holds this whole one serves it with no
+        // network: a run moved a few hundred meters, or run again a day later with the
+        // service down, used to fail on "LANDFIRE did not answer" (operator, 2026-12-16).
+        boolean mayFetch = true;
+        if (!complete(dir)) {
+            final File other = covering(s, w, n, e);
+            if (other != null) {
+                Log.d(TAG, "landscape from the saved square " + other.getName());
+                dir = other;
+                mayFetch = false;
+            }
+        }
+        if (mayFetch && !dir.isDirectory() && !dir.mkdirs())
             Log.w(TAG, "could not create " + dir);
-        final Raster fuel = raster(dir, "fuel.tif", "conus_2024", FUEL, s, w, n, e);
-        final Raster slope = raster(dir, "slope.tif", "conus_topo", SLOPE, s, w, n, e);
-        final Raster aspect = raster(dir, "aspect.tif", "conus_topo", ASPECT, s, w, n, e);
-        final Raster evt = raster(dir, "evt.tif", "conus_2024", EVT, s, w, n, e);
+        final Raster fuel = raster(dir, "fuel.tif", "conus_2024", FUEL, s, w, n, e, mayFetch);
+        final Raster slope = raster(dir, "slope.tif", "conus_topo", SLOPE, s, w, n, e, mayFetch);
+        final Raster aspect = raster(dir, "aspect.tif", "conus_topo", ASPECT, s, w, n, e, mayFetch);
+        final Raster evt = raster(dir, "evt.tif", "conus_2024", EVT, s, w, n, e, mayFetch);
         // The canopy is wanted, not needed: without it the run is surface fire and says so.
         Raster[] canopy = null;
         try {
-            canopy = new Raster[] { raster(dir, "cc.tif", "conus_2024", CC, s, w, n, e),
-                    raster(dir, "ch.tif", "conus_2024", CH, s, w, n, e),
-                    raster(dir, "cbh.tif", "conus_2024", CBH, s, w, n, e),
-                    raster(dir, "cbd.tif", "conus_2024", CBD, s, w, n, e) };
+            canopy = new Raster[] { raster(dir, "cc.tif", "conus_2024", CC, s, w, n, e, mayFetch),
+                    raster(dir, "ch.tif", "conus_2024", CH, s, w, n, e, mayFetch),
+                    raster(dir, "cbh.tif", "conus_2024", CBH, s, w, n, e, mayFetch),
+                    raster(dir, "cbd.tif", "conus_2024", CBD, s, w, n, e, mayFetch) };
         } catch (Exception ex) {
             Log.w(TAG, "canopy grids unavailable, surface fire only: " + ex);
         }
         return new Landscape(fuel, slope, aspect, evt, canopy, s, w, n, e);
     }
 
-    /** Whether the square is already on disk, so a run can be promised with no network. */
-    public static boolean cached(double lat, double lon, double halfKm) {
-        final File dir = new File(FileSystemUtils.getItem("tools/firecast/landscape"), key(lat, lon, halfKm));
-        return new File(dir, "fuel.tif").isFile() && new File(dir, "slope.tif").isFile()
-                && new File(dir, "aspect.tif").isFile() && new File(dir, "evt.tif").isFile();
+    private static File root() {
+        return FileSystemUtils.getItem("tools/firecast/landscape");
+    }
+
+    /** The four grids a run cannot do without are on disk in this folder. */
+    private static boolean complete(File dir) {
+        for (String name : new String[] { "fuel.tif", "slope.tif", "aspect.tif", "evt.tif" }) {
+            final File f = new File(dir, name);
+            if (!f.isFile() || f.length() < 1000)
+                return false;
+        }
+        return true;
+    }
+
+    /**
+     * A saved square's box from its folder name ("34.963_m111.635_13km"), south, west,
+     * north, east; null for a name that is not one. The name holds the start to three
+     * decimals, so the box is trimmed by 0.001 degrees to stay inside what was fetched.
+     */
+    static double[] boxOf(String name) {
+        if (name == null || !name.endsWith("km"))
+            return null;
+        final String[] p = name.substring(0, name.length() - 2).replace('m', '-').split("_");
+        if (p.length != 3)
+            return null;
+        try {
+            final double lat = Double.parseDouble(p[0]), lon = Double.parseDouble(p[1]), halfKm = Double.parseDouble(p[2]);
+            if (Math.abs(lat) > 90 || Math.abs(lon) > 180 || !(halfKm > 0))
+                return null;
+            final double dLat = halfKm * 1000d / 111320d;
+            final double dLon = halfKm * 1000d / (111320d * Math.max(0.02d, Math.cos(Math.toRadians(lat))));
+            final double trim = 0.001d;
+            return new double[] { lat - dLat + trim, lon - dLon + trim, lat + dLat - trim, lon + dLon - trim };
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /** The smallest complete saved square that holds the whole box; null when none does. */
+    static File covering(double s, double w, double n, double e) {
+        final File[] dirs = root().listFiles();
+        if (dirs == null)
+            return null;
+        File best = null;
+        double bestArea = Double.MAX_VALUE;
+        for (File d : dirs) {
+            if (!d.isDirectory())
+                continue;
+            final double[] b = boxOf(d.getName());
+            if (b == null || b[0] > s || b[1] > w || b[2] < n || b[3] < e || !complete(d))
+                continue;
+            final double area = (b[2] - b[0]) * (b[3] - b[1]);
+            if (area < bestArea) {
+                best = d;
+                bestArea = area;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * The ground at one point from a saved square that holds it, the same LANDFIRE grids
+     * the point read asks the service for; null when nothing saved holds the point.
+     * Worker thread.
+     */
+    public static Landfire.Site savedSite(double lat, double lon) {
+        final File d = covering(lat - 0.001, lon - 0.001, lat + 0.001, lon + 0.001);
+        if (d == null)
+            return null;
+        try {
+            final Raster fuel = parse(new File(d, "fuel.tif"));
+            final int f = fuel.at(lat, lon);
+            if (f == fuel.nodata)
+                return null;
+            final Raster slope = parse(new File(d, "slope.tif")), aspect = parse(new File(d, "aspect.tif"));
+            final int sl = slope.at(lat, lon), as = aspect.at(lat, lon);
+            int cover = 0;
+            final File ccFile = new File(d, "cc.tif");
+            if (ccFile.isFile() && ccFile.length() >= 1000) {
+                final Raster cc = parse(ccFile);
+                final int v = cc.at(lat, lon);
+                if (v != cc.nodata && v > 0 && v <= 100)
+                    cover = v;
+            }
+            Log.d(TAG, "start's ground from the saved square " + d.getName());
+            return new Landfire.Site(f, sl == slope.nodata || sl < 0 ? 0 : sl, as == aspect.nodata || as < 0 ? 0 : as, cover);
+        } catch (Exception e) {
+            Log.w(TAG, "saved square " + d.getName() + " unreadable: " + e);
+            return null;
+        }
     }
 
     private static Raster raster(File dir, String name, String workspace, String coverage,
-            double s, double w, double n, double e) throws Exception {
+            double s, double w, double n, double e, boolean mayFetch) throws Exception {
         final File f = new File(dir, name);
         if (!f.isFile() || f.length() < 1000) {
+            // A square saved for another start is never topped up: the fetch would be this
+            // box's, filed under that square's name.
+            if (!mayFetch)
+                throw new IllegalStateException(name + " not in the saved square");
             final String url = HOST + workspace + "/wcs?service=WCS&version=2.0.1&request=GetCoverage"
                     + "&coverageId=" + coverage
                     + "&subset=" + String.format(Locale.US, "Lat(%.5f,%.5f)", s, n)
