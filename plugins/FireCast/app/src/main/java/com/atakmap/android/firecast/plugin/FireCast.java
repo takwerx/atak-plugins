@@ -40,6 +40,7 @@ public class FireCast implements IPlugin {
     DetectionPane paneView;
     com.atakmap.android.firecast.model.FireModel model;
     com.atakmap.android.firecast.model.ModelReceiver modelPage;
+    com.atakmap.android.firecast.model.OfflineGround ground;
 
     public FireCast(IServiceController serviceController) {
         this.serviceController = serviceController;
@@ -90,6 +91,8 @@ public class FireCast implements IPlugin {
             pyrecast = new com.atakmap.android.firecast.PyrecastForecasts(mapView, pluginContext);
             pyrecast.start();
         }
+        if (mapView != null && ground == null)
+            startGround();
         if (mapView != null && model == null) {
             model = new com.atakmap.android.firecast.model.FireModel(mapView, pluginContext);
             model.start();
@@ -153,6 +156,33 @@ public class FireCast implements IPlugin {
         }
     }
 
+    /**
+     * The offline ground: states of LANDFIRE downloaded to the device. It starts with the
+     * plugin so a download the operator began carries on after an ATAK restart. A build
+     * that cannot read the outlines loses the feature, not the plugin.
+     */
+    private void startGround() {
+        java.io.InputStream in = null;
+        try {
+            in = pluginContext.getAssets().open("state-outlines.json");
+            final com.atakmap.android.firecast.model.OfflineGround g =
+                    com.atakmap.android.firecast.model.OfflineGround.open(
+                            com.atakmap.coremap.filesystem.FileSystemUtils.getItem("tools/firecast/ground"), in);
+            ground = g;
+            g.warm();
+            g.resume();
+        } catch (Exception | LinkageError ex) {
+            Log.w(TAG, "offline ground is off: " + ex);
+            ground = null;
+        } finally {
+            if (in != null)
+                try {
+                    in.close();
+                } catch (java.io.IOException ignored) {
+                }
+        }
+    }
+
     public static final String SHOW = "com.atakmap.android.firecast.SHOW";
     private android.content.BroadcastReceiver showReceiver;
     private com.atakmap.android.firecast.FirisModels firis;
@@ -177,6 +207,10 @@ public class FireCast implements IPlugin {
             } catch (Exception ignored) {
             }
             showReceiver = null;
+        }
+        if (ground != null) {
+            ground.stop();
+            ground = null;
         }
         if (modelPage != null) {
             try {
@@ -214,8 +248,10 @@ public class FireCast implements IPlugin {
         if (uiService == null || feed == null)
             return;
         if (pane == null) {
-            paneView = new DetectionPane(mapView, pluginContext, feed, firis, pyrecast);
+            paneView = new DetectionPane(mapView, pluginContext, feed, firis, pyrecast, ground);
             feed.setListener(paneView);
+            if (ground != null)
+                ground.setListener(paneView);
             if (firis != null) {
                 firis.setListener(paneView);
                 paneView.onFirisChanged();

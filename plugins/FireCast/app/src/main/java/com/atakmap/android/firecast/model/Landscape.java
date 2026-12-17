@@ -75,9 +75,12 @@ public final class Landscape {
     public final Raster cc, ch, cbh, cbd;
     /** The square asked for, degrees: south, west, north, east. */
     public final double south, west, north, east;
+    /** True when the grids came off the downloaded offline ground, not the network or a saved square. */
+    public final boolean offline;
 
     private Landscape(Raster fuel, Raster slope, Raster aspect, Raster evt, Raster[] canopy,
-            double s, double w, double n, double e) {
+            double s, double w, double n, double e, boolean offline) {
+        this.offline = offline;
         this.fuel = fuel;
         this.slope = slope;
         this.aspect = aspect;
@@ -106,6 +109,12 @@ public final class Landscape {
         final double dLat = halfKm * 1000d / 111320d;
         final double dLon = halfKm * 1000d / (111320d * Math.max(0.02d, Math.cos(Math.toRadians(lat))));
         final double s = lat - dLat, n = lat + dLat, w = lon - dLon, e = lon + dLon;
+        // A box inside the states the operator downloaded needs no network at all. A box
+        // that reaches past them (or any other trouble with the tiles) goes on to the
+        // saved squares and the service, as it did before there was an offline ground.
+        final Landscape off = fromTiles(tilesRoot(), s, w, n, e);
+        if (off != null)
+            return off;
         File dir = new File(root(), key(lat, lon, halfKm));
         // A square saved for another start that holds this whole one serves it with no
         // network: a run moved a few hundred meters, or run again a day later with the
@@ -135,11 +144,47 @@ public final class Landscape {
         } catch (Exception ex) {
             Log.w(TAG, "canopy grids unavailable, surface fire only: " + ex);
         }
-        return new Landscape(fuel, slope, aspect, evt, canopy, s, w, n, e);
+        return new Landscape(fuel, slope, aspect, evt, canopy, s, w, n, e, false);
     }
 
     private static File root() {
         return FileSystemUtils.getItem("tools/firecast/landscape");
+    }
+
+    /** Where the downloaded offline ground lives: one folder per tile, shared by every state. */
+    static File tilesRoot() {
+        return FileSystemUtils.getItem("tools/firecast/ground/tiles");
+    }
+
+    /**
+     * The box laid together from downloaded tiles; null when any tile it touches was not
+     * downloaded, or when a tile cannot be read. Never throws and never uses the network.
+     */
+    static Landscape fromTiles(File tiles, double s, double w, double n, double e) {
+        if (!Stitch.covers(tiles, s, w, n, e))
+            return null;
+        try {
+            final Raster fuel = Stitch.grid(tiles, "fuel.tif", s, w, n, e);
+            final Raster slope = Stitch.grid(tiles, "slope.tif", s, w, n, e);
+            final Raster aspect = Stitch.grid(tiles, "aspect.tif", s, w, n, e);
+            final Raster evt = Stitch.grid(tiles, "evt.tif", s, w, n, e);
+            // All ocean: the service has no ground here, so ask it as before.
+            if (fuel == null || slope == null || aspect == null || evt == null)
+                return null;
+            Raster[] canopy = null;
+            try {
+                final Raster cc = Stitch.grid(tiles, "cc.tif", s, w, n, e), ch = Stitch.grid(tiles, "ch.tif", s, w, n, e),
+                        cbh = Stitch.grid(tiles, "cbh.tif", s, w, n, e), cbd = Stitch.grid(tiles, "cbd.tif", s, w, n, e);
+                if (cc != null && ch != null && cbh != null && cbd != null)
+                    canopy = new Raster[] { cc, ch, cbh, cbd };
+            } catch (Exception ex) {
+                Log.w(TAG, "offline canopy unreadable, surface fire only: " + ex);
+            }
+            return new Landscape(fuel, slope, aspect, evt, canopy, s, w, n, e, true);
+        } catch (Exception ex) {
+            Log.w(TAG, "offline ground unreadable, using the network: " + ex);
+            return null;
+        }
     }
 
     /** The four grids a run cannot do without are on disk in this folder. */
@@ -204,6 +249,9 @@ public final class Landscape {
      * Worker thread.
      */
     public static Landfire.Site savedSite(double lat, double lon) {
+        final Landfire.Site off = tileSite(tilesRoot(), lat, lon);
+        if (off != null)
+            return off;
         final File d = covering(lat - 0.001, lon - 0.001, lat + 0.001, lon + 0.001);
         if (d == null)
             return null;
@@ -230,6 +278,32 @@ public final class Landscape {
         }
     }
 
+    /** The ground at one point from the downloaded tiles; null when its tile was not downloaded or the point has no fuel. */
+    static Landfire.Site tileSite(File tiles, double lat, double lon) {
+        final double pad = 0.0005d;
+        if (!Stitch.covers(tiles, lat - pad, lon - pad, lat + pad, lon + pad))
+            return null;
+        try {
+            final Raster fuel = Stitch.grid(tiles, "fuel.tif", lat - pad, lon - pad, lat + pad, lon + pad);
+            if (fuel == null)
+                return null;
+            final int f = fuel.at(lat, lon);
+            if (f == fuel.nodata)
+                return null;
+            final Raster slope = Stitch.grid(tiles, "slope.tif", lat - pad, lon - pad, lat + pad, lon + pad);
+            final Raster aspect = Stitch.grid(tiles, "aspect.tif", lat - pad, lon - pad, lat + pad, lon + pad);
+            final Raster cc = Stitch.grid(tiles, "cc.tif", lat - pad, lon - pad, lat + pad, lon + pad);
+            final int sl = slope == null ? 0 : slope.at(lat, lon), as = aspect == null ? 0 : aspect.at(lat, lon);
+            final int v = cc == null ? 0 : cc.at(lat, lon);
+            final int cover = cc != null && v != cc.nodata && v > 0 && v <= 100 ? v : 0;
+            return new Landfire.Site(f, slope == null || sl == slope.nodata || sl < 0 ? 0 : sl,
+                    aspect == null || as == aspect.nodata || as < 0 ? 0 : as, cover);
+        } catch (Exception ex) {
+            Log.w(TAG, "offline ground unreadable at the start: " + ex);
+            return null;
+        }
+    }
+
     private static Raster raster(File dir, String name, String workspace, String coverage,
             double s, double w, double n, double e, boolean mayFetch) throws Exception {
         final File f = new File(dir, name);
@@ -238,14 +312,18 @@ public final class Landscape {
             // box's, filed under that square's name.
             if (!mayFetch)
                 throw new IllegalStateException(name + " not in the saved square");
-            final String url = HOST + workspace + "/wcs?service=WCS&version=2.0.1&request=GetCoverage"
-                    + "&coverageId=" + coverage
-                    + "&subset=" + String.format(Locale.US, "Lat(%.5f,%.5f)", s, n)
-                    + "&subset=" + String.format(Locale.US, "Long(%.5f,%.5f)", w, e)
-                    + "&subsettingCrs=http://www.opengis.net/def/crs/EPSG/0/4326&format=image/tiff";
-            download(url, f);
+            download(coverageUrl(workspace, coverage, s, w, n, e), f);
         }
         return parse(f);
+    }
+
+    /** The GetCoverage request for one grid of a box. The run's fetch and the offline download ask the same question. */
+    static String coverageUrl(String workspace, String coverage, double s, double w, double n, double e) {
+        return HOST + workspace + "/wcs?service=WCS&version=2.0.1&request=GetCoverage"
+                + "&coverageId=" + coverage
+                + "&subset=" + String.format(Locale.US, "Lat(%.5f,%.5f)", s, n)
+                + "&subset=" + String.format(Locale.US, "Long(%.5f,%.5f)", w, e)
+                + "&subsettingCrs=http://www.opengis.net/def/crs/EPSG/0/4326&format=image/tiff";
     }
 
     /** A GET into a temp file then into place, 4 MB at most; the service is a constant. */
@@ -289,7 +367,20 @@ public final class Landscape {
 
     // ---- the GeoTIFF, as the service writes it --------------------------------------
 
+    /** What a grid file may hold: the service sends under 8 MB a tile; a box for one run is far smaller than this. */
+    static final long MAX_TIFF_BYTES = 96L * 1024 * 1024;
+    static final long MAX_TIFF_CELLS = 40L * 1000 * 1000;
+    private static final int MAX_TAG_COUNT = 1 << 20;
+
+    /** Throws unless {@code len} bytes at {@code at} sit inside a file of {@code size} bytes. */
+    private static void inside(long at, long len, long size) {
+        if (at < 0 || len < 0 || at + len > size)
+            throw new IllegalStateException("TIFF points outside the file");
+    }
+
     static Raster parse(File f) throws Exception {
+        if (f.length() > MAX_TIFF_BYTES)
+            throw new IllegalStateException("TIFF over " + (MAX_TIFF_BYTES >> 20) + " MB");
         final byte[] d = new byte[(int) f.length()];
         final InputStream in = new FileInputStream(f);
         try {
@@ -311,7 +402,9 @@ public final class Landscape {
         if (b.getShort(2) != 42)
             throw new IllegalStateException("not a classic TIFF");
         final int ifd = b.getInt(4);
+        inside(ifd, 2, d.length);
         final int n = b.getShort(ifd) & 0xFFFF;
+        inside(ifd + 2L, n * 12L, d.length);
         final Map<Integer, long[]> tags = new HashMap<>();
         final Map<Integer, double[]> dtags = new HashMap<>();
         String nodataText = null;
@@ -320,7 +413,11 @@ public final class Landscape {
             final int tag = b.getShort(e) & 0xFFFF, type = b.getShort(e + 2) & 0xFFFF;
             final int count = b.getInt(e + 4);
             final int size = type == 3 ? 2 : type == 4 ? 4 : type == 12 ? 8 : type == 2 ? 1 : type == 1 ? 1 : 4;
+            if (count < 0 || count > MAX_TAG_COUNT)
+                throw new IllegalStateException("TIFF tag count out of range");
             final int at = size * count <= 4 ? e + 8 : b.getInt(e + 8);
+            if (type == 2 || type == 3 || type == 4 || type == 12)
+                inside(at, (long) size * count, d.length);
             if (type == 2) {
                 final StringBuilder sb = new StringBuilder();
                 for (int k = 0; k < count && d[at + k] != 0; k++)
@@ -339,18 +436,27 @@ public final class Landscape {
                 tags.put(tag, v);
             }
         }
-        final int width = (int) one(tags, 256), height = (int) one(tags, 257);
+        final long w = one(tags, 256), h = one(tags, 257);
+        if (w < 1 || h < 1 || w * h > MAX_TIFF_CELLS)
+            throw new IllegalStateException("TIFF size out of range");
+        final int width = (int) w, height = (int) h;
         if (one(tags, 258) != 16)
             throw new IllegalStateException("LANDFIRE grid is not 16-bit");
         if (tags.containsKey(259) && one(tags, 259) != 1)
             throw new IllegalStateException("LANDFIRE grid is compressed");
         final short[] data = new short[width * height];
         if (tags.containsKey(324)) {
-            final int tw = (int) one(tags, 322), th = (int) one(tags, 323);
+            final long twl = one(tags, 322), thl = one(tags, 323);
+            if (twl < 1 || thl < 1 || twl * thl > MAX_TIFF_CELLS)
+                throw new IllegalStateException("TIFF tile size out of range");
+            final int tw = (int) twl, th = (int) thl;
             final long[] offs = tags.get(324);
             final int across = (width + tw - 1) / tw;
             for (int t = 0; t < offs.length; t++) {
                 final int row0 = (t / across) * th, col0 = (t % across) * tw;
+                if (row0 >= height)
+                    break;
+                inside(offs[t], 2L * tw * th, d.length);
                 final int at = (int) offs[t];
                 for (int y = 0; y < th && row0 + y < height; y++)
                     for (int x = 0; x < tw && col0 + x < width; x++)
@@ -358,10 +464,14 @@ public final class Landscape {
             }
         } else if (tags.containsKey(273)) {
             final long[] offs = tags.get(273);
-            final int rps = tags.containsKey(278) ? (int) Math.min(one(tags, 278), height) : height;
+            final int rps = tags.containsKey(278) ? (int) Math.max(1, Math.min(one(tags, 278), height)) : height;
             for (int s = 0; s < offs.length; s++) {
+                if ((long) s * rps >= height)
+                    break;
+                final int rows = Math.min(rps, height - s * rps);
+                inside(offs[s], 2L * rows * width, d.length);
                 final int at = (int) offs[s];
-                for (int y = 0; y < rps && s * rps + y < height; y++)
+                for (int y = 0; y < rows; y++)
                     for (int x = 0; x < width; x++)
                         data[(s * rps + y) * width + x] = b.getShort(at + 2 * (y * width + x));
             }
@@ -384,6 +494,8 @@ public final class Landscape {
         } else {
             throw new IllegalStateException("LANDFIRE grid has no georeferencing");
         }
+        if (!(dLon > 0) || Double.isInfinite(dLon) || dLat == 0 || Double.isNaN(dLat) || Double.isInfinite(dLat))
+            throw new IllegalStateException("LANDFIRE grid has a bad cell size");
         int nodata = 32767;
         if (nodataText != null) {
             try {

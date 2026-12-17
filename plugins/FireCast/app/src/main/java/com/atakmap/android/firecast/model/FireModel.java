@@ -192,6 +192,12 @@ public final class FireModel {
         public Spread.Result ground;
         /** Why it was the ellipse, when it was. */
         public String groundNote;
+        /**
+         * True when the ground run read the ground downloaded to this device (Offline ground), so
+         * it needed no network. Worked out each time the ground is read, so it is not saved: a
+         * run opened again reads whatever the device holds then.
+         */
+        public boolean offlineGround;
         /** The perimeter the run began from, [lat, lon] pairs, or null for a point start. */
         public double[][] perimeter;
         /** Every part of it, the main one first, when NASA mapped the fire as several pieces; null for one. */
@@ -1446,7 +1452,7 @@ public final class FireModel {
                         acrossTheGround(r);
                 }
                 last = r;
-                status = r.problem != null ? r.problem : "Model on the map";
+                status = r.problem != null ? r.problem : "Model on the map" + (r.offlineGround ? ", on offline ground" : "");
                 if (r.problem == null) {
                     synchronized (lock) {
                         drawLocked(r);
@@ -2252,6 +2258,7 @@ public final class FireModel {
 
     private void acrossTheGround(final Run r) {
         final Landscape land;
+        r.offlineGround = false;
         try {
             land = Landscape.around(r.lat, r.lon, r.halfKm);
         } catch (Exception e) {
@@ -2265,6 +2272,7 @@ public final class FireModel {
                     + "so this is the one-fuel ellipse.";
             return;
         }
+        r.offlineGround = land.offline;
         if (land.cc != null && land.ch != null && land.cbh != null && land.cbd != null) {
             final int cc = land.cc.at(r.lat, r.lon), ch = land.ch.at(r.lat, r.lon), cbh = land.cbh.at(r.lat, r.lon),
                     cbd = land.cbd.at(r.lat, r.lon);
@@ -3122,7 +3130,7 @@ public final class FireModel {
             }
             if (!runs.isEmpty()) {
                 last = runs.get(0);
-                status = "Model on the map, " + stamp(last.ranAt) + " run";
+                status = "Model on the map, " + stamp(last.ranAt) + " run" + (last.offlineGround ? ", on offline ground" : "");
             }
             changed();
         } catch (Exception e) {

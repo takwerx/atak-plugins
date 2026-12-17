@@ -314,6 +314,10 @@ def getCommandFlavor() {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: '*.jar')
+    // Unit tests on the build machine: the tile math, the stitch and the state outlines are plain Java.
+    // Android's org.json is a stub in a JVM test, so the real one stands in for it there.
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
 }
 
 configurations.all {
