@@ -37,8 +37,9 @@ public final class Quakes {
     }
 
     public static final String[] WINDOWS = { "Past hour", "Past day", "Past week", "Past month" };
-    public static final String[] FLOORS = { "All", "M1+", "M2.5+", "M4.5+" };
-    public static final double[] FLOOR_MAG = { -10d, 1d, 2.5d, 4.5d };
+    public static final String[] FLOORS = { "All", "M1+", "M2.5+", "M4.5+",
+            "M5.5+" };
+    public static final double[] FLOOR_MAG = { -10d, 1d, 2.5d, 4.5d, 5.5d };
 
     /** USGS's age colors: past hour, past day, past week, older. */
     public static final String[] AGES = { "Past hour", "Past day", "Past week", "Older" };
