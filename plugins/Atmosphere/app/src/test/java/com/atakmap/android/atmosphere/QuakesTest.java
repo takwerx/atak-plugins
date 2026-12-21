@@ -9,7 +9,9 @@ import com.atakmap.android.atmosphere.data.Quakes;
 
 import org.junit.Test;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class QuakesTest {
 
@@ -146,11 +148,20 @@ public class QuakesTest {
         assertEquals(4.5d, Quakes.FLOOR_MAG[3], 0.0001d);
     }
 
-    /** The floor is a display filter: the feed still comes from the time window alone. */
+    /** The floor is a display filter: the feed comes from the time window alone. */
     @Test
     public void floorDoesNotChangeTheFeed() {
-        for (int w = 1; w <= 4; w++)
-            assertEquals(Quakes.url(w), Quakes.url(w));
-        assertTrue(Quakes.url(2).endsWith("all_day.geojson"));
+        final String[] feeds = { "all_hour.geojson", "all_day.geojson",
+                "all_week.geojson", "2.5_month.geojson" };
+        final Set<String> seen = new HashSet<>();
+        for (int w = 1; w <= 4; w++) {
+            final String u = Quakes.url(w);
+            assertTrue("window " + w + " must come from USGS",
+                    u.startsWith("https://" + Quakes.HOST + "/"));
+            assertTrue("window " + w + " must read " + feeds[w - 1],
+                    u.endsWith("/" + feeds[w - 1]));
+            assertTrue("window " + w + " must have its own feed", seen.add(u));
+        }
+        assertEquals(4, seen.size());
     }
 }
