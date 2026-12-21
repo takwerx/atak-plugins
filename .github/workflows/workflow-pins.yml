@@ -24,3 +24,6 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -I .github/ci/test_workflow_pins.py
+      # The ship job selects the pull request strictly; the worker job checks who wrote the comment.
+      # Run locally: python3 -I .github/ci/test_claude_worker_workflow.py
+      - run: python3 -I .github/ci/test_claude_worker_workflow.py
