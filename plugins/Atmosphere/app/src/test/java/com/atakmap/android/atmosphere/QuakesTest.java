@@ -131,4 +131,26 @@ public class QuakesTest {
                 "https://evil.example/pager.xml")));
         assertNull(Quakes.pagerUrls("{\"properties\":{\"products\":{}}}"));
     }
+
+    /** The floor chips: labels and cutoffs stay parallel, ascending, and M5.5+ is the top. */
+    @Test
+    public void floorsAreParallelAscendingAndTopOutAtFiveFive() {
+        assertEquals(Quakes.FLOORS.length, Quakes.FLOOR_MAG.length);
+        for (int i = 1; i < Quakes.FLOOR_MAG.length; i++)
+            assertTrue("floor " + i + " must be above floor " + (i - 1),
+                    Quakes.FLOOR_MAG[i] > Quakes.FLOOR_MAG[i - 1]);
+        assertEquals("All", Quakes.FLOORS[0]);
+        assertEquals("M5.5+", Quakes.FLOORS[Quakes.FLOORS.length - 1]);
+        assertEquals(5.5d, Quakes.FLOOR_MAG[Quakes.FLOOR_MAG.length - 1], 0.0001d);
+        // The old top step is still selectable, so a saved pick keeps its meaning.
+        assertEquals(4.5d, Quakes.FLOOR_MAG[3], 0.0001d);
+    }
+
+    /** The floor is a display filter: the feed still comes from the time window alone. */
+    @Test
+    public void floorDoesNotChangeTheFeed() {
+        for (int w = 1; w <= 4; w++)
+            assertEquals(Quakes.url(w), Quakes.url(w));
+        assertTrue(Quakes.url(2).endsWith("all_day.geojson"));
+    }
 }

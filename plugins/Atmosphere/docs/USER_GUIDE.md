@@ -498,8 +498,9 @@ back.
 by magnitude, colored by age (past hour red, past day orange, past week yellow,
 older white), the magnitude in the pill on every one. The first row picks the
 past hour, day, week or month (the month feed carries M2.5 and up only); the second
-row, **Magnitude**, picks All, M1+, M2.5+ or M4.5+, M2.5+ on a new
-install. For up to five of the largest quakes of M4.5 or more, the ShakeMap's
+row, **Magnitude**, picks All, M1+, M2.5+, M4.5+ or M5.5+, M2.5+ on a new
+install. M4.5+ still leaves a busy map on a quiet day, so M5.5+ is there to
+cut it down to the events worth a second look. For up to five of the largest quakes of M4.5 or more, the ShakeMap's
 intensity contours are drawn in USGS's intensity colors with their Roman
 numeral, VI "Strong" and so on. The numeral is how hard the ground shook at
 that place, not the magnitude. **Shaking rings ON / OFF** under the key turns
