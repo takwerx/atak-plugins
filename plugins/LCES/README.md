@@ -1,11 +1,11 @@
 ATAK Plugin — LCES
 
-**Download LCES 0.2** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download LCES 0.3** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/lces/releases/download/v0.2/ATAK-Plugin-LCES-0.2--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/lces/releases/download/v0.2/ATAK-Plugin-LCES-0.2--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/lces/releases/download/v0.2/ATAK-Plugin-LCES-0.2--5.8.0-civ-release.apk
-- **ATAK-CIV 5.9:** https://github.com/takwerx/lces/releases/download/v0.2/ATAK-Plugin-LCES-0.2--5.9.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/lces/releases/download/v0.3/ATAK-Plugin-LCES-0.3--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/lces/releases/download/v0.3/ATAK-Plugin-LCES-0.3--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/lces/releases/download/v0.3/ATAK-Plugin-LCES-0.3--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/lces/releases/download/v0.3/ATAK-Plugin-LCES-0.3--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/lces/releases
 
@@ -51,6 +51,10 @@ server.
 _________________________________________________________________
 STATUS
 
+Version 0.3, for ATAK-CIV 5.6, 5.7, 5.8 and 5.9: zoomed out to the whole globe, where ATAK
+hides its scale bar, the panel says the scale bar is "hidden" instead of
+"NaN". Nothing else changed.
+
 Version 0.2, first public release. The tak.gov-signed builds were tested on
 official ATAK-CIV 5.6, 5.7 and 5.8.
 
@@ -85,7 +89,7 @@ PORTS REQUIRED
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-  Android device supported by ATAK-CIV 5.6, 5.7 or 5.8.
+  Android device supported by ATAK-CIV 5.6, 5.7, 5.8 or 5.9.
 
 _________________________________________________________________
 EQUIPMENT SUPPORTED
