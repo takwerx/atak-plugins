@@ -1,9 +1,9 @@
-**Download Sit Rep 0.11** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Sit Rep 0.12** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/sit-rep/releases/download/v0.11/ATAK-Plugin-SitRep-0.11--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/sit-rep/releases/download/v0.11/ATAK-Plugin-SitRep-0.11--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/sit-rep/releases/download/v0.11/ATAK-Plugin-SitRep-0.11--5.8.0-civ-release.apk
-- **ATAK-CIV 5.9:** https://github.com/takwerx/sit-rep/releases/download/v0.11/ATAK-Plugin-SitRep-0.11--5.9.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/sit-rep/releases/download/v0.12/ATAK-Plugin-SitRep-0.12--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/sit-rep/releases/download/v0.12/ATAK-Plugin-SitRep-0.12--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/sit-rep/releases/download/v0.12/ATAK-Plugin-SitRep-0.12--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/sit-rep/releases/download/v0.12/ATAK-Plugin-SitRep-0.12--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/sit-rep/releases
 
