@@ -3,7 +3,7 @@
 
 #show: userguide.with(
    plugin-name: "Atmosphere",
-   plugin-version: "0.28",
+   plugin-version: "0.29",
    platform: "ATAK",
    platform-version: "5.8.0",
 )
@@ -1146,7 +1146,7 @@ classes, lower 48 only.
   sized by magnitude, colored by age (past hour red, past day orange, past
   week yellow, older white), the magnitude in the pill on every one. The first
   row picks the past hour, day, week or month (the month feed carries M2.5 and
-  up only); *Magnitude* picks All, M1+, M2.5+ or M4.5+. The status line names
+  up only); *Magnitude* picks All, M1+, M2.5+, M4.5+ or M5.5+. The status line names
   the largest quake within 250 mi of the device, and the largest in the world.
 
   For up to five of the largest quakes of M4.5 or more, the ShakeMap's
