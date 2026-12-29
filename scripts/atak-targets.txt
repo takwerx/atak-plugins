@@ -1,0 +1,8 @@
+# The ATAK-CIV targets a plugin release is built for: one per line, oldest first.
+# tak.gov keeps the last three ATAK versions, so the plugins do too (AJ, 2026-12-14).
+# submission-zip.sh refuses a target not listed here. A README download bullet
+# for a target that left this list stays, linked to the last release built for
+# it: check-download-links.sh accepts it and --fix leaves it alone.
+5.7.0
+5.8.0
+5.9.0
