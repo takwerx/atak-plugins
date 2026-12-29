@@ -52,7 +52,7 @@ empty map never reads as no weather.
   #image("4.png", width: 100%)
 ][
   *Settings* replaces the list with a page of rows: zoom gate, distance, map
-  key, where, types, severity, how often to check, and notifications. *Back*
+  key, where, types, severity, when, how often to check, and notifications. *Back*
   returns to the list.
 
   Each row names a setting and says what it is set to - "Zoom gate: Always",
@@ -162,6 +162,20 @@ comes back whole.
   Severity sorts the list worst first and decides what notifies. It is not the
   color: every Watch is Severe while most Warnings are only Moderate.
 ]
+]
+
+#tak-slide[
+= When
+
+*When: Now* is the default. Tap it to look at a later time: in 6, 12, 24, 48 or
+72 hours, or any date and time you pick. The list and the map then show the
+alerts that apply at that time.
+
+- It shows only alerts the Weather Service has *already issued*. A far date
+  shows little; that is not a clear forecast. The top line says so.
+- An alert with no end time stays in the list, and its row says so.
+- Notifications do not change. They follow the alerts now.
+- A time that has passed goes back to *Now*.
 ]
 
 #tak-slide[
