@@ -87,6 +87,12 @@ public class SitRep implements IPlugin {
             }
 
             @Override
+            public void mapSettled() {
+                if (paneUi != null)
+                    paneUi.mapSettled();
+            }
+
+            @Override
             public void reportStarted(final Report r) {
                 showPane(r.id);
                 // A new area goes in view as it loads, whichever way it was made
