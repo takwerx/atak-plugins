@@ -604,12 +604,16 @@ against**. ATAK's own obfuscation mapping changes between releases, so a plugin 
 not look like a version problem.
 
 - `ext.ATAK_VERSION` in `app/build.gradle` sets the target.
-- Request a build artifact for **every** ATAK version the fleet runs. One APK is not
-  enough once customers are on mixed versions.
+- Request a build artifact for **every** supported target, and only those:
+  `scripts/atak-targets.txt` lists them (5.7, 5.8 and 5.9 since 2026-12-14; tak.gov
+  keeps the last three ATAK versions). `submission-zip.sh` refuses any other target.
+  A README bullet for a target that left the list stays, linked to the last release
+  built for it; `check-download-links.sh` accepts it and `--fix` leaves it alone.
+  TAKwerx Market 1.14 sent tak.gov a 5.6 zip on 2026-12-28 because no script knew.
 - A new ATAK version (5.9 from ops #1963) is a new target of the NEXT release, never
   an extra APK on a released version: `check-version-code.sh --live`, the `v<version>`
   tag and the GitHub release all refuse a version that already exists, so the plugin's
-  version moves up and ships every target again (5.6, 5.7, 5.8 and 5.9). The Market
+  version moves up and ships every supported target again. The Market
   lists a new ATAK version only after every plugin in its catalog has that build out.
 - Prefer the stable `gov.tak.api.*` classes over `com.atakmap.android.*` internals wherever
   an equivalent exists — the stable API is not obfuscated and survives version changes.
@@ -706,8 +710,8 @@ problem. It usually is not. **Diff the zips before suspecting the plugin** — t
 three zips for a release differ in exactly one character, `ext.ATAK_VERSION`:
 
 ```bash
-for v in 5.6.0 5.7.0 5.8.0 5.9.0; do unzip -q dist/<Name>-<ver>-$v.zip -d /tmp/z/$v; done
-diff -rq /tmp/z/5.6.0 /tmp/z/5.7.0        # expect: app/build.gradle only
+for v in 5.7.0 5.8.0 5.9.0; do unzip -q dist/<Name>-<ver>-$v.zip -d /tmp/z/$v; done
+diff -rq /tmp/z/5.7.0 /tmp/z/5.8.0        # expect: app/build.gradle only
 ```
 
 Identical source with different outcomes means the cause is not what we

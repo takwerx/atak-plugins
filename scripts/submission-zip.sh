@@ -52,6 +52,12 @@ ATAK_VERSION=$(sed -n "s/.*ext.ATAK_VERSION *= *[\"']\([^\"']*\)[\"'].*/\1/p" "$
     echo "error: could not read PLUGIN_VERSION/ATAK_VERSION from $PROJECT/app/build.gradle" >&2; exit 1; }
 OUT="$DIST/$NAME-$PLUGIN_VERSION-$ATAK_VERSION.zip"
 
+# Only the targets in scripts/atak-targets.txt get a build. tak.gov keeps the
+# last three ATAK versions; TAKwerx Market 1.14 still went up with a 5.6 zip on
+# 2026-12-28, two weeks after 5.6 was dropped, because nothing here knew.
+grep -qxF "$ATAK_VERSION" <(grep -vE '^[[:space:]]*(#|$)' "$REPO_ROOT/scripts/atak-targets.txt") || {
+    echo "error: ATAK $ATAK_VERSION is not a supported target (scripts/atak-targets.txt: $(grep -vE '^[[:space:]]*(#|$)' "$REPO_ROOT/scripts/atak-targets.txt" | tr '\n' ' '))" >&2; exit 1; }
+
 # A release must be an update the fleet's MDM can push: above every release
 # already signed, and never the same version twice for one target. Watchtower
 # refused Cam Depot 1.2 over 1.1 because both carried versionCode 1; the code
