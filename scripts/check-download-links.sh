@@ -21,6 +21,13 @@ DIR="$ROOT/plugins/$PLUGIN"
 VER="$(sed -nE 's/^[[:space:]]*ext\.PLUGIN_VERSION[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$DIR/app/build.gradle" | head -1)"
 [ -n "$VER" ] || { echo "check-download-links: PLUGIN_VERSION not found in plugins/$PLUGIN/app/build.gradle" >&2; exit 2; }
 
+# The targets a release is built for (scripts/atak-targets.txt). A bullet for a
+# target that left the list (5.6 after the 5.9 wave) keeps linking the last
+# release built for it: it is checked as an older release, and --fix skips it.
+SUPPORTED=" $(grep -vE '^[[:space:]]*(#|$)' "$ROOT/scripts/atak-targets.txt" | tr '\n' ' ')"
+older() { # <a> <b>: a is a lower version than b
+  [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -t. -k1,1n -k2,2n -k3,3n | head -1)" = "$1" ]; }
+
 # --fix re-stamps the block to PLUGIN_VERSION before checking it: the bold
 # download line, the guide's version header, and every release-asset link's tag
 # and APK name. Nothing else in either file is touched (STATUS keeps its history).
@@ -29,11 +36,11 @@ VER="$(sed -nE 's/^[[:space:]]*ext\.PLUGIN_VERSION[[:space:]]*=[[:space:]]*"([^"
 if [ "$FIX" = 1 ]; then
   for f in README.md docs/USER_GUIDE.md; do
     [ -f "$DIR/$f" ] || continue
-    VER="$VER" PLUGIN="$PLUGIN" perl -0pi -e '
-      my ($v, $p) = ($ENV{VER}, $ENV{PLUGIN});
+    VER="$VER" PLUGIN="$PLUGIN" SUPPORTED="$SUPPORTED" perl -0pi -e '
+      my ($v, $p, $sup) = ($ENV{VER}, $ENV{PLUGIN}, $ENV{SUPPORTED});
       s/^(\*\*Download .*?) [0-9][0-9.]*\*\*/$1 $v**/mg;
       s/^\*\*Version [0-9][0-9.]* /**Version $v /mg;
-      s#(https://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/releases/download/)v[0-9][0-9.]*/ATAK-Plugin-\Q$p\E-[0-9][0-9.]*--#${1}v$v/ATAK-Plugin-$p-$v--#g;
+      s#(https://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+/releases/download/)v[0-9][0-9.]*/ATAK-Plugin-\Q$p\E-[0-9][0-9.]*--([0-9.]+)-civ#index($sup, " $2 ") >= 0 ? "${1}v$v/ATAK-Plugin-$p-$v--$2-civ" : $&#ge;
     ' "$DIR/$f"
   done
 fi
@@ -60,7 +67,11 @@ for f in README.md docs/USER_GUIDE.md; do
   for u in $links; do
     case "$u" in
       */releases/download/v"$VER"/ATAK-Plugin-"$PLUGIN"-"$VER"--*-civ-release.apk) ;;
-      *) finding "$f: link is not a v$VER asset: $u" ;;
+      *) # a target that left atak-targets.txt keeps the last release built for it
+         lv="$(echo "$u" | sed -nE "s#.*/releases/download/v([0-9.]+)/ATAK-Plugin-$PLUGIN-([0-9.]+)--([0-9.]+)-civ-release\.apk\$#\1 \2 \3#p")"
+         set -- $lv
+         if [ $# = 3 ] && [ "$1" = "$2" ] && case "$SUPPORTED" in *" $3 "*) false ;; *) true ;; esac && older "$1" "$VER"; then :
+         else finding "$f: link is not a v$VER asset: $u"; fi ;;
     esac
   done
 done

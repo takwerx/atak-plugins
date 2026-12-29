@@ -29,7 +29,7 @@ PKG="$(sed -nE "s/^[[:space:]]*namespace[[:space:]]+'([^']+)'.*/\1/p" "$DIR/app/
 # (already required to name the v$VER assets by check-download-links).
 TARGETS="$(grep -oE "releases/download/v$VER/ATAK-Plugin-$PLUGIN-$VER--[0-9.]+-civ-release\.apk" "$DIR/README.md" 2>/dev/null \
   | sed -E 's/.*--([0-9.]+)-civ.*/\1/' | sort -u)"
-[ -n "$TARGETS" ] || TARGETS="5.6.0 5.7.0 5.8.0"
+[ -n "$TARGETS" ] || TARGETS="$(grep -vE '^[[:space:]]*(#|$)' "$ROOT/scripts/atak-targets.txt" | tr '\n' ' ')"
 
 if [ "$REFRESH" = 1 ]; then
   PUB="$ROOT/../atak-plugins-notes/tools/publish_depot.sh"
