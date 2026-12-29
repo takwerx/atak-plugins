@@ -4,7 +4,7 @@
 
 **Download LCES 0.3** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/lces/releases/download/v0.3/ATAK-Plugin-LCES-0.3--5.6.0-civ-release.apk
+- **ATAK-CIV 5.6:** https://github.com/takwerx/lces/releases/download/v0.2/ATAK-Plugin-LCES-0.2--5.6.0-civ-release.apk
 - **ATAK-CIV 5.7:** https://github.com/takwerx/lces/releases/download/v0.3/ATAK-Plugin-LCES-0.3--5.7.0-civ-release.apk
 - **ATAK-CIV 5.8:** https://github.com/takwerx/lces/releases/download/v0.3/ATAK-Plugin-LCES-0.3--5.8.0-civ-release.apk
 - **ATAK-CIV 5.9:** https://github.com/takwerx/lces/releases/download/v0.3/ATAK-Plugin-LCES-0.3--5.9.0-civ-release.apk
