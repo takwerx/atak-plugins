@@ -90,6 +90,12 @@ public class LCES implements IPlugin {
                 if (pane != null)
                     pane.openIncident(i);
             }
+
+            @Override
+            public void onMapSettled() {
+                if (pane != null)
+                    pane.onMapSettled();
+            }
         });
         lessons.start();
     }
