@@ -1,7 +1,9 @@
 package com.atakmap.android.test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import com.atakmap.android.comms.data.ScaleBar;
 
@@ -68,5 +70,37 @@ public class ScaleBarTest {
         assertEquals("Sites draw when the scale bar reads 5 mi or less · now 9 mi (zoom in to see them)",
                 ScaleBar.gateLine("5 mi", "9 mi", false));
         assertEquals("Sites are always drawn · scale bar now 9 mi", ScaleBar.gateLine(null, "9 mi", true));
+    }
+
+    /** Bar off: ATAK stops updating the widget, so its value is old (ops #3009). */
+    @Test
+    public void barOffTheDistanceFollowsTheZoomNotTheOldWidgetValue() {
+        assertEquals(7000, ScaleBar.barMeters(false, 230200, 0, 35, 200), 0.001);
+        assertEquals(1000, ScaleBar.barMeters(false, 230200, 0, 5, 200), 0.001);
+    }
+
+    @Test
+    public void barOnTheWidgetValueIsStillUsed() {
+        assertEquals(6710, ScaleBar.barMeters(true, 6710, 0, 35, 200), 0.001);
+    }
+
+    @Test
+    public void barOnButNoReadingFallsBackToTheZoom() {
+        for (double none : new double[] { Double.NaN, 0, -1, Double.POSITIVE_INFINITY })
+            assertEquals(7000, ScaleBar.barMeters(true, none, 0, 35, 200), 0.001);
+    }
+
+    @Test
+    public void barOffTheTextComesFromTheZoom() {
+        final String t = ScaleBar.barOffText(0, 35, 200);
+        assertTrue(t, t.matches(".*\\d.*"));
+        assertNotEquals(ScaleBar.barOffText(0, 5, 200), t);
+    }
+
+    /** Bar off in hills: the zoom gave 866 m where ATAK's bar read 765 m (ops #3010). */
+    @Test
+    public void barOffTheGroundUnderTheBarWinsOverTheZoom() {
+        assertEquals(765, ScaleBar.barMeters(false, 230200, 765, 866.0 / 420, 420), 0.001);
+        assertEquals(ScaleBar.describe(765), ScaleBar.barOffText(765, 866.0 / 420, 420));
     }
 }

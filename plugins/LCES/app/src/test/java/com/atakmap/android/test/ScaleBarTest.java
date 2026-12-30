@@ -69,30 +69,37 @@ public class ScaleBarTest {
     @Test
     public void barOffTheDistanceFollowsTheZoomNotTheOldWidgetValue() {
         // true zoom: 35 m per pixel x 200 px = 7 km; the widget still says 230.2 km
-        assertEquals(7000, ScaleBar.barMeters(false, 230200, 35, 200), 0.001);
+        assertEquals(7000, ScaleBar.barMeters(false, 230200, 0, 35, 200), 0.001);
         // zoomed in further, the widget value is the same old one
-        assertEquals(1000, ScaleBar.barMeters(false, 230200, 5, 200), 0.001);
+        assertEquals(1000, ScaleBar.barMeters(false, 230200, 0, 5, 200), 0.001);
     }
 
     @Test
     public void barOnTheWidgetValueIsStillUsed() {
-        assertEquals(6710, ScaleBar.barMeters(true, 6710, 35, 200), 0.001);
+        assertEquals(6710, ScaleBar.barMeters(true, 6710, 0, 35, 200), 0.001);
     }
 
     @Test
     public void barOnButNoReadingFallsBackToTheZoom() {
-        assertEquals(7000, ScaleBar.barMeters(true, Double.NaN, 35, 200), 0.001);
-        assertEquals(7000, ScaleBar.barMeters(true, 0, 35, 200), 0.001);
-        assertEquals(7000, ScaleBar.barMeters(true, -1, 35, 200), 0.001);
-        assertEquals(7000, ScaleBar.barMeters(true, Double.POSITIVE_INFINITY, 35, 200), 0.001);
+        assertEquals(7000, ScaleBar.barMeters(true, Double.NaN, 0, 35, 200), 0.001);
+        assertEquals(7000, ScaleBar.barMeters(true, 0, 0, 35, 200), 0.001);
+        assertEquals(7000, ScaleBar.barMeters(true, -1, 0, 35, 200), 0.001);
+        assertEquals(7000, ScaleBar.barMeters(true, Double.POSITIVE_INFINITY, 0, 35, 200), 0.001);
     }
 
     @Test
     public void barOffTheTextIsNotTheOldReading() {
-        final String t = ScaleBar.barOffText(35, 200);
+        final String t = ScaleBar.barOffText(0, 35, 200);
         assertNotEquals("230.2 km", t);
         assertNotEquals(ScaleBar.HIDDEN, t);
         assertTrue(t, t.matches(".*\\d.*"));
-        assertNotEquals(ScaleBar.barOffText(5, 200), t);
+        assertNotEquals(ScaleBar.barOffText(0, 5, 200), t);
+    }
+
+    /** Bar off in hills: the zoom gave 866 m where ATAK's bar read 765 m (ops #3010). */
+    @Test
+    public void barOffTheGroundUnderTheBarWinsOverTheZoom() {
+        assertEquals(765, ScaleBar.barMeters(false, 230200, 765, 866.0 / 420, 420), 0.001);
+        assertEquals(ScaleBar.describe(765), ScaleBar.barOffText(765, 866.0 / 420, 420));
     }
 }

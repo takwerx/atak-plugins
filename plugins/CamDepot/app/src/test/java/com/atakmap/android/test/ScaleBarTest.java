@@ -1,7 +1,9 @@
 package com.atakmap.android.test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import com.atakmap.android.camdepot.data.ScaleBar;
 
@@ -68,5 +70,20 @@ public class ScaleBarTest {
         assertEquals("Drawn at 5 mi or closer  ·  scale bar now: 9 mi  — hidden",
                 ScaleBar.gateLine("5 mi", "9 mi", false));
         assertEquals("Always drawn  ·  scale bar: 9 mi", ScaleBar.gateLine(null, "9 mi", true));
+    }
+
+    @Test
+    public void barOffTheTextComesFromTheZoom() {
+        final String t = ScaleBar.barOffText(0, 35, 200);
+        assertTrue(t, t.matches(".*\\d.*"));
+        assertNotEquals(ScaleBar.barOffText(0, 5, 200), t);
+    }
+
+    /** Bar off in hills: the zoom gave 866 m where ATAK's bar read 765 m (ops #3010). */
+    @Test
+    public void barOffTheGroundUnderTheBarWinsOverTheZoom() {
+        assertEquals(765, ScaleBar.barOffMeters(765, 866.0 / 420, 420), 0.001);
+        assertEquals(ScaleBar.describe(765), ScaleBar.barOffText(765, 866.0 / 420, 420));
+        assertEquals(866, ScaleBar.barOffMeters(0, 866.0 / 420, 420), 0.001);
     }
 }
