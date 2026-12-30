@@ -125,13 +125,12 @@ public final class ScaleBar {
     }
 
     /**
-     * How many pixels of zoom the bar's distance stands for, to turn a bar distance into a
-     * map resolution. The live pair carries the terrain, but a very wide view puts it far
-     * from the bar's width, and then the width is used (ops #3010).
+     * The map resolution where the bar reads {@code barMeters} or less. It comes from the
+     * bar's width and not from the current view: that view's terrain and curve put the
+     * landing beyond the gate (ops #3010).
      */
-    public static double pixelsPerBar(double barMeters, double resolution, double barPixels) {
-        final double live = barMeters / resolution;
-        return Math.abs(live - barPixels) <= 0.2 * barPixels ? live : barPixels;
+    public static double resolutionFor(double barMeters, double barPixels) {
+        return barMeters / barPixels;
     }
 
     /** What the bar would read when ATAK is not drawing one, in the bar's units. */

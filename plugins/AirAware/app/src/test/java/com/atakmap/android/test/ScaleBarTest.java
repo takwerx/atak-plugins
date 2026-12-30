@@ -42,10 +42,9 @@ public class ScaleBarTest {
         assertEquals(ScaleBar.describe(765), ScaleBar.barOffText(765, 866.0 / 420, 420));
     }
 
-    /** From a 967 km view the live pair gave 146 px, and Go to landed at 46 km, not 16. */
+    /** A ratio from the start view landed Go to at 46 km for a 16 km gate (ops #3010). */
     @Test
-    public void aVeryWideViewDoesNotThrowOffGoTo() {
-        assertEquals(420, ScaleBar.pixelsPerBar(967100, 6640, 420), 0.001);
-        assertEquals(765 * 420 / 866.0, ScaleBar.pixelsPerBar(765, 866.0 / 420, 420), 0.001);
+    public void goToLandsAtTheGateByTheBarWidth() {
+        assertEquals(16093 / 420.0, ScaleBar.resolutionFor(16093, 420), 0.001);
     }
 }
