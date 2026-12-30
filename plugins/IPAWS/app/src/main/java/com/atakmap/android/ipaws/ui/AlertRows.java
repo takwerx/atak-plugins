@@ -56,6 +56,14 @@ public class AlertRows extends BaseAdapter {
         }
     }
 
+    /** The When setting: millis being looked at, 0 for Now. */
+    private long viewAt = 0;
+
+    /** Rows say what is left from this time. Call before {@link #set}. */
+    public void setViewAt(long at) {
+        viewAt = at;
+    }
+
     public AlertRows(Context pluginContext) {
         this.pluginContext = pluginContext;
     }
@@ -171,7 +179,7 @@ public class AlertRows extends BaseAdapter {
             return v;
         v.findViewById(R.id.color_bar).setBackgroundColor(AlertStyles.color(a.event));
         ((TextView) v.findViewById(R.id.area)).setText(a.areaDesc);
-        ((TextView) v.findViewById(R.id.timing)).setText(timing(a));
+        ((TextView) v.findViewById(R.id.timing)).setText(timing(a, viewAt));
         return v;
     }
 
@@ -180,8 +188,22 @@ public class AlertRows extends BaseAdapter {
      * alerts. An alert with no end time says so rather than inventing one.
      */
     public static String timing(Alert a) {
+        return timing(a, 0);
+    }
+
+    /**
+     * With a When time set, the row counts from that time and says what the feed did
+     * not give: no start time, or no end time.
+     */
+    public static String timing(Alert a, long at) {
         final String sev = a.severity == null || a.severity.isEmpty() ? "" : a.severity;
         final long until = a.until();
+        if (at > 0) {
+            final String begin = a.from() <= 0 ? "no start time given  -  " : "";
+            if (until <= 0)
+                return sev + "  -  " + begin + "no end time given";
+            return sev + "  -  " + begin + remaining(until - at) + " left then";
+        }
         if (until <= 0)
             return sev + "  -  no end time given";
         final long left = until - System.currentTimeMillis();

@@ -8,7 +8,7 @@
 
 buildscript {
 
-    ext.PLUGIN_VERSION = "0.7"
+    ext.PLUGIN_VERSION = "0.8"
     ext.ATAK_VERSION = '5.8.0'
     // Android's integer version. The package manager and every MDM decide "is
     // this an update" from this number alone; versionName is display only. The
@@ -309,6 +309,12 @@ def getCommandFlavor() {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: '*.jar')
+    // The SDK template ships an ExampleTest and no junit, so testCivDebugUnitTest
+    // could not compile until this line.
+    testImplementation 'junit:junit:4.13.2'
+    // android.jar's org.json is stubs that throw in a unit test; the tests that read a
+    // saved filter and a feed alert need the real one (ops #2157). Test only.
+    testImplementation 'org.json:json:20240303'
 }
 
 configurations.all {

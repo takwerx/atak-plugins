@@ -43,6 +43,8 @@ public class Alert {
     public final String messageType;
     /** Millis since epoch, or 0 when the feed did not say. */
     public final long effective;
+    /** When the event begins, or 0. Often later than {@link #effective}: a warning posted ahead. */
+    public final long onset;
     public final long expires;
     public final long ends;
     /** Full URLs, used verbatim -- never rebuilt, so the zone type is never guessed. */
@@ -79,6 +81,7 @@ public class Alert {
         instruction = props.optString("instruction", "");
         messageType = props.optString("messageType", "Alert");
         effective = parseTime(props.optString("effective", null));
+        onset = parseTime(props.optString("onset", null));
         expires = parseTime(props.optString("expires", null));
         ends = parseTime(props.optString("ends", null));
         geometry = feature.optJSONObject("geometry");
@@ -153,6 +156,16 @@ public class Alert {
     /** When the alert stops applying: {@code ends} if the feed gave one, else {@code expires}. */
     public long until() {
         return ends > 0 ? ends : expires;
+    }
+
+    /** When the alert starts applying: onset if the feed gave one, else effective, else 0. */
+    public long from() {
+        return WhenView.startOf(onset, effective);
+    }
+
+    /** Whether the alert applies at {@code at} millis; 0 is Now and keeps everything. */
+    public boolean activeAt(long at) {
+        return WhenView.activeAt(from(), until(), at);
     }
 
     public boolean hasOwnGeometry() {

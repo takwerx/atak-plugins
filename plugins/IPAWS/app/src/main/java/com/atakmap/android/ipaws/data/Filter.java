@@ -50,6 +50,11 @@ public class Filter {
     public final Set<String> counties = new LinkedHashSet<>();
     public int pollMinutes = DEFAULT_POLL_MINUTES;
     /**
+     * The When setting: millis of the date and time being looked at, 0 for Now. Applies
+     * to the list and the map only. Notifications follow the live alerts, never this.
+     */
+    public long viewAt = WhenView.NOW;
+    /**
      * Off by default, and when on it fires only for the severities below: a plugin
      * that pops a notification for a Winter Weather Advisory in the next county is
      * switched off within a day.
@@ -304,6 +309,7 @@ public class Filter {
         o.put("counties", new JSONArray(counties));
         o.put("offCategories", new JSONArray(offCategories));
         o.put("pollMinutes", pollMinutes);
+        o.put("viewAt", viewAt);
         o.put("notify", notify);
         o.put("notifySeverities", new JSONArray(notifySeverities));
         o.put("notifyWhere", notifyWhere);
@@ -329,6 +335,7 @@ public class Filter {
         readInto(o.optJSONArray("offCategories"), f.offCategories);
         readInto(o.optJSONArray("notifySeverities"), f.notifySeverities);
         f.pollMinutes = Math.max(1, o.optInt("pollMinutes", DEFAULT_POLL_MINUTES));
+        f.viewAt = WhenView.clean(o.optLong("viewAt", WhenView.NOW), System.currentTimeMillis());
         f.notify = o.optBoolean("notify", false);
         final String nw = o.optString("notifyWhere", "states");
         f.notifyWhere = "near".equals(nw) || "map".equals(nw) ? nw : "states";

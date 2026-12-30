@@ -24,6 +24,7 @@ import com.atakmap.android.ipaws.data.Counties;
 import com.atakmap.android.ipaws.data.Events;
 import com.atakmap.android.ipaws.data.Filter;
 import com.atakmap.android.ipaws.data.Regions;
+import com.atakmap.android.ipaws.data.WhenView;
 import com.atakmap.android.maps.MapView;
 import com.atakmap.android.ipaws.plugin.R;
 
@@ -66,6 +67,7 @@ public class IpawsPane {
     private final Button eventsButton;
     private final Button severityButton;
     private final Button intervalButton;
+    private final Button whenButton;
     private final Button notifyButton;
     private final Button notifySeverityButton;
     private final Button notifyWhereButton;
@@ -241,6 +243,13 @@ public class IpawsPane {
         eventsButton = settings.findViewById(R.id.btn_events);
         severityButton = settings.findViewById(R.id.btn_severity);
         intervalButton = settings.findViewById(R.id.btn_interval);
+        whenButton = settings.findViewById(R.id.btn_when);
+        whenButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                chooseWhen();
+            }
+        });
         notifyButton = header.findViewById(R.id.btn_notify);
         notifySeverityButton = settings.findViewById(R.id.btn_notify_severity);
         notifyWhereButton = settings.findViewById(R.id.btn_notify_where);
@@ -365,6 +374,8 @@ public class IpawsPane {
         eventsButton.setText(eventsLabel(f));
         severityButton.setText(severityLabel(f));
         intervalButton.setText(intervalLabel(f));
+        whenButton.setText(whenLabel(f));
+        rows.setViewAt(WhenView.clean(f.viewAt, System.currentTimeMillis()));
         setNotifyLabels(f);
         setAllLabel(f);
         gateButton.setText(gateLabel(f.gateBarM));
@@ -671,6 +682,87 @@ public class IpawsPane {
                 .show());
     }
 
+
+    // ---- when -----------------------------------------------------------------------
+
+    private static final int[] WHEN_HOURS = { 6, 12, 24, 48, 72 };
+
+    private String whenLabel(Filter f) {
+        return "When: " + WhenView.button(WhenView.clean(f.viewAt, System.currentTimeMillis()));
+    }
+
+    /**
+     * Pick the time the list and the map show. Notifications do not follow it. The
+     * dialogs are on the MapView context, like every other chooser here.
+     */
+    private void chooseWhen() {
+        final List<String> names = new ArrayList<>();
+        names.add("Now");
+        for (int h : WHEN_HOURS)
+            names.add(h < 24 ? "In " + h + " hours" : "In " + (h / 24) + (h == 24 ? " day" : " days"));
+        names.add("Pick a date and time...");
+        final Filter f = manager.getFilter();
+        final long cur = WhenView.clean(f.viewAt, System.currentTimeMillis());
+        fromTop(new AlertDialog.Builder(mapView.getContext())
+                .setTitle("Show alerts for")
+                .setSingleChoiceItems(names.toArray(new String[0]), cur == WhenView.NOW ? 0 : -1,
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface d, int w) {
+                                d.dismiss();
+                                if (w == 0)
+                                    setWhen(WhenView.NOW);
+                                else if (w <= WHEN_HOURS.length)
+                                    setWhen(System.currentTimeMillis()
+                                            + WHEN_HOURS[w - 1] * 3_600_000L);
+                                else
+                                    pickWhen();
+                            }
+                        })
+                .setNegativeButton("Cancel", null)
+                .show());
+    }
+
+    private void pickWhen() {
+        final java.util.Calendar start = java.util.Calendar.getInstance();
+        final long cur = WhenView.clean(manager.getFilter().viewAt, System.currentTimeMillis());
+        if (cur > 0)
+            start.setTimeInMillis(cur);
+        final Context ctx = mapView.getContext();
+        new android.app.DatePickerDialog(ctx, new android.app.DatePickerDialog.OnDateSetListener() {
+            @Override
+            public void onDateSet(android.widget.DatePicker p, int y, int m, int day) {
+                final java.util.Calendar c = java.util.Calendar.getInstance();
+                c.set(y, m, day, start.get(java.util.Calendar.HOUR_OF_DAY),
+                        start.get(java.util.Calendar.MINUTE), 0);
+                c.set(java.util.Calendar.MILLISECOND, 0);
+                pickTime(c);
+            }
+        }, start.get(java.util.Calendar.YEAR), start.get(java.util.Calendar.MONTH),
+                start.get(java.util.Calendar.DAY_OF_MONTH)).show();
+    }
+
+    private void pickTime(final java.util.Calendar day) {
+        new android.app.TimePickerDialog(mapView.getContext(),
+                new android.app.TimePickerDialog.OnTimeSetListener() {
+                    @Override
+                    public void onTimeSet(android.widget.TimePicker p, int h, int min) {
+                        day.set(java.util.Calendar.HOUR_OF_DAY, h);
+                        day.set(java.util.Calendar.MINUTE, min);
+                        // A time already gone is Now, and the button says so.
+                        setWhen(day.getTimeInMillis());
+                    }
+                }, day.get(java.util.Calendar.HOUR_OF_DAY), day.get(java.util.Calendar.MINUTE),
+                android.text.format.DateFormat.is24HourFormat(mapView.getContext())).show();
+    }
+
+    private void setWhen(long at) {
+        final Filter f = manager.getFilter();
+        f.viewAt = WhenView.clean(at, System.currentTimeMillis());
+        manager.saveFilter();
+        manager.reapplyFilter();
+        refresh();
+    }
 
     // ---- notifications --------------------------------------------------------------
 

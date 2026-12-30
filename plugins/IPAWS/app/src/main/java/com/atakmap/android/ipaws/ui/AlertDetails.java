@@ -108,6 +108,9 @@ public class AlertDetails {
         pair(sb, "Certainty", a.certainty);
         pair(sb, "Areas", a.areaDesc);
         pair(sb, "Effective", when(a.effective));
+        // The event's own start, which is later than Effective for a warning posted ahead.
+        if (a.onset > 0 && a.onset != a.effective)
+            pair(sb, "Starts", when(a.onset));
         pair(sb, "Until", when(a.until()));
         pair(sb, "Time left", timeLeft(a));
         pair(sb, "Issued by", a.senderName);

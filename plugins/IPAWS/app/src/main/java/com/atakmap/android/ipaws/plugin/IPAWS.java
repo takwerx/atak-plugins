@@ -36,7 +36,15 @@ public class IPAWS implements IPlugin {
 
     private static final String TAG = "IPAWS";
 
+    /**
+     * Opens the IPAWS pane. Sit Rep's "Open IPAWS Alerts" button sends this as a system
+     * broadcast, and so can one adb command. Before a receiver answered it the button
+     * did nothing at all (ops #2469).
+     */
+    public static final String ACTION_SHOW = "com.atakmap.android.ipaws.SHOW";
+
     AlertManager manager;
+    private android.content.BroadcastReceiver showReceiver;
     IpawsPane paneUi;
     AlertDetails details;
     Pane detailPane;
@@ -115,6 +123,7 @@ public class IPAWS implements IPlugin {
         if (uiService != null)
             uiService.addToolbarItem(toolbarItem);
         registerPreferences();
+        registerShowReceiver();
         mapView = MapView.getMapView();
         if (mapView != null && manager == null) {
             manager = new AlertManager(mapView, pluginContext);
@@ -167,9 +176,45 @@ public class IPAWS implements IPlugin {
             manager.stop();
             manager = null;
         }
+        unregisterShowReceiver();
         if (uiService != null)
             uiService.removeToolbarItem(toolbarItem);
         unregisterPreferences();
+    }
+
+    /**
+     * A system receiver, not a process-local one, because Sit Rep opens us with
+     * {@code sendSystemBroadcast}. A build that cannot register it loses the Sit Rep
+     * button and the adb shortcut, never the plugin.
+     */
+    private void registerShowReceiver() {
+        if (showReceiver != null)
+            return;
+        try {
+            final android.content.BroadcastReceiver r = new android.content.BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    showPane();
+                }
+            };
+            final AtakBroadcast.DocumentedIntentFilter f = new AtakBroadcast.DocumentedIntentFilter();
+            f.addAction(ACTION_SHOW, "Open the IPAWS Alerts pane");
+            AtakBroadcast.getInstance().registerSystemReceiver(r, f);
+            showReceiver = r;
+        } catch (LinkageError | RuntimeException e) {
+            Log.w(TAG, "could not register the show receiver: " + e);
+        }
+    }
+
+    private void unregisterShowReceiver() {
+        if (showReceiver == null)
+            return;
+        try {
+            AtakBroadcast.getInstance().unregisterSystemReceiver(showReceiver);
+        } catch (LinkageError | RuntimeException e) {
+            Log.w(TAG, "could not unregister the show receiver: " + e);
+        }
+        showReceiver = null;
     }
 
     /**

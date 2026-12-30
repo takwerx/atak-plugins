@@ -13,6 +13,7 @@ import com.atakmap.android.ipaws.data.Geo;
 import com.atakmap.android.ipaws.data.GeoJson;
 import com.atakmap.android.ipaws.data.MainThread;
 import com.atakmap.android.ipaws.data.NwsSource;
+import com.atakmap.android.ipaws.data.WhenView;
 import com.atakmap.android.ipaws.data.ZoneCache;
 import com.atakmap.android.ipaws.net.Http;
 import com.atakmap.android.maps.MapView;
@@ -121,14 +122,8 @@ public class AlertManager {
      * never for what was already active when the filter changed -- switching a state
      * on must not set off a dozen notifications for weather that was there all along.
      */
-    private final Set<String> announced = new java.util.HashSet<>();
-    private boolean primed;
-    /**
-     * The areas the last announced poll asked for. When this changes, the next poll
-     * brings back weather that was always there and is merely newly visible, so it
-     * re-primes instead of announcing.
-     */
-    private Set<String> announcedAreas = new LinkedHashSet<>();
+    private final com.atakmap.android.ipaws.data.Announcer announcer =
+            new com.atakmap.android.ipaws.data.Announcer();
 
     private final Runnable timer = new Runnable() {
         @Override
@@ -689,6 +684,10 @@ public class AlertManager {
         }
         final List<AlertOverlay.Drawn> drawn = new ArrayList<>();
         final List<Alert> kept = new ArrayList<>();
+        // What the filter keeps before the When setting. Notifications read this one,
+        // so picking a later time can never silence or add a notification.
+        final List<Alert> keptAnyTime = new ArrayList<>();
+        final long viewAt = WhenView.clean(filter.viewAt, System.currentTimeMillis());
         final Set<String> missing = new LinkedHashSet<>();
         final List<Geometry> selectedCounties = countyShapes(missing);
         final Set<String> onMap = new LinkedHashSet<>();
@@ -751,6 +750,9 @@ public class AlertManager {
 
             if (!countyAccepts(a, g, selectedCounties))
                 continue;
+            keptAnyTime.add(a);
+            if (!a.activeAt(viewAt))
+                continue;
             kept.add(a);
 
             if (g == null) {
@@ -790,7 +792,7 @@ public class AlertManager {
             alerts = kept;
             mapKey = key;
         }
-        announce(current, kept);
+        announce(current, keptAnyTime);
         // Written whether or not the map is on: All OFF hides the layer, it does not
         // empty it, so All ON shows the current picture the moment it is tapped.
         // Only what this rebuild used is kept for the next.
@@ -846,37 +848,15 @@ public class AlertManager {
      * which is noise, not news.
      */
     private void announce(List<Alert> raw, List<Alert> kept) {
-        // Seen-ness is tracked against everything the FEED returned, not against what
-        // the filter kept. Tracking the kept set meant an alert the filter dropped was
-        // forgotten, so switching a severity or a category off and on again announced
-        // weather that had been sitting on the map all along -- the one thing this was
-        // built not to do.
-        final Set<String> keptIds = new java.util.HashSet<>();
-        for (Alert a : kept)
-            keptIds.add(a.id);
-
-        // Asking for different states brings back alerts we have genuinely never seen
-        // which are nonetheless not news: they were always there, we just were not
-        // looking. So an area change re-primes rather than announcing.
-        final Set<String> areasNow = new LinkedHashSet<>(filter.areas);
-        final boolean areasChanged = !areasNow.equals(announcedAreas);
-        announcedAreas = areasNow;
-
-        final List<Alert> fresh = new ArrayList<>();
-        for (Alert a : raw)
-            if (announced.add(a.id) && primed && !areasChanged
-                    && filter.shouldNotify(a) && notifyWhereAccepts(a, keptIds))
-                fresh.add(a);
-        // Worst first, so the message names the worst of them rather than whichever
-        // the feed happened to list first.
-        Collections.sort(fresh, BY_SEVERITY_THEN_SOONEST);
-        primed = true;
-        // Ids the FEED has dropped are forgotten, or the set grows all day; one that
-        // comes back after expiring is genuinely new again.
-        final Set<String> live = new java.util.HashSet<>();
-        for (Alert a : raw)
-            live.add(a.id);
-        announced.retainAll(live);
+        // The decision lives in Announcer (pure Java, unit tested). Worst first, so the
+        // message names the worst of them rather than whichever the feed listed first.
+        final List<Alert> fresh = announcer.fresh(raw, kept, filter,
+                new com.atakmap.android.ipaws.data.Announcer.Where() {
+                    @Override
+                    public boolean accepts(Alert a, Set<String> keptIds) {
+                        return notifyWhereAccepts(a, keptIds);
+                    }
+                }, BY_SEVERITY_THEN_SOONEST);
         if (fresh.isEmpty())
             return;
         final Alert worst = fresh.get(0);
@@ -1274,6 +1254,22 @@ public class AlertManager {
      * for twenty minutes looks exactly like one that has.
      */
     public String statusLine() {
+        final String base = baseStatusLine();
+        final long at = WhenView.clean(filter.viewAt, System.currentTimeMillis());
+        if (at == WhenView.NOW || filter.selectsNothing() || lastGoodAt == 0)
+            return base;
+        // Said every time, because NWS lists an alert shortly before it starts: a far
+        // date that shows little is the feed's limit, and must not read as clear skies.
+        final int shown;
+        synchronized (this) {
+            shown = alerts.size();
+        }
+        return base + "\nWhen: " + WhenView.label(at) + ". " + (shown == 0
+                ? "No alert issued so far applies then. " : "")
+                + "Shows only alerts NWS has already issued.";
+    }
+
+    private String baseStatusLine() {
         // Nothing picked: there is nothing to wait for, so say what to do instead.
         if (filter.selectsNothing()) {
             if (homeLookup == HOME_ASKING)
