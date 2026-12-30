@@ -965,6 +965,12 @@ public final class SitRepPane {
         paintGate();
     }
 
+    /** The map settled: the Settings page quotes the live scale bar. Main thread. */
+    public void mapSettled() {
+        if (settingsPage.getVisibility() == View.VISIBLE)
+            paintGate();
+    }
+
     private void paintGate() {
         if (gateFold == null)
             return;

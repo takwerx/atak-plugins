@@ -54,6 +54,9 @@ public final class SitRepManager {
     public interface Listener {
         void changed();
 
+        /** The map settled at a new place or zoom and nothing else changed. */
+        void mapSettled();
+
         /** A new report was started from a drawn area; the pane opens it. */
         void reportStarted(Report r);
     }
@@ -271,6 +274,8 @@ public final class SitRepManager {
             if (past != gated) {
                 gated = past;
                 changed();
+            } else if (listener != null) {
+                listener.mapSettled();
             }
         }
     };
