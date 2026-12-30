@@ -580,10 +580,8 @@ public final class LcesPane implements PageView.Opener {
         if (gateNow == null)
             return;
         final double gate = lessonsManager.gateMeters();
-        gateNow.setText("Scale bar now " + ScaleBar.text(mapView) + (gate <= 0 ? ""
-                : !lessonsManager.isOn() ? " - Lessons Learned is OFF"
-                : lessonsManager.zoomedOutPastGate() ? " - lessons hidden on the map"
-                : " - lessons drawn"));
+        gateNow.setText(ScaleBar.gateLine(ScaleBar.text(mapView), gate <= 0,
+                lessonsManager.isOn(), lessonsManager.zoomedOutPastGate()));
     }
 
     private void buildArea() {

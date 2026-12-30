@@ -111,6 +111,21 @@ public final class ScaleBar {
         return null;
     }
 
+    /**
+     * The line under the gate buttons. With no bar reading, "hidden" describes the
+     * lessons and is said one time.
+     */
+    public static String gateLine(String bar, boolean always, boolean on, boolean past) {
+        if (!HIDDEN.equals(bar))
+            return "Scale bar now " + bar + (always ? "" : !on ? " - Lessons Learned is OFF"
+                    : past ? " - lessons hidden on the map" : " - lessons drawn");
+        if (!on)
+            return "Lessons Learned is OFF";
+        if (always)
+            return "Always drawn";
+        return past ? "Lessons hidden at this zoom" : "Lessons drawn";
+    }
+
     /** The distance the bar spans, in meters — what a threshold is compared against. */
     public static double meters(MapView mv) {
         final ScaleWidget w = widget(mv);

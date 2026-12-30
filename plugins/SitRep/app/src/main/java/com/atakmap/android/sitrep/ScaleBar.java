@@ -111,6 +111,16 @@ public final class ScaleBar {
         return null;
     }
 
+    /**
+     * The line under the gate buttons. With no bar reading, "hidden" describes the
+     * places and is said one time.
+     */
+    public static String gateLine(String bar, boolean gated) {
+        if (HIDDEN.equals(bar))
+            return gated ? "Places hidden at this zoom." : "Places shown.";
+        return "Scale bar now " + bar + (gated ? ": places hidden." : ": places shown.");
+    }
+
     /** The distance the bar spans, in meters — what a threshold is compared against. */
     public static double meters(MapView mv) {
         final ScaleWidget w = widget(mv);

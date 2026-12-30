@@ -439,7 +439,8 @@ public final class CommsPane implements CatalogStore.Listener, SiteLayer.Listene
                         }
                         for (int i = 0; i < ZOOM_PRESET_BIG.length; i++)
                             if (zoomPresetLabel(i).equals(value))
-                                setThreshold(Units.bigToMeters(ZOOM_PRESET_BIG[i]) / scaleBarPixels());
+                                setThreshold(Units.bigToMeters(ZOOM_PRESET_BIG[i])
+                                        / ScaleBar.barPixels(mapView));
                     }
                 });
             }
@@ -802,14 +803,9 @@ public final class CommsPane implements CatalogStore.Listener, SiteLayer.Listene
 
     // ---- zoom gate --------------------------------------------------------------
 
-    private double scaleBarPixels() {
-        final double res = mapView.getMapResolution();
-        return res > 0 ? ScaleBar.meters(mapView) / res : 200;
-    }
-
     /** First run: the "region" preset. */
     private double defaultZoomThreshold() {
-        return Units.bigToMeters(ZOOM_PRESET_BIG[3]) / scaleBarPixels();
+        return Units.bigToMeters(ZOOM_PRESET_BIG[3]) / ScaleBar.barPixels(mapView);
     }
 
     private void setThreshold(double metersPerPixel) {
@@ -822,14 +818,9 @@ public final class CommsPane implements CatalogStore.Listener, SiteLayer.Listene
 
     private void updateZoomLabel() {
         final double limit = layer.getMaxResolution();
-        final String now = ScaleBar.text(mapView);
-        if (limit >= Float.MAX_VALUE / 2) {
-            zoomLabel.setText("Sites are always drawn · scale bar now " + now);
-            return;
-        }
-        zoomLabel.setText("Sites draw when the scale bar reads "
-                + Units.formatBig(limit * scaleBarPixels()) + " or less · now " + now
-                + (layer.isWithinZoom() ? "" : " (zoom in to see them)"));
+        final String drawsAt = limit >= Float.MAX_VALUE / 2 ? null
+                : Units.formatBig(limit * ScaleBar.barPixels(mapView));
+        zoomLabel.setText(ScaleBar.gateLine(drawsAt, ScaleBar.text(mapView), layer.isWithinZoom()));
     }
 
     // ---- where from -------------------------------------------------------------

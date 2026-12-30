@@ -42,4 +42,31 @@ public class ScaleBarTest {
         assertEquals("2 NM", ScaleBar.reading("2 NM"));
         assertEquals("1000 ft", ScaleBar.reading("1000 ft"));
     }
+
+    /** The quoted distance moved with the zoom: globe view has no reading (ops #2996). */
+    @Test
+    public void barWidthDoesNotComeFromTheZoom() {
+        assertEquals(200, ScaleBar.barPixels(null), 0);
+        assertEquals(527, ScaleBar.fixedWidth(527), 0);
+        assertEquals(200, ScaleBar.fixedWidth(0), 0);
+        assertEquals(200, ScaleBar.fixedWidth(Double.NaN), 0);
+    }
+
+    @Test
+    public void globeViewSaysHiddenOneTime() {
+        assertEquals("Sites draw when the scale bar reads 5 mi or less · hidden at this zoom (zoom in to see them)",
+                ScaleBar.gateLine("5 mi", ScaleBar.HIDDEN, false));
+        assertEquals("Sites draw when the scale bar reads 5 mi or less",
+                ScaleBar.gateLine("5 mi", ScaleBar.HIDDEN, true));
+        assertEquals("Sites are always drawn", ScaleBar.gateLine(null, ScaleBar.HIDDEN, true));
+    }
+
+    @Test
+    public void withAReadingTheLineIsUnchanged() {
+        assertEquals("Sites draw when the scale bar reads 5 mi or less · now 2 mi",
+                ScaleBar.gateLine("5 mi", "2 mi", true));
+        assertEquals("Sites draw when the scale bar reads 5 mi or less · now 9 mi (zoom in to see them)",
+                ScaleBar.gateLine("5 mi", "9 mi", false));
+        assertEquals("Sites are always drawn · scale bar now 9 mi", ScaleBar.gateLine(null, "9 mi", true));
+    }
 }
