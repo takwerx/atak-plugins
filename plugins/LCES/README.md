@@ -53,7 +53,8 @@ STATUS
 
 Version 0.3, for ATAK-CIV 5.7, 5.8 and 5.9: zoomed out to the whole globe, where ATAK
 hides its scale bar, the panel says the scale bar is "hidden" instead of
-"NaN". Nothing else changed.
+"NaN". The scale bar line in Settings now follows the map while the page is
+open. Nothing else changed.
 
 Version 0.2, first public release. The tak.gov-signed builds were tested on
 official ATAK-CIV 5.6, 5.7 and 5.8.
