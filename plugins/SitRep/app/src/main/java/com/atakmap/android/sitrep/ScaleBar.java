@@ -84,13 +84,17 @@ public final class ScaleBar {
         final ScaleWidget w = widget(mv);
         if (w != null) {
             try {
-                final String t = reading(w.getText());
-                return t != null ? t : HIDDEN;
+                // Bar turned off in ATAK's settings: ATAK stops updating the widget, so its
+                // text is the last one it drew. Work it out from the zoom instead.
+                if (w.isVisible()) {
+                    final String t = reading(w.getText());
+                    return t != null ? t : HIDDEN;
+                }
             } catch (RuntimeException e) {
                 // fall through to arithmetic
             }
         }
-        return approximate(mv == null ? 0 : mv.getMapResolution());
+        return approximate(mv);
     }
 
     /**
@@ -124,28 +128,77 @@ public final class ScaleBar {
     /** The distance the bar spans, in meters — what a threshold is compared against. */
     public static double meters(MapView mv) {
         final ScaleWidget w = widget(mv);
+        boolean shown = false;
+        double scale = 0;
         if (w != null) {
             try {
-                final double s = w.getScale();
-                if (s > 0)
-                    return s;
+                shown = w.isVisible();
+                scale = w.getScale();
             } catch (RuntimeException e) {
-                // fall through
+                // fall through to arithmetic
             }
         }
-        return (mv == null ? 1 : mv.getMapResolution()) * FALLBACK_BAR_PIXELS;
+        return barMeters(shown, scale, mv == null ? 1 : mv.getMapResolution(), barPixels(mv));
+    }
+
+    /**
+     * The distance the bar spans, from what the widget holds and the map.
+     *
+     * <p>With the bar turned off in ATAK's settings ({@code "Enable Map Scale Display"})
+     * ATAK stops updating the widget, so {@code widgetScale} is the value from before the
+     * bar went off, however far the operator zooms (ops #3009: 230.2 km at a true 7 km).
+     * Then the distance is worked out from the map: meters per pixel times the bar's
+     * fixed width. It reads 0 to 5 % off the live bar, which measures on the ground.
+     * With the bar on, but no usable reading (globe view), it is worked out the same way.
+     *
+     * @param shown          whether ATAK shows the bar (so it keeps the widget up to date)
+     * @param widgetScale    the widget's own distance, in meters
+     * @param resolution     the map's meters per pixel
+     * @param barPixels      the bar's fixed width in pixels
+     */
+    public static double barMeters(boolean shown, double widgetScale, double resolution,
+            double barPixels) {
+        if (shown && widgetScale > 0 && !Double.isInfinite(widgetScale))
+            return widgetScale;
+        return resolution * barPixels;
+    }
+
+    /** What the bar reads when ATAK is not drawing one: the zoom, in the bar's units. */
+    public static String barOffText(double resolution, double barPixels) {
+        return describe(resolution * barPixels);
+    }
+
+    /**
+     * Screen pixels the scale bar spans: what turns the map's meters per pixel into a bar
+     * distance. ATAK draws the bar at a fixed width, so this does not depend on the zoom.
+     */
+    public static double barPixels(MapView mv) {
+        final ScaleWidget w = widget(mv);
+        if (w != null) {
+            try {
+                return fixedWidth(w.getMinWidth());
+            } catch (LinkageError | RuntimeException e) {
+                Log.w(TAG, "no scale bar width; using the fallback", e);
+            }
+        }
+        return FALLBACK_BAR_PIXELS;
+    }
+
+    /** The widget's width, or the fallback when it is not a usable number. */
+    public static double fixedWidth(double width) {
+        return width > 0 ? width : FALLBACK_BAR_PIXELS;
     }
 
     /** Format a bar-width distance the way ATAK would, in the operator's units. */
     public static String describe(double barMeters) {
         try {
             return SpanUtilities.formatType(Units.type(), barMeters, Span.METER);
-        } catch (RuntimeException e) {
+        } catch (LinkageError | RuntimeException e) {
             return Math.round(barMeters) + " m";
         }
     }
 
-    private static String approximate(double metersPerPixel) {
-        return describe(metersPerPixel * FALLBACK_BAR_PIXELS);
+    private static String approximate(MapView mv) {
+        return barOffText(mv == null ? 0 : mv.getMapResolution(), barPixels(mv));
     }
 }
