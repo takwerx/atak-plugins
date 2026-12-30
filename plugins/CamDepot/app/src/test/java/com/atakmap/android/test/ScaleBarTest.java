@@ -1,7 +1,9 @@
 package com.atakmap.android.test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import com.atakmap.android.camdepot.data.ScaleBar;
 
@@ -68,5 +70,12 @@ public class ScaleBarTest {
         assertEquals("Drawn at 5 mi or closer  ·  scale bar now: 9 mi  — hidden",
                 ScaleBar.gateLine("5 mi", "9 mi", false));
         assertEquals("Always drawn  ·  scale bar: 9 mi", ScaleBar.gateLine(null, "9 mi", true));
+    }
+
+    @Test
+    public void barOffTheTextComesFromTheZoom() {
+        final String t = ScaleBar.barOffText(35, 200);
+        assertTrue(t, t.matches(".*\\d.*"));
+        assertNotEquals(ScaleBar.barOffText(5, 200), t);
     }
 }

@@ -84,13 +84,17 @@ public final class ScaleBar {
         final ScaleWidget w = widget(mv);
         if (w != null) {
             try {
-                final String t = reading(w.getText());
-                return t != null ? t : HIDDEN;
+                // Bar turned off in ATAK's settings: ATAK stops updating the widget, so its
+                // text is the last one it drew. Work it out from the zoom instead.
+                if (w.isVisible()) {
+                    final String t = reading(w.getText());
+                    return t != null ? t : HIDDEN;
+                }
             } catch (RuntimeException e) {
                 // fall through to arithmetic
             }
         }
-        return approximate(mv == null ? 0 : mv.getMapResolution());
+        return approximate(mv);
     }
 
     /**
@@ -148,16 +152,21 @@ public final class ScaleBar {
         return head + "  ·  scale bar now: " + bar + (drawn ? "" : "  — hidden");
     }
 
+    /** What the bar reads when ATAK is not drawing one: the zoom, in the bar's units. */
+    public static String barOffText(double resolution, double barPixels) {
+        return describe(resolution * barPixels);
+    }
+
     /** Format a bar-width distance the way ATAK would, in the operator's units. */
     public static String describe(double barMeters) {
         try {
             return SpanUtilities.formatType(Units.type(), barMeters, Span.METER);
-        } catch (RuntimeException e) {
+        } catch (LinkageError | RuntimeException e) {
             return Math.round(barMeters) + " m";
         }
     }
 
-    private static String approximate(double metersPerPixel) {
-        return describe(metersPerPixel * FALLBACK_BAR_PIXELS);
+    private static String approximate(MapView mv) {
+        return barOffText(mv == null ? 0 : mv.getMapResolution(), barPixels(mv));
     }
 }
