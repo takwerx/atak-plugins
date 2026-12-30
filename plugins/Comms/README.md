@@ -1,11 +1,11 @@
 ATAK Plugin — Comms
 
-**Download Comms 0.11** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Comms 0.12** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
 - **ATAK-CIV 5.6:** https://github.com/takwerx/comms/releases/download/v0.11/ATAK-Plugin-Comms-0.11--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/comms/releases/download/v0.11/ATAK-Plugin-Comms-0.11--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/comms/releases/download/v0.11/ATAK-Plugin-Comms-0.11--5.8.0-civ-release.apk
-- **ATAK-CIV 5.9:** https://github.com/takwerx/comms/releases/download/v0.11/ATAK-Plugin-Comms-0.11--5.9.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/comms/releases/download/v0.12/ATAK-Plugin-Comms-0.12--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/comms/releases/download/v0.12/ATAK-Plugin-Comms-0.12--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/comms/releases/download/v0.12/ATAK-Plugin-Comms-0.12--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/comms/releases
 
@@ -51,6 +51,10 @@ Capabilities:
 
 _________________________________________________________________
 STATUS
+
+Version 0.12, for ATAK-CIV 5.7, 5.8 and 5.9: zoomed out to the whole globe, where ATAK
+hides its scale bar, the panel says the scale bar is "hidden" instead of
+"NaN". Nothing else changed.
 
 Version 0.11: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
 The same plugin as 0.10; nothing else changed.
