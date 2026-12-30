@@ -1,12 +1,12 @@
 # Atmosphere for ATAK — User Guide
 
-**Version 0.28 · takwerx**
+**Version 0.29 · takwerx**
 
-**Download Atmosphere 0.28** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Atmosphere 0.29** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.8.0-civ-release.apk
-- **ATAK-CIV 5.9:** https://github.com/takwerx/atmosphere/releases/download/v0.28/ATAK-Plugin-Atmosphere-0.28--5.9.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v0.29/ATAK-Plugin-Atmosphere-0.29--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v0.29/ATAK-Plugin-Atmosphere-0.29--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/atmosphere/releases/download/v0.29/ATAK-Plugin-Atmosphere-0.29--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/atmosphere/releases
 
@@ -498,8 +498,9 @@ back.
 by magnitude, colored by age (past hour red, past day orange, past week yellow,
 older white), the magnitude in the pill on every one. The first row picks the
 past hour, day, week or month (the month feed carries M2.5 and up only); the second
-row, **Magnitude**, picks All, M1+, M2.5+ or M4.5+, M2.5+ on a new
-install. For up to five of the largest quakes of M4.5 or more, the ShakeMap's
+row, **Magnitude**, picks All, M1+, M2.5+, M4.5+ or M5.5+, M2.5+ on a new
+install. M4.5+ still fills the map, so M5.5+ trims it to the events worth a
+second look. For up to five of the largest quakes of M4.5 or more, the ShakeMap's
 intensity contours are drawn in USGS's intensity colors with their Roman
 numeral, VI "Strong" and so on. The numeral is how hard the ground shook at
 that place, not the magnitude. **Shaking rings ON / OFF** under the key turns

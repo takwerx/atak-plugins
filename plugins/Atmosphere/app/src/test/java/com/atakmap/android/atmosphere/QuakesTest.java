@@ -9,7 +9,9 @@ import com.atakmap.android.atmosphere.data.Quakes;
 
 import org.junit.Test;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class QuakesTest {
 
@@ -130,5 +132,36 @@ public class QuakesTest {
         assertNull(Quakes.pagerUrls(good.replace("https://earthquake.usgs.gov/p/pager.xml",
                 "https://evil.example/pager.xml")));
         assertNull(Quakes.pagerUrls("{\"properties\":{\"products\":{}}}"));
+    }
+
+    /** The floor chips: labels and cutoffs stay parallel, ascending, and M5.5+ is the top. */
+    @Test
+    public void floorsAreParallelAscendingAndTopOutAtFiveFive() {
+        assertEquals(Quakes.FLOORS.length, Quakes.FLOOR_MAG.length);
+        for (int i = 1; i < Quakes.FLOOR_MAG.length; i++)
+            assertTrue("floor " + i + " must be above floor " + (i - 1),
+                    Quakes.FLOOR_MAG[i] > Quakes.FLOOR_MAG[i - 1]);
+        assertEquals("All", Quakes.FLOORS[0]);
+        assertEquals("M5.5+", Quakes.FLOORS[Quakes.FLOORS.length - 1]);
+        assertEquals(5.5d, Quakes.FLOOR_MAG[Quakes.FLOOR_MAG.length - 1], 0.0001d);
+        // The old top step is still selectable, so a saved pick keeps its meaning.
+        assertEquals(4.5d, Quakes.FLOOR_MAG[3], 0.0001d);
+    }
+
+    /** The floor is a display filter: the feed comes from the time window alone. */
+    @Test
+    public void floorDoesNotChangeTheFeed() {
+        final String[] feeds = { "all_hour.geojson", "all_day.geojson",
+                "all_week.geojson", "2.5_month.geojson" };
+        final Set<String> seen = new HashSet<>();
+        for (int w = 1; w <= 4; w++) {
+            final String u = Quakes.url(w);
+            assertTrue("window " + w + " must come from USGS",
+                    u.startsWith("https://" + Quakes.HOST + "/"));
+            assertTrue("window " + w + " must read " + feeds[w - 1],
+                    u.endsWith("/" + feeds[w - 1]));
+            assertTrue("window " + w + " must have its own feed", seen.add(u));
+        }
+        assertEquals(4, seen.size());
     }
 }
