@@ -461,7 +461,7 @@ public class EvacZone implements IPlugin {
                             manager.setZoomThreshold(Double.MAX_VALUE);
                         else
                             manager.setZoomThreshold(com.atakmap.android.evaczone.Units.bigToMeters(PRESET_BAR_BIG[which])
-                                    / scaleBarPixels());
+                                    / com.atakmap.android.evaczone.ScaleBar.barPixels(mapView));
                         updateZoomLabel();
                     }
                 });
@@ -512,21 +512,13 @@ public class EvacZone implements IPlugin {
         final String bar = com.atakmap.android.evaczone.ScaleBar.text(mapView);
         final double limit = manager.visibility.maxResolution;
         if (limit == Double.MAX_VALUE) {
-            zoomLabel.setText("Always drawn  ·  scale bar: " + bar);
+            zoomLabel.setText(com.atakmap.android.evaczone.ScaleBar.gateLine(null, bar, true));
             return;
         }
-        final String at = com.atakmap.android.evaczone.ScaleBar.describe(limit * scaleBarPixels());
-        zoomLabel.setText(String.format(java.util.Locale.US, "Drawn at %s or closer  ·  scale bar now: %s%s",
-                at, bar, manager.visibility.withinZoom(mapView) ? "" : "  — hidden"));
-    }
-
-    /** Pixels the scale bar spans, derived so the quoted threshold matches its text. */
-    private double scaleBarPixels() {
-        final double res = mapView.getMapResolution();
-        if (res <= 0)
-            return 200;
-        final double m = com.atakmap.android.evaczone.ScaleBar.meters(mapView);
-        return m > 0 ? m / res : 200;
+        final String at = com.atakmap.android.evaczone.ScaleBar.describe(
+                limit * com.atakmap.android.evaczone.ScaleBar.barPixels(mapView));
+        zoomLabel.setText(com.atakmap.android.evaczone.ScaleBar.gateLine(
+                at, bar, manager.visibility.withinZoom(mapView)));
     }
 
     private void hideKeyboard(View v) {
