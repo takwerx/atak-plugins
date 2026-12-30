@@ -41,4 +41,11 @@ public class ScaleBarTest {
         assertEquals(765, ScaleBar.barMeters(false, 230200, 765, 866.0 / 420, 420), 0.001);
         assertEquals(ScaleBar.describe(765), ScaleBar.barOffText(765, 866.0 / 420, 420));
     }
+
+    /** From a 967 km view the live pair gave 146 px, and Go to landed at 46 km, not 16. */
+    @Test
+    public void aVeryWideViewDoesNotThrowOffGoTo() {
+        assertEquals(420, ScaleBar.pixelsPerBar(967100, 6640, 420), 0.001);
+        assertEquals(765 * 420 / 866.0, ScaleBar.pixelsPerBar(765, 866.0 / 420, 420), 0.001);
+    }
 }

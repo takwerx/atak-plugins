@@ -2022,7 +2022,8 @@ public class TfrPane implements TfrManager.Listener {
      * That gate is stored as what ATAK's scale bar reads, not as a resolution, so the
      * conversion is taken from the live pair rather than from an assumed bar width:
      * the bar currently spans {@code barMeters} at {@code resolution}, so the bar is
-     * {@code barMeters / resolution} pixels wide whatever ATAK decided to draw.
+     * {@code barMeters / resolution} pixels wide. See {@link ScaleBar#pixelsPerBar} for
+     * the case where that pair cannot be trusted.
      *
      * @return meters per pixel, or 0 when the map cannot be measured right now
      */
@@ -2031,9 +2032,8 @@ public class TfrPane implements TfrManager.Listener {
         final double nowBar = ScaleBar.meters(mapView);
         if (!(nowRes > 0) || !(nowBar > 0))
             return 0;
-        final double barPixels = nowBar / nowRes;
-        if (!(barPixels > 0))
-            return 0;
+        final double barPixels = ScaleBar.pixelsPerBar(nowBar, nowRes,
+                ScaleBar.barPixels(mapView));
 
         final long gate = manager.labelBarMeters();
         double res = (gate > 0 ? gate : 16093L) / barPixels;

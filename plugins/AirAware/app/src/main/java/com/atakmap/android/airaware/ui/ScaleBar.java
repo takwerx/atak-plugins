@@ -124,6 +124,16 @@ public final class ScaleBar {
         return barOffMeters(groundMeters, resolution, barPixels);
     }
 
+    /**
+     * How many pixels of zoom the bar's distance stands for, to turn a bar distance into a
+     * map resolution. The live pair carries the terrain, but a very wide view puts it far
+     * from the bar's width, and then the width is used (ops #3010).
+     */
+    public static double pixelsPerBar(double barMeters, double resolution, double barPixels) {
+        final double live = barMeters / resolution;
+        return Math.abs(live - barPixels) <= 0.2 * barPixels ? live : barPixels;
+    }
+
     /** What the bar would read when ATAK is not drawing one, in the bar's units. */
     public static String barOffText(double groundMeters, double resolution, double barPixels) {
         return describe(barOffMeters(groundMeters, resolution, barPixels));
