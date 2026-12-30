@@ -88,6 +88,8 @@ public final class LcesPane implements PageView.Opener {
     private final View readerWide;
     private final RowAdapter rows;
     private final Fold gateFold, areaFold, typesFold, catsFold, keyFold;
+    /** The live scale bar line under the zoom gate; built with the fold. */
+    private TextView gateNow;
     private IrpgPages pages;
     private LcesDropDown host;
     /** The page being read was opened from the contents; Back returns there. */
@@ -560,15 +562,28 @@ public final class LcesPane implements PageView.Opener {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(6);
         body.addView(here, lp);
-        final TextView now = new TextView(pluginContext);
-        now.setTextColor(0xFFFFFFFF);
-        now.setTextSize(13);
-        now.setPadding(0, dp(6), 0, 0);
-        now.setText("Scale bar now " + ScaleBar.text(mapView) + (gate <= 0 ? ""
+        gateNow = new TextView(pluginContext);
+        gateNow.setTextColor(0xFFFFFFFF);
+        gateNow.setTextSize(13);
+        gateNow.setPadding(0, dp(6), 0, 0);
+        paintGateNow();
+        body.addView(gateNow);
+    }
+
+    /** The map settled: the Settings page quotes the live scale bar. Main thread. */
+    public void onMapSettled() {
+        if (settingsPage.getVisibility() == View.VISIBLE)
+            paintGateNow();
+    }
+
+    private void paintGateNow() {
+        if (gateNow == null)
+            return;
+        final double gate = lessonsManager.gateMeters();
+        gateNow.setText("Scale bar now " + ScaleBar.text(mapView) + (gate <= 0 ? ""
                 : !lessonsManager.isOn() ? " - Lessons Learned is OFF"
                 : lessonsManager.zoomedOutPastGate() ? " - lessons hidden on the map"
                 : " - lessons drawn"));
-        body.addView(now);
     }
 
     private void buildArea() {

@@ -127,6 +127,9 @@ public final class LessonsManager {
 
         /** Main thread. An incident was tapped on the map. */
         void onTapped(Incident i);
+
+        /** Main thread. The map settled at a new place or zoom. */
+        void onMapSettled();
     }
 
     private final MapView mapView;
@@ -175,6 +178,8 @@ public final class LessonsManager {
             // Only a list measured from the map center follows the map.
             if (measuringFromCenter())
                 rebuild();
+            if (listener != null)
+                listener.onMapSettled();
         }
     };
 
