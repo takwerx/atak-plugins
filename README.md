@@ -1,11 +1,11 @@
 ATAK Plugin — FireCast
 
-**Download FireCast 0.7** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download FireCast 0.7.1** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
 - **ATAK-CIV 5.6:** https://github.com/takwerx/firecast/releases/download/v0.7/ATAK-Plugin-FireCast-0.7--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/firecast/releases/download/v0.7/ATAK-Plugin-FireCast-0.7--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/firecast/releases/download/v0.7/ATAK-Plugin-FireCast-0.7--5.8.0-civ-release.apk
-- **ATAK-CIV 5.9:** https://github.com/takwerx/firecast/releases/download/v0.7/ATAK-Plugin-FireCast-0.7--5.9.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/firecast/releases/download/v0.7.1/ATAK-Plugin-FireCast-0.7.1--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/firecast/releases/download/v0.7.1/ATAK-Plugin-FireCast-0.7.1--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/firecast/releases/download/v0.7.1/ATAK-Plugin-FireCast-0.7.1--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/firecast/releases
 
@@ -142,6 +142,12 @@ empty ground, that a hot pixel is a wildfire rather than a flare or a solar farm
 
 _________________________________________________________________
 STATUS
+
+Version 0.7.1: fixes the fire danger station list. The Forest Service server
+(FEMS) began answering the old request with an error, so a phone with no saved
+station list got no station and the model fell back to an estimate. 0.7.1 asks
+the way the server accepts. Built for ATAK-CIV 5.7, 5.8 and 5.9; nothing else
+changed.
 
 Version 0.7: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
 The same plugin as 0.6; nothing else changed.
