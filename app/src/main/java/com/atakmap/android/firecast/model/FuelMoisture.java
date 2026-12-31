@@ -192,18 +192,25 @@ public final class FuelMoisture {
         return null;
     }
 
+    /** Where the station list is asked for. The request is a POST with {@link #stationsBody()}. */
+    static final String STATIONS_URL = FEMS + "api/climatology/graphql/";
+
+    /** The station list query: a constant, sent as the {"query": ...} JSON Apollo reads. */
+    static String stationsBody() throws Exception {
+        return new JSONObject().put("query", "query { stationMetaData(returnAll:true){ data{ station_id "
+                + "station_name latitude longitude elevation station_status } } }").toString();
+    }
+
     /** Every active station, from disk when the copy is under a week old. */
     static List<Station> stations() throws Exception {
         final File f = new File(dir(), "stations.json");
         String body = fresh(f, 7 * DAY) ? read(f) : null;
         if (body == null) {
             try {
-                // The query is a constant. Apollo refuses a GET without the preflight
-                // header, and answers one that would take HTML with its landing page.
-                body = Esri.get(FEMS + "api/climatology/graphql/?query="
-                        + java.net.URLEncoder.encode("query { stationMetaData(returnAll:true){ data{ station_id "
-                                + "station_name latitude longitude elevation station_status } } }", "UTF-8"),
-                        "apollo-require-preflight", "true", "Accept", "application/json");
+                // A POST, not a GET: since Dec 2026 FEMS answers the GET with HTTP 500
+                // ("res.body is not set even though Apollo Server installed body-parser"),
+                // and the same query as a JSON POST with HTTP 200 (ops #3075).
+                body = Esri.postJson(STATIONS_URL, stationsBody(), "Accept", "application/json");
                 parseStations(body);   // a page that does not parse is not kept
                 write(f, body);
             } catch (Exception e) {
