@@ -38,7 +38,7 @@ other agencies' published fire forecasts beside your own runs.
 = Before you start
 
 - *Match the plugin to your ATAK version.* Builds are tied to the ATAK release
-  they were built against; 5.6, 5.7 and 5.8 builds are published.
+  they were built against; 5.6, 5.7, 5.8 and 5.9 builds are published.
 - *It needs a network to fetch and to run the model.* Outbound HTTPS on port
   443 only, to public agency services. Nothing is sent to a TAK server and no
   CoT is generated.

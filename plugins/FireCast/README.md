@@ -2,7 +2,7 @@ ATAK Plugin — FireCast
 
 **Download FireCast 0.7.1** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/firecast/releases/download/v0.7/ATAK-Plugin-FireCast-0.7--5.6.0-civ-release.apk
+- **ATAK-CIV 5.6 (version 0.7, no 0.7.1 build):** https://github.com/takwerx/firecast/releases/download/v0.7/ATAK-Plugin-FireCast-0.7--5.6.0-civ-release.apk
 - **ATAK-CIV 5.7:** https://github.com/takwerx/firecast/releases/download/v0.7.1/ATAK-Plugin-FireCast-0.7.1--5.7.0-civ-release.apk
 - **ATAK-CIV 5.8:** https://github.com/takwerx/firecast/releases/download/v0.7.1/ATAK-Plugin-FireCast-0.7.1--5.8.0-civ-release.apk
 - **ATAK-CIV 5.9:** https://github.com/takwerx/firecast/releases/download/v0.7.1/ATAK-Plugin-FireCast-0.7.1--5.9.0-civ-release.apk
