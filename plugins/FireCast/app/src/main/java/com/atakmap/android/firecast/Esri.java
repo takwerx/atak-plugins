@@ -263,15 +263,48 @@ public final class Esri {
 
     /** The same GET with more request headers, name and value in turn, for a service that asks for them. */
     public static String get(String url, String... headers) throws Exception {
+        return send(open(url, "GET", headers), null, url);
+    }
+
+    /**
+     * POST of a JSON body over https, for a service that no longer answers a GET (the FEMS
+     * station list: Apollo answers the GET with HTTP 500, Dec 2026, ops #3075). Same https
+     * checks and the same size cap as {@link #get}.
+     */
+    public static String postJson(String url, String json, String... headers) throws Exception {
+        return send(openJsonPost(url, headers), json.getBytes("UTF-8"), url);
+    }
+
+    /** The POST connection {@link #postJson} sends on. Nothing is sent yet. */
+    static HttpURLConnection openJsonPost(String url, String... headers) throws Exception {
+        final HttpURLConnection c = open(url, "POST", headers);
+        c.setRequestProperty("Content-Type", "application/json");
+        return c;
+    }
+
+    /** A connection with the plugin's timeouts, user agent and headers. Nothing is sent yet. */
+    static HttpURLConnection open(String url, String method, String... headers) throws Exception {
         if (!url.startsWith("https://"))
             throw new IllegalStateException("not https: " + hostOf(url));
         final HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setRequestMethod(method);
         c.setConnectTimeout(20000);
         c.setReadTimeout(60000);
         c.setRequestProperty("User-Agent", "FireCast (ATAK plugin)");
         for (int i = 0; i + 1 < headers.length; i += 2)
             c.setRequestProperty(headers[i], headers[i + 1]);
+        return c;
+    }
+
+    private static String send(HttpURLConnection c, byte[] body, String url) throws Exception {
         try {
+            if (body != null) {
+                c.setDoOutput(true);
+                c.setFixedLengthStreamingMode(body.length);
+                try (java.io.OutputStream o = c.getOutputStream()) {
+                    o.write(body);
+                }
+            }
             final int code = c.getResponseCode();
             final URL landed = c.getURL();
             if (landed != null && !"https".equalsIgnoreCase(landed.getProtocol()))
