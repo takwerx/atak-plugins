@@ -287,6 +287,9 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
                 model.setVisible(asked, true);
             model.goTo(asked);
         }
+        // ATAK closes a pane that is shown while it is already the one on top, hidden or not.
+        if (comeBack())
+            return;
         render();
         showDropDown(view, HALF_WIDTH, FULL_HEIGHT, FULL_WIDTH, HALF_HEIGHT, this);
     }
@@ -843,8 +846,34 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
         d.show();
     }
 
+    /**
+     * Gives the whole map to a tap. Hidden, not closed: closing the page brings back
+     * whatever pane was under it, and Atmosphere came up over the map the operator was
+     * about to tap (s10-dev-3, 2026-12-31).
+     */
+    private void stepAside() {
+        com.atakmap.android.dropdown.DropDownManager.getInstance().hidePane();
+    }
+
+    /** Brings the page back after {@link #stepAside()}; false when it is not the pane on top. Main thread. */
+    public boolean comeBack() {
+        final com.atakmap.android.dropdown.DropDownManager d = com.atakmap.android.dropdown.DropDownManager.getInstance();
+        if (!d.isTopDropDown(this))
+            return false;
+        d.unHidePane();
+        render();
+        return true;
+    }
+
     /** Start the run from: a point, a perimeter drawn, or a shape already on the map (operator's names, 2026-11-02). */
     private void chooseStart() {
+        // A run holds the start until it ends. This used to close the page and drop the
+        // tap without a word (s10-dev-3, 2026-12-31).
+        if (model.isRunning()) {
+            android.widget.Toast.makeText(getMapView().getContext(),
+                    "A model is running. Choose the start when it is done.", android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
         final GeoPoint start = model.startPoint();
         final java.util.List<String> items = new java.util.ArrayList<>();
         // Three ways in, in the order a crew meets them; anything already on the map is a
@@ -862,17 +891,17 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
                                 // The page gives way to the map so the tap lands on it.
                                 closeFeds();
                                 model.clearPerimeter();
-                                closeDropDown();
+                                stepAside();
                                 model.pickStart();
                                 break;
                             case 1:
                                 closeFeds();
-                                closeDropDown();
+                                stepAside();
                                 model.drawPerimeter();
                                 break;
                             default:
                                 closeFeds();
-                                closeDropDown();
+                                stepAside();
                                 model.pickShape();
                         }
                     }

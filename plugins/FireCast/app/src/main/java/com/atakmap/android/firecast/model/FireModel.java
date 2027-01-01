@@ -702,6 +702,8 @@ public final class FireModel {
             public void onCancelled(String reason) {
                 status = reason == null ? "" : reason;
                 changed();
+                if (onPickEnd != null)
+                    onPickEnd.run();
             }
         });
     }

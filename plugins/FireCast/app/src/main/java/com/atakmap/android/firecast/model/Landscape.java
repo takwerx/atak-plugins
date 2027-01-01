@@ -248,14 +248,37 @@ public final class Landscape {
         return parse(f);
     }
 
-    /** A GET into a temp file then into place, 4 MB at most; the service is a constant. */
+    /** LANDFIRE answered with an error of its own, 5xx: the same request often works a moment later. */
+    private static final class ServerError extends IllegalStateException {
+        ServerError(int code) {
+            super("LANDFIRE answered " + code);
+        }
+    }
+
+    /**
+     * One more try after a 5xx. A single 500 on the slope grid turned a run into a plain
+     * ellipse, and the same request worked a minute later (s10-dev-3, 2026-12-31).
+     */
     private static void download(String url, File into) throws Exception {
+        try {
+            downloadOnce(url, into);
+        } catch (ServerError e) {
+            Log.w(TAG, into.getName() + ": " + e.getMessage() + ", trying once more");
+            Thread.sleep(2000);
+            downloadOnce(url, into);
+        }
+    }
+
+    /** A GET into a temp file then into place, 4 MB at most; the service is a constant. */
+    private static void downloadOnce(String url, File into) throws Exception {
         final HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(20000);
         c.setReadTimeout(60000);
         c.setRequestProperty("User-Agent", "FireCast (ATAK plugin)");
         final File tmp = new File(into.getPath() + ".tmp");
         try {
+            if (c.getResponseCode() >= 500)
+                throw new ServerError(c.getResponseCode());
             if (c.getResponseCode() != 200)
                 throw new IllegalStateException("LANDFIRE answered " + c.getResponseCode());
             if (!"https".equals(c.getURL().getProtocol()))
