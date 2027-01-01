@@ -43,6 +43,18 @@
             android:layout_marginLeft="6dp"
             android:text="Clear all" />
     </LinearLayout>
+    <!-- What the run in progress is doing, pinned so it is seen (operator, 2026-12-31). -->
+    <TextView
+        android:id="@+id/run_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="4dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="4dp"
+        android:textColor="#00E5FF"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
     <!-- What to do with the run the page shows, pinned under the top line (operator, 2026-11-02). -->
     <LinearLayout
         android:id="@+id/run_actions"

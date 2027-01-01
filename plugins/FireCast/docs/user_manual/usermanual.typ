@@ -3,7 +3,7 @@
 
 #show: userguide.with(
    plugin-name: "FireCast",
-   plugin-version: "0.7",
+   plugin-version: "0.7.1",
    platform: "ATAK",
    platform-version: "5.7.0",
 )
@@ -38,7 +38,7 @@ other agencies' published fire forecasts beside your own runs.
 = Before you start
 
 - *Match the plugin to your ATAK version.* Builds are tied to the ATAK release
-  they were built against; 5.6, 5.7 and 5.8 builds are published.
+  they were built against; 5.6, 5.7, 5.8 and 5.9 builds are published.
 - *It needs a network to fetch and to run the model.* Outbound HTTPS on port
   443 only, to public agency services. Nothing is sent to a TAK server and no
   CoT is generated.
@@ -158,7 +158,8 @@ perimeter* starts a run from that outline.
   Tap *Run a Model*. The top line: *Back*, *Run model*, *Rerun*, *Clear all*.
   Open *Start and conditions* and tap *Start from*:
 
-  - *A point:* tap the map. Drag the marker to make it exact.
+  - *A point:* tap the map and the model runs there. Drag the marker to make
+    it exact, then *Run model*.
   - *A perimeter you draw* with ATAK's shape tool.
   - *A shape already on the map:* tap one, drawn, sent, or a Feature Layer
     perimeter.
@@ -173,7 +174,7 @@ perimeter* starts a run from that outline.
   - *Ignition:* when it started; the rings run from then.
   - *Horizon:* one or three hours ahead.
 
-  Then *Run model*.
+  After a change, tap *Run model*.
 ]
 ]
 

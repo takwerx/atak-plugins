@@ -172,9 +172,10 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
         view.findViewById(R.id.btn_run).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (model.perimeter() != null ? !model.runFromPerimeter() : !model.runFromStart())
-                    return;
-                render();
+                if (startInView())
+                    runModel();
+                else
+                    askWhere();
             }
         });
         // Rerun sits beside Run model: the run the page shows, again under today's settings.
@@ -287,6 +288,9 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
                 model.setVisible(asked, true);
             model.goTo(asked);
         }
+        // ATAK closes a pane that is shown while it is already the one on top, hidden or not.
+        if (comeBack())
+            return;
         render();
         showDropDown(view, HALF_WIDTH, FULL_HEIGHT, FULL_WIDTH, HALF_HEIGHT, this);
     }
@@ -843,6 +847,103 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
         d.show();
     }
 
+    /** How big the run shown gets, and why when it hardly moves: an acre does not show on a map of a county. */
+    private static String resultLine(FireModel.Run r) {
+        if (r.sizeAcres == null || r.sizeAcres.length != FireModel.SIZE_PCT.length || r.steps == null || r.steps.length == 0)
+            return "";
+        double acres = Double.NaN;
+        for (int i = 0; i < r.sizeAcres.length; i++)
+            if (FireModel.SIZE_PCT[i] == r.sizePct)
+                acres = r.sizeAcres[i];
+        if (Double.isNaN(acres))
+            return "";
+        final int min = r.steps[r.steps.length - 1];
+        final String b = "Done: about " + (acres < 10 ? String.format(java.util.Locale.US, "%.1f", acres)
+                : String.format(java.util.Locale.US, "%,.0f", acres)) + " acres in "
+                + (min % 60 == 0 ? min / 60 + (min == 60 ? " hour." : " hours.") : min + " minutes.");
+        return acres >= 10 ? b : b + (r.mHerb >= 120 ? " The fire hardly spreads here: the grass is green." : " The fire hardly spreads here.");
+    }
+
+    private void runModel() {
+        if (model.perimeter() != null ? !model.runFromPerimeter() : !model.runFromStart())
+            return;
+        render();
+    }
+
+    /** The page gives way to the map so the tap lands on it. */
+    private void pickPoint() {
+        closeFeds();
+        model.clearPerimeter();
+        stepAside();
+        model.pickStart();
+    }
+
+    /** The start, or any point of its perimeter, is on the map beside the page; true when the map cannot say. */
+    private boolean startInView() {
+        final double[] b = viewBox();
+        if (b == null)
+            return true;
+        final double[][] ring = model.perimeter();
+        if (ring != null) {
+            for (double[] p : ring)
+                if (p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3])
+                    return true;
+            return false;
+        }
+        final GeoPoint s = model.startPoint();
+        return s == null || (s.getLatitude() >= b[0] && s.getLatitude() <= b[2]
+                && s.getLongitude() >= b[1] && s.getLongitude() <= b[3]);
+    }
+
+    /**
+     * Run model with the start somewhere else: the run worked and drew 380 miles from
+     * the map on screen, four times over, and looked like nothing (operator, 2026-12-31).
+     */
+    private void askWhere() {
+        final double[] b = viewBox();
+        final double[][] ring = model.perimeter();
+        final GeoPoint s = model.startPoint();
+        final double lat = ring != null ? ring[0][0] : s.getLatitude(), lon = ring != null ? ring[0][1] : s.getLongitude();
+        final double m = com.atakmap.android.firecast.DetectionFeed.metersBetween(
+                new double[] { (b[0] + b[2]) / 2, (b[1] + b[3]) / 2 }, lat, lon);
+        new android.app.AlertDialog.Builder(getMapView().getContext())
+                .setTitle("The Start Is Not on This Map")
+                .setMessage("It is " + Units.formatBig(m) + " from here.")
+                .setPositiveButton("Pick a new point", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialog, int which) {
+                        pickPoint();
+                    }
+                })
+                .setNeutralButton("Run it there", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialog, int which) {
+                        runModel();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    /**
+     * Gives the whole map to a tap. Hidden, not closed: closing the page brings back
+     * whatever pane was under it, and Atmosphere came up over the map the operator was
+     * about to tap (s10-dev-3, 2026-12-31).
+     */
+    private void stepAside() {
+        com.atakmap.android.dropdown.DropDownManager.getInstance().hidePane();
+    }
+
+    /** Brings the page back after {@link #stepAside()}; false when it is not the pane on top. Main thread. */
+    public boolean comeBack() {
+        final com.atakmap.android.dropdown.DropDownManager d = com.atakmap.android.dropdown.DropDownManager.getInstance();
+        if (!d.isTopDropDown(this))
+            return false;
+        d.unHidePane();
+        render();
+        return true;
+    }
+
     /** Start the run from: a point, a perimeter drawn, or a shape already on the map (operator's names, 2026-11-02). */
     private void chooseStart() {
         final GeoPoint start = model.startPoint();
@@ -859,20 +960,16 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
                     public void onClick(android.content.DialogInterface dialog, int which) {
                         switch (which) {
                             case 0:
-                                // The page gives way to the map so the tap lands on it.
-                                closeFeds();
-                                model.clearPerimeter();
-                                closeDropDown();
-                                model.pickStart();
+                                pickPoint();
                                 break;
                             case 1:
                                 closeFeds();
-                                closeDropDown();
+                                stepAside();
                                 model.drawPerimeter();
                                 break;
                             default:
                                 closeFeds();
-                                closeDropDown();
+                                stepAside();
                                 model.pickShape();
                         }
                     }
@@ -906,6 +1003,15 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
         final com.atakmap.coremap.maps.coords.GeoPoint start = model.startPoint();
         ((Button) view.findViewById(R.id.btn_run)).setEnabled(!model.isRunning() && (start != null || model.perimeter() != null));
         view.findViewById(R.id.btn_rerun).setEnabled(!model.isRunning() && r != null);
+        // Pinned under the top line: the page's own text is under the settings, below the
+        // fold, so a run in progress looked like nothing (operator, 2026-12-31).
+        final FireModel.Run newest = model.last();
+        final boolean failed = !model.isRunning() && newest != null && newest == r && newest.problem != null;
+        final TextView statusLine = view.findViewById(R.id.run_status);
+        final String said = model.isRunning() ? "Running the model. " + model.status()
+                : failed ? "No run. " + newest.problem : r != null && r.problem == null ? resultLine(r) : "";
+        statusLine.setText(said);
+        statusLine.setVisibility(said.isEmpty() ? View.GONE : View.VISIBLE);
         // Shown again below only for a run that has a result to size or send.
         view.findViewById(R.id.run_actions).setVisibility(View.GONE);
         view.findViewById(R.id.btn_size).setVisibility(View.GONE);
@@ -940,10 +1046,8 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
                     : "Weather:\nobs too old";
         ((Button) view.findViewById(R.id.btn_station)).setText(stationLabel);
         paintSettings();
-        if (model.isRunning()) {
-            section("Running", model.status());
+        if (model.isRunning())
             return;
-        }
         if (fedsOpen)
             renderFeds();
         if (start == null && model.perimeter() == null) {

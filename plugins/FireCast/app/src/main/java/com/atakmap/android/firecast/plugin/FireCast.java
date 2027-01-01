@@ -123,6 +123,8 @@ public class FireCast implements IPlugin {
                 public void run() {
                     if (feed != null)
                         feed.setLayerVisible(true);
+                    if (modelPage != null)
+                        modelPage.comeBack();
                 }
             });
             final com.atakmap.android.ipc.AtakBroadcast.DocumentedIntentFilter f =

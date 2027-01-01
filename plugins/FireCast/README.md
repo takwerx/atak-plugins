@@ -1,11 +1,11 @@
 ATAK Plugin — FireCast
 
-**Download FireCast 0.7** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download FireCast 0.7.1** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.6:** https://github.com/takwerx/firecast/releases/download/v0.7/ATAK-Plugin-FireCast-0.7--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/firecast/releases/download/v0.7/ATAK-Plugin-FireCast-0.7--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/firecast/releases/download/v0.7/ATAK-Plugin-FireCast-0.7--5.8.0-civ-release.apk
-- **ATAK-CIV 5.9:** https://github.com/takwerx/firecast/releases/download/v0.7/ATAK-Plugin-FireCast-0.7--5.9.0-civ-release.apk
+- **ATAK-CIV 5.6 (version 0.7, no 0.7.1 build):** https://github.com/takwerx/firecast/releases/download/v0.7/ATAK-Plugin-FireCast-0.7--5.6.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/firecast/releases/download/v0.7.1/ATAK-Plugin-FireCast-0.7.1--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/firecast/releases/download/v0.7.1/ATAK-Plugin-FireCast-0.7.1--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/firecast/releases/download/v0.7.1/ATAK-Plugin-FireCast-0.7.1--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/firecast/releases
 
@@ -142,6 +142,22 @@ empty ground, that a hot pixel is a wildfire rather than a flare or a solar farm
 
 _________________________________________________________________
 STATUS
+
+Version 0.7.1, built for ATAK-CIV 5.7, 5.8 and 5.9:
+
+  - Fire danger stations load again. The Forest Service server (FEMS) began
+    answering the old request with an error, so a device with no saved station
+    list got no station and the model fell back to an estimate.
+  - Tap a point on the map and the model runs there at once. The page says what
+    the run is doing, then how big the fire gets. Choosing a new start drops a
+    run that has not finished.
+  - Run model asks first when the start is not on the map you are looking at.
+  - The model page comes back by itself after you choose a start; another
+    plugin's pane no longer opens in its place.
+  - With no network, a run uses ground already saved on the device. A LANDFIRE
+    server error gets a second try.
+  - A fire tapped in Where is it burning? draws on the map, and a detection
+    stamped with a time in the future is not shown.
 
 Version 0.7: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
 The same plugin as 0.6; nothing else changed.

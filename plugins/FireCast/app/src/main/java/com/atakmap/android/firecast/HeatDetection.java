@@ -86,6 +86,17 @@ public class HeatDetection {
         return inIndustrialMask || classedNonFire;
     }
 
+    /**
+     * More than three hours ahead of the device clock. A satellite pass cannot be
+     * in the future; RADR served rows dated days ahead in December 2026, and an
+     * age clamped to zero drew them as the newest heat on the map.
+     */
+    public static final long FUTURE_SLACK_MS = 3L * 3600_000L;
+
+    public boolean future(long now) {
+        return acquired > 0 && acquired - now > FUTURE_SLACK_MS;
+    }
+
     public long ageMillis(long now) {
         return acquired > 0 ? Math.max(0L, now - acquired) : Long.MAX_VALUE;
     }
