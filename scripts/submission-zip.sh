@@ -444,7 +444,7 @@ fi
 echo
 if [ "$FAIL" = 0 ]; then
     echo "$OUT ($SIZE_HUMAN) — ready to submit"
-    echo "Next: /takgov uploads the zips to tak.gov (operator: be logged in as takwerx)."
+    echo "Next: /takgov uploads the zips to tak.gov (it checks the sign-in itself; ask the operator only if signed out)."
 else
     echo "$OUT — FIX THE FAILURES ABOVE BEFORE SUBMITTING"
     exit 1
