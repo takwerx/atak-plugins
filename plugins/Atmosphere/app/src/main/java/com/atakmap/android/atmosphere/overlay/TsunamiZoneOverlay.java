@@ -269,10 +269,7 @@ public final class TsunamiZoneOverlay {
     }
 
     private double gsdForBig(double big) {
-        final double res = mapView.getMapResolution();
-        final double m = res <= 0 ? 0 : ScaleBar.meters(mapView);
-        final double barPx = m > 0 && res > 0 ? m / res : ScaleBar.FALLBACK_BAR_PIXELS;
-        return ScaleBar.bigToMeters(big) / barPx;
+        return ScaleBar.bigToMeters(big) / ScaleBar.barPixels(mapView);
     }
 
     private static double storedGate(SharedPreferences p, double fallback) {

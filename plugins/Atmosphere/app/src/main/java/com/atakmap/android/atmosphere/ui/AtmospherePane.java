@@ -5687,9 +5687,8 @@ public final class AtmospherePane {
         // The layer has a limit of its own past any gate; say so here, where the
         // gate would otherwise read as drawing.
         if (fireZones.tooWide())
-            firezonesGateText.setText(firezonesGateText.getText()
-                    + "  \u2014 hidden, the view is too wide; zones draw at "
-                    + fireZones.widestBar() + " or closer");
+            firezonesGateText.setText(ScaleBar.tooWide(
+                    firezonesGateText.getText().toString(), "zones", fireZones.widestBar()));
         gateRow(firezonesLabelGateRow, firezonesLabelGateText, "Zone numbers",
                 fireZones.labelGate(), new Gate() {
                     @Override
@@ -5708,9 +5707,8 @@ public final class AtmospherePane {
                     }
                 });
         if (floodzones.tooWide())
-            floodzonesGateText.setText(floodzonesGateText.getText()
-                    + "  \u2014 hidden, the view is too wide; zones draw at "
-                    + floodzones.widestBar() + " or closer");
+            floodzonesGateText.setText(ScaleBar.tooWide(
+                    floodzonesGateText.getText().toString(), "zones", floodzones.widestBar()));
     }
 
     private void buildDamAreasGateRow() {
@@ -5722,9 +5720,8 @@ public final class AtmospherePane {
                     }
                 });
         if (damareas.tooWide())
-            damareasGateText.setText(damareasGateText.getText()
-                    + "  \u2014 hidden, the view is too wide; areas draw at "
-                    + damareas.widestBar() + " or closer");
+            damareasGateText.setText(ScaleBar.tooWide(
+                    damareasGateText.getText().toString(), "areas", damareas.widestBar()));
     }
     private void buildTsunamiGateRow() {
         gateRow(tsunamiGateRow, tsunamiGateText, "Tsunami zones", tsunami.gate(),
@@ -5735,9 +5732,8 @@ public final class AtmospherePane {
                     }
                 });
         if (tsunami.tooWide())
-            tsunamiGateText.setText(tsunamiGateText.getText()
-                    + "  \u2014 hidden, the view is too wide; zones draw at "
-                    + tsunami.widestBar() + " or closer");
+            tsunamiGateText.setText(ScaleBar.tooWide(
+                    tsunamiGateText.getText().toString(), "zones", tsunami.widestBar()));
     }
 
     /** Feature Layer's ladder, as scale-bar readings in the operator's big unit. */
@@ -5802,10 +5798,9 @@ public final class AtmospherePane {
     private String gateText(double gate, String what) {
         final String bar = ScaleBar.text(mapView());
         if (StationOverlay.isAlways(gate))
-            return what + " always drawn  \u00b7  scale bar now " + bar;
-        return what + " drawn at " + ScaleBar.describe(gate * stationLayer.barPixels())
-                + " or closer  \u00b7  scale bar now " + bar
-                + (stationLayer.drawingNow(gate) ? "" : "  \u2014 hidden");
+            return ScaleBar.gateLine(what, null, bar, true);
+        return ScaleBar.gateLine(what, ScaleBar.describe(gate * stationLayer.barPixels()), bar,
+                stationLayer.drawingNow(gate));
     }
 
     private static MapView mapView() {

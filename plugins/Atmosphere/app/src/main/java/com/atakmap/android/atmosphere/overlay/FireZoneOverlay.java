@@ -264,10 +264,7 @@ public final class FireZoneOverlay {
 
     /** A scale-bar distance as a map resolution, against this device's own bar. */
     private double gsdForBig(double big) {
-        final double res = mapView.getMapResolution();
-        final double m = res <= 0 ? 0 : ScaleBar.meters(mapView);
-        final double barPx = m > 0 && res > 0 ? m / res : ScaleBar.FALLBACK_BAR_PIXELS;
-        return ScaleBar.bigToMeters(big) / barPx;
+        return ScaleBar.bigToMeters(big) / ScaleBar.barPixels(mapView);
     }
 
     private static void remember(String key, double metersPerPixel) {
