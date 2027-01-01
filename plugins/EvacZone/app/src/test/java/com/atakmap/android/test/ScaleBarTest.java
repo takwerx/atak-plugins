@@ -1,7 +1,9 @@
 package com.atakmap.android.test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import com.atakmap.android.evaczone.ScaleBar;
 
@@ -41,5 +43,47 @@ public class ScaleBarTest {
         assertEquals("500 m", ScaleBar.reading("500 m"));
         assertEquals("2 NM", ScaleBar.reading("2 NM"));
         assertEquals("1000 ft", ScaleBar.reading("1000 ft"));
+    }
+
+    /** The quoted distance moved with the zoom: globe view has no reading (ops #2996). */
+    @Test
+    public void barWidthDoesNotComeFromTheZoom() {
+        assertEquals(200, ScaleBar.barPixels(null), 0);
+        assertEquals(527, ScaleBar.fixedWidth(527), 0);
+        assertEquals(200, ScaleBar.fixedWidth(0), 0);
+        assertEquals(200, ScaleBar.fixedWidth(Double.NaN), 0);
+    }
+
+    @Test
+    public void globeViewSaysHiddenOneTime() {
+        assertEquals("Drawn at 5 mi or closer  ·  hidden at this zoom",
+                ScaleBar.gateLine("5 mi", ScaleBar.HIDDEN, false));
+        assertEquals("Drawn at 5 mi or closer",
+                ScaleBar.gateLine("5 mi", ScaleBar.HIDDEN, true));
+        assertEquals("Always drawn", ScaleBar.gateLine(null, ScaleBar.HIDDEN, true));
+    }
+
+    @Test
+    public void withAReadingTheLineIsUnchanged() {
+        assertEquals("Drawn at 5 mi or closer  ·  scale bar now: 2 mi",
+                ScaleBar.gateLine("5 mi", "2 mi", true));
+        assertEquals("Drawn at 5 mi or closer  ·  scale bar now: 9 mi  — hidden",
+                ScaleBar.gateLine("5 mi", "9 mi", false));
+        assertEquals("Always drawn  ·  scale bar: 9 mi", ScaleBar.gateLine(null, "9 mi", true));
+    }
+
+    @Test
+    public void barOffTheTextComesFromTheZoom() {
+        final String t = ScaleBar.barOffText(0, 35, 200);
+        assertTrue(t, t.matches(".*\\d.*"));
+        assertNotEquals(ScaleBar.barOffText(0, 5, 200), t);
+    }
+
+    /** Bar off in hills: the zoom gave 866 m where ATAK's bar read 765 m (ops #3010). */
+    @Test
+    public void barOffTheGroundUnderTheBarWinsOverTheZoom() {
+        assertEquals(765, ScaleBar.barOffMeters(765, 866.0 / 420, 420), 0.001);
+        assertEquals(ScaleBar.describe(765), ScaleBar.barOffText(765, 866.0 / 420, 420));
+        assertEquals(866, ScaleBar.barOffMeters(0, 866.0 / 420, 420), 0.001);
     }
 }
