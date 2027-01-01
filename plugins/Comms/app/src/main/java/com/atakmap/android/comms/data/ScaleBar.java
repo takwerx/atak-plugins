@@ -120,22 +120,39 @@ public final class ScaleBar {
         return null;
     }
 
+    /** The drawn width the last time a rounded bar had a reading; for the globe view. */
+    private static double lastRoundedWidth;
+
     /**
-     * Screen pixels the scale bar spans: what turns a zoom threshold into a bar
-     * reading and back. ATAK draws the bar at a fixed width, so this does not depend
-     * on the zoom. Dividing the live reading by the map resolution did: the globe
-     * view has no reading, so the same threshold was quoted as a shorter distance.
+     * Screen pixels the scale bar spans: what turns a zoom threshold into a bar reading
+     * and back, so use it for <b>both</b> ends of one. ATAK draws the bar at a fixed
+     * width, so this does not depend on the zoom. With "Enable Map Scale Rounding" on,
+     * ATAK stretches the bar to a round number, up to about twice that width, and the
+     * width it drew is the one that agrees with the bar (ops #3011).
      */
     public static double barPixels(MapView mv) {
         final ScaleWidget w = widget(mv);
         if (w != null) {
             try {
-                return fixedWidth(w.getMinWidth());
+                final boolean rounded = w.isVisible() && w.isRounded();
+                final double px = barWidth(rounded, w.getScale(), mv.getMapResolution(),
+                        w.getMinWidth(), lastRoundedWidth);
+                if (rounded)
+                    lastRoundedWidth = px;
+                return px;
             } catch (LinkageError | RuntimeException e) {
                 Log.w(TAG, "no scale bar width; using the fallback", e);
             }
         }
         return FALLBACK_BAR_PIXELS;
+    }
+
+    /** The width ATAK drew for a rounded bar, or the fixed width of a bar that is not. */
+    public static double barWidth(boolean rounded, double scale, double resolution,
+            double minWidth, double lastRounded) {
+        if (rounded && usable(scale) && usable(resolution))
+            return scale / resolution;
+        return rounded && usable(lastRounded) ? lastRounded : fixedWidth(minWidth);
     }
 
     /** The widget's width, or the fallback when it is not a usable number. */
