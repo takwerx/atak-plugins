@@ -108,11 +108,13 @@ Skip this step when every plugin is `signed`. Otherwise follow
 - **Which zips** (its step 2): exactly the list from
   `./scripts/wave.sh zips <prefix>`. It leaves out every target already
   signed and exits 1 if a zip is missing.
-- **One question** (its step 1), for the whole wave, with the count from
+- **Sign-in check** (its step 1): look at tak.gov first. Signed in as
+  takwerx: say this and upload, no question. Ask for a sign-in only when the
+  page shows that it is missing. Once for the whole wave, with the count from
   `wave.sh plan` ("tak.gov: <M> submission(s)") and its reason:
   > The <N> plugins' zips are ready: **<M> tak.gov submissions** (<why each
-  > plugin needs a new version>). Make sure you are logged in to tak.gov as
-  > **takwerx**, then tell me, and I will do the rest.
+  > plugin needs a new version>). tak.gov is signed in as takwerx. Uploading
+  > now.
 - **A new ATAK target alone is not a new version.** `wave.sh plan` fails a
   branch whose only change inside the APK is the version, and a retired plugin
   (`scripts/retired-plugins.txt`). Build the new target at the version already
