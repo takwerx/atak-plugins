@@ -1,11 +1,11 @@
 ATAK Plugin — Traffic
 
-**Download Traffic 0.10** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Traffic 0.11** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
 - **ATAK-CIV 5.6:** https://github.com/takwerx/traffic/releases/download/v0.10/ATAK-Plugin-Traffic-0.10--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/traffic/releases/download/v0.10/ATAK-Plugin-Traffic-0.10--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/traffic/releases/download/v0.10/ATAK-Plugin-Traffic-0.10--5.8.0-civ-release.apk
-- **ATAK-CIV 5.9:** https://github.com/takwerx/traffic/releases/download/v0.10/ATAK-Plugin-Traffic-0.10--5.9.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/traffic/releases/download/v0.11/ATAK-Plugin-Traffic-0.11--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/traffic/releases/download/v0.11/ATAK-Plugin-Traffic-0.11--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/traffic/releases/download/v0.11/ATAK-Plugin-Traffic-0.11--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/traffic/releases
 
@@ -69,6 +69,11 @@ Road incidents (511), new in 0.7:
 
 _________________________________________________________________
 STATUS
+
+Version 0.11, for ATAK-CIV 5.7, 5.8 and 5.9: with ATAK's scale bar turned off,
+distance readings now measure the ground under the bar, so they match the bar.
+The zoom limit, the traffic updates and "Use this zoom" use this reading. If
+you used "Use this zoom" with the bar off, use it again.
 
 Version 0.10: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
 The same plugin as 0.9; nothing else changed.
