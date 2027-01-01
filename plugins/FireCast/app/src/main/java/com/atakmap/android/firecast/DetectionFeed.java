@@ -773,6 +773,11 @@ public class DetectionFeed {
             clamped = true;
             return new Esri.Box(lat - 1, lon - 1, lat + 1, lon + 1);
         }
+        return shaped(b);
+    }
+
+    /** A box with the fetch margin, within the span limits. */
+    private Esri.Box shaped(Esri.Box b) {
         b = b.grown(0.3d);
         final double cLat = (b.south + b.north) / 2d, cLon = (b.west + b.east) / 2d;
         double halfLat = Math.max(MIN_SPAN_DEG, b.spanLat()) / 2d;
@@ -796,6 +801,27 @@ public class DetectionFeed {
         final Esri.Box want = refreshBox();
         // Marked now, on the caller's thread, so a pane that redraws before the worker
         // picks this up says "looking" rather than "none here".
+        refreshing = true;
+        status = "refreshing";
+        changed();
+        worker.execute(new Runnable() {
+            @Override
+            public void run() {
+                fetchNow(want);
+            }
+        });
+    }
+
+    /**
+     * Fetches the box the map is flying to, not the one it is leaving: a fly-to from a
+     * list called {@link #refresh()} before the map moved, so the first fetch was the
+     * old place and the "Loading" mark went off with nothing drawn (operator,
+     * 2026-12-16). When a fetch is already running, the map's own settle asks again.
+     */
+    public void refreshFor(double south, double west, double north, double east) {
+        if (refreshing)
+            return;
+        final Esri.Box want = shaped(new Esri.Box(south, west, north, east));
         refreshing = true;
         status = "refreshing";
         changed();

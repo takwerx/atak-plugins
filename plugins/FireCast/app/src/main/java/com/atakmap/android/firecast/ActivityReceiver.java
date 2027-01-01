@@ -333,22 +333,45 @@ public class ActivityReceiver extends DropDownReceiver implements OnStateListene
     private void goTo(Activity.Fire f) {
         keepListUntil = System.currentTimeMillis() + 8000;
         markPending(f.lat, f.lon, "Loading " + f.title() + "...");
+        areaHolds(f.lat, f.lon);
+        // Wide enough to hold a fire and its detections, not so wide that the extent
+        // fetch comes back with a county's worth of industry around it.
+        final double half = 0.08d;
         try {
-            // Wide enough to hold a fire and its detections, not so wide that the extent
-            // fetch comes back with a county's worth of industry around it.
-            final double half = 0.08d;
             DetectionFeed.fitVisible(getMapView(), f.lat - half, f.lon - half, f.lat + half, f.lon + half);
         } catch (Exception e) {
             Log.w(TAG, "go to fire failed", e);
         }
         // The list is GOES's, so GOES is drawn: a tapped fire with the feed off showed
-        // nothing (operator, 2026-10-30).
+        // nothing (operator, 2026-10-30). Its NASA perimeter, when the row names one, is
+        // drawn too: the row said "NASA perimeter: 54 ac" over a map with no outline.
         if (!feed.filters.isOn("goes"))
             feed.filters.setOn("goes", true);
+        if (matched.get(f) != null && !feed.filters.isOn("feds"))
+            feed.filters.setOn("feds", true);
         // The list stays open, so the next fire is one tap away (operator, 2026-10-30):
         // the map goes there and the feeds ask for that area now.
         keepListUntil = System.currentTimeMillis() + 8000;
-        feed.refresh();
+        feed.refreshFor(f.lat - half, f.lon - half, f.lat + half, f.lon + half);
+    }
+
+    /**
+     * An Area of "within N of My Location" that does not hold the fire becomes "What is
+     * in view", or the feeds keep asking around My Location and the fire never draws:
+     * a fire in Arizona tapped with the device's location in Louisiana showed a
+     * Loading mark and then nothing (operator, 2026-12-16). Said, not done quietly.
+     */
+    private void areaHolds(double lat, double lon) {
+        final Filters f = feed.filters;
+        if (!f.areaIsRadius())
+            return;
+        final double[] p = feed.areaPoint();
+        if (p != null && DetectionFeed.metersBetween(p, lat, lon) <= f.areaM)
+            return;
+        f.area = Filters.AREA_VIEW;
+        f.save();
+        android.widget.Toast.makeText(getMapView().getContext(),
+                "Area is now What is in view, so the map shows this fire.", android.widget.Toast.LENGTH_LONG).show();
     }
 
     /** One of the two buttons over the list, half the row each. */
@@ -376,8 +399,9 @@ public class ActivityReceiver extends DropDownReceiver implements OnStateListene
     private void goTo(com.atakmap.android.firecast.model.Feds.Fire p) {
         keepListUntil = System.currentTimeMillis() + 8000;
         markPending(p.lat(), p.lon(), "Loading NASA perimeter...");
+        areaHolds(p.lat(), p.lon());
+        final double padLat = (p.north - p.south) * 0.3 + 0.01, padLon = (p.east - p.west) * 0.3 + 0.01;
         try {
-            final double padLat = (p.north - p.south) * 0.3 + 0.01, padLon = (p.east - p.west) * 0.3 + 0.01;
             DetectionFeed.fitVisible(getMapView(), p.south - padLat, p.west - padLon, p.north + padLat, p.east + padLon);
         } catch (Exception e) {
             Log.w(TAG, "go to perimeter failed", e);
@@ -385,7 +409,7 @@ public class ActivityReceiver extends DropDownReceiver implements OnStateListene
         if (!feed.filters.isOn("feds"))
             feed.filters.setOn("feds", true);
         keepListUntil = System.currentTimeMillis() + 8000;
-        feed.refresh();
+        feed.refreshFor(p.south - padLat, p.west - padLon, p.north + padLat, p.east + padLon);
     }
 
     private void pickState() {

@@ -1347,11 +1347,18 @@ public final class FireModel {
                         r.cellM = r.halfKm > 10 ? 60 : 30;
                     }
                 }
-                try {
-                    r.site = Landfire.at(lat, lon);
-                } catch (Exception e) {
-                    Log.w(TAG, "LANDFIRE failed", e);
-                    r.problem = "Could not read the fuel and slope here (LANDFIRE did not answer).";
+                // The ground saved on this device first: the same grids, no network, and a
+                // run works with LANDFIRE down or no signal (operator, 2026-12-16).
+                r.site = Landscape.savedSite(lat, lon);
+                if (r.site == null) {
+                    try {
+                        r.site = Landfire.at(lat, lon);
+                    } catch (Exception e) {
+                        Log.w(TAG, "LANDFIRE failed", e);
+                        r.problem = "Could not read the fuel and slope here: LANDFIRE did not answer, and this device "
+                                + "has no saved ground at this spot. A run needs the network once at a new spot; "
+                                + "after that it runs here with no network.";
+                    }
                 }
                 if (r.problem == null) {
                     try {
