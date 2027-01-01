@@ -847,6 +847,23 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
         d.show();
     }
 
+    /** How big the run shown gets, and why when it hardly moves: an acre does not show on a map of a county. */
+    private static String resultLine(FireModel.Run r) {
+        if (r.sizeAcres == null || r.sizeAcres.length != FireModel.SIZE_PCT.length || r.steps == null || r.steps.length == 0)
+            return "";
+        double acres = Double.NaN;
+        for (int i = 0; i < r.sizeAcres.length; i++)
+            if (FireModel.SIZE_PCT[i] == r.sizePct)
+                acres = r.sizeAcres[i];
+        if (Double.isNaN(acres))
+            return "";
+        final int min = r.steps[r.steps.length - 1];
+        final String b = "Done: about " + (acres < 10 ? String.format(java.util.Locale.US, "%.1f", acres)
+                : String.format(java.util.Locale.US, "%,.0f", acres)) + " acres in "
+                + (min % 60 == 0 ? min / 60 + (min == 60 ? " hour." : " hours.") : min + " minutes.");
+        return acres >= 10 ? b : b + (r.mHerb >= 120 ? " The fire hardly spreads here: the grass is green." : " The fire hardly spreads here.");
+    }
+
     private void runModel() {
         if (model.perimeter() != null ? !model.runFromPerimeter() : !model.runFromStart())
             return;
@@ -986,6 +1003,15 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
         final com.atakmap.coremap.maps.coords.GeoPoint start = model.startPoint();
         ((Button) view.findViewById(R.id.btn_run)).setEnabled(!model.isRunning() && (start != null || model.perimeter() != null));
         view.findViewById(R.id.btn_rerun).setEnabled(!model.isRunning() && r != null);
+        // Pinned under the top line: the page's own text is under the settings, below the
+        // fold, so a run in progress looked like nothing (operator, 2026-12-31).
+        final FireModel.Run newest = model.last();
+        final boolean failed = !model.isRunning() && newest != null && newest == r && newest.problem != null;
+        final TextView statusLine = view.findViewById(R.id.run_status);
+        final String said = model.isRunning() ? "Running the model. " + model.status()
+                : failed ? "No run. " + newest.problem : r != null && r.problem == null ? resultLine(r) : "";
+        statusLine.setText(said);
+        statusLine.setVisibility(said.isEmpty() ? View.GONE : View.VISIBLE);
         // Shown again below only for a run that has a result to size or send.
         view.findViewById(R.id.run_actions).setVisibility(View.GONE);
         view.findViewById(R.id.btn_size).setVisibility(View.GONE);
@@ -1020,10 +1046,8 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
                     : "Weather:\nobs too old";
         ((Button) view.findViewById(R.id.btn_station)).setText(stationLabel);
         paintSettings();
-        if (model.isRunning()) {
-            section("Running", model.status());
+        if (model.isRunning())
             return;
-        }
         if (fedsOpen)
             renderFeds();
         if (start == null && model.perimeter() == null) {

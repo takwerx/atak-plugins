@@ -158,7 +158,8 @@ perimeter* starts a run from that outline.
   Tap *Run a Model*. The top line: *Back*, *Run model*, *Rerun*, *Clear all*.
   Open *Start and conditions* and tap *Start from*:
 
-  - *A point:* tap the map. Drag the marker to make it exact.
+  - *A point:* tap the map and the model runs there. Drag the marker to make
+    it exact, then *Run model*.
   - *A perimeter you draw* with ATAK's shape tool.
   - *A shape already on the map:* tap one, drawn, sent, or a Feature Layer
     perimeter.
@@ -173,7 +174,7 @@ perimeter* starts a run from that outline.
   - *Ignition:* when it started; the rings run from then.
   - *Horizon:* one or three hours ahead.
 
-  Then *Run model*.
+  After a change, tap *Run model*.
 ]
 ]
 

@@ -89,7 +89,7 @@ The top line is always there: **Back**, **Run model**, **Rerun** (the run you ha
 ### Start a run
 
 1. Open **Start and conditions** and tap **Start from**. Pick one:
-   - **A point**: tap the map where the fire is. A marker labeled *Fire start* is placed. Drag it, or use Fine Adjust on its menu, to make it exact.
+   - **A point**: tap the map where the fire is. A marker labeled *Fire start* is placed and the model runs there at once, with the settings on the page. To make it exact, drag the marker or use Fine Adjust on its menu, then tap **Run model**.
    - **A perimeter you draw**: trace the fire's edge with ATAK's shape tool.
    - **A shape already on the map**: tap it. A shape you drew earlier, one a contact sent, an imported KML, or a perimeter from another layer, such as a FIRIS perimeter in Feature Layer. Every piece of it starts burning. A line is refused, in orange, and the start is cleared so nothing runs by mistake; the outline has to be an area.
 
@@ -120,7 +120,7 @@ The top line is always there: **Back**, **Run model**, **Rerun** (the run you ha
 
      ![When did it ignite?](screenshots/32_ignition.png)
    - **Horizon:** one hour or three hours ahead.
-3. Tap **Run model**. It takes a few seconds.
+3. Tap **Run model** after you change a setting, move the marker, or choose a perimeter or a shape. The line at the top of the page says what the run is doing. The first run at a new spot downloads the fuel and terrain and can take a minute; after that it takes a few seconds. If the start is not on the map you are looking at, the page asks whether to pick a new point or run it there. Choosing a new start while a model runs stops that run.
 
 ![The start placed on the map](screenshots/6_start_placed.png)
 

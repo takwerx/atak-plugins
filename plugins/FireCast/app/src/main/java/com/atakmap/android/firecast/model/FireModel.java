@@ -1111,6 +1111,11 @@ public final class FireModel {
                     return;
                 Log.d(TAG, "pick tap: " + event.getType() + (event.getPointF() == null ? " (no point, used the finger)" : ""));
                 place(new GeoPoint(gp.get().getLatitude(), gp.get().getLongitude()));
+                // The tap is the order to run: a dot that waited for another button read
+                // as nothing happening (operator, 2026-12-31). Conditions and a moved
+                // marker are a Run model away.
+                startRefused = null;
+                runFromStart();
                 // The map stays where the operator left it (they said so, 2026-10-11).
                 if (onPlaced != null)
                     onPlaced.run();
@@ -2292,6 +2297,10 @@ public final class FireModel {
 
     private void acrossTheGround(final Run r) {
         final Landscape land;
+        if (working != null && !stale()) {
+            status = "Getting the fuel and terrain around the start…";
+            changed();
+        }
         try {
             land = Landscape.around(r.lat, r.lon, r.halfKm);
         } catch (Exception e) {
