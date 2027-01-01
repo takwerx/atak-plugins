@@ -21,7 +21,9 @@ buildscript {
     // target has to be in there: a release ships one APK per target, and if they
     // all carried one code an MDM handed two of them reports an incompatible
     // build (takwerx/feature-layer#1). 0.1 on ATAK 5.8.0 -> 100 * 10000 + 5080.
-    ext.PLUGIN_VERSION_CODE = { ->
+    ext.PLUGIN_VERSION_CODE = project.hasProperty('versionCodeOverride')
+            ? (project.property('versionCodeOverride') as int)
+            : { ->
         def p = (PLUGIN_VERSION.tokenize('.') + ['0', '0']).collect { it as int }
         def a = (ATAK_VERSION.tokenize('.').takeWhile { it.isInteger() } + ['0', '0']).collect { it as int }
         if (p[1] > 99 || p[2] > 99 || a[0] > 9 || a[1] > 99 || a[2] > 9)
