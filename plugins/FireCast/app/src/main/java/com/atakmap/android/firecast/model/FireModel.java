@@ -470,6 +470,7 @@ public final class FireModel {
 
     /** Hands the operator ATAK's polygon tool; the shape they close becomes the perimeter. */
     public void drawPerimeter() {
+        dropRun();
         if (perimeterPicker == null)
             drawPerimeterPicker();
         perimeterPicker.start();
@@ -589,8 +590,7 @@ public final class FireModel {
     public void pickShape() {
         if (picking)
             cancelPick();
-        if (running)
-            return;
+        dropRun();
         final MapEventDispatcher d = mapView.getMapEventDispatcher();
         d.pushListeners();
         d.clearListeners(MapEvent.MAP_CLICK);
@@ -1088,8 +1088,7 @@ public final class FireModel {
     public void pickStart() {
         if (picking)
             cancelPick();
-        if (running)
-            return;
+        dropRun();
         final MapEventDispatcher d = mapView.getMapEventDispatcher();
         d.pushListeners();
         d.clearListeners(MapEvent.MAP_CLICK);
@@ -1283,26 +1282,61 @@ public final class FireModel {
         if (running)
             return;
         running = true;
+        final Object mine = new Object();
+        ticket = mine;
         conditionsForRun = conditions();
         status = "Reading the ground and the weather…";
         changed();
         worker.execute(new Runnable() {
             @Override
             public void run() {
+                if (ticket != mine)
+                    return;
+                working = mine;
                 Log.d(TAG, "model run started");
                 try {
                     runNow(lat, lon);
                 } catch (Throwable t) {
+                    if (stale())
+                        return;
                     // The executor swallows an uncaught throwable and the flag would
                     // stay up, so no later run could start (dev 1, 2026-10-11).
                     Log.e(TAG, "model run died", t);
                     status = "The run failed: " + t;
                 } finally {
-                    running = false;
-                    changed();
+                    working = null;
+                    if (ticket == mine) {
+                        running = false;
+                        changed();
+                    }
                 }
             }
         });
+    }
+
+    /** The run the page is waiting for; another or none once a new start is chosen. */
+    private volatile Object ticket;
+    /** The run on the worker now. Worker thread. */
+    private Object working;
+
+    /** The run on the worker is no longer wanted. */
+    private boolean stale() {
+        return working != null && working != ticket;
+    }
+
+    /**
+     * Choosing a new start lets go of a run still going: it draws nothing and keeps
+     * nothing. The crew taps Run model, sees the wrong place and picks another, and was
+     * told to wait (operator, 2026-12-31). Main thread.
+     */
+    private void dropRun() {
+        if (!running)
+            return;
+        ticket = null;
+        running = false;
+        status = "";
+        Log.d(TAG, "model run let go: a new start is being chosen");
+        changed();
     }
 
     /** The run itself, on the worker. */
@@ -1443,10 +1477,14 @@ public final class FireModel {
                             + ", brush " + (r.live.brush == null ? "none" : r.live.brush.value + " " + r.live.brush.site)
                             + ", grass " + (r.live.grass == null ? "none" : r.live.grass.value + " " + r.live.grass.site)
                             + ", needles " + (r.live.needles == null ? "none" : r.live.needles.value + " " + r.live.needles.site));
+                    if (stale())
+                        return;
                     compute(r);
                     if (r.problem == null)
                         acrossTheGround(r);
                 }
+                if (stale())
+                    return;
                 last = r;
                 status = r.problem != null ? r.problem : "Model on the map";
                 if (r.problem == null) {

@@ -172,9 +172,10 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
         view.findViewById(R.id.btn_run).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (model.perimeter() != null ? !model.runFromPerimeter() : !model.runFromStart())
-                    return;
-                render();
+                if (startInView())
+                    runModel();
+                else
+                    askWhere();
             }
         });
         // Rerun sits beside Run model: the run the page shows, again under today's settings.
@@ -846,6 +847,67 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
         d.show();
     }
 
+    private void runModel() {
+        if (model.perimeter() != null ? !model.runFromPerimeter() : !model.runFromStart())
+            return;
+        render();
+    }
+
+    /** The page gives way to the map so the tap lands on it. */
+    private void pickPoint() {
+        closeFeds();
+        model.clearPerimeter();
+        stepAside();
+        model.pickStart();
+    }
+
+    /** The start, or any point of its perimeter, is on the map beside the page; true when the map cannot say. */
+    private boolean startInView() {
+        final double[] b = viewBox();
+        if (b == null)
+            return true;
+        final double[][] ring = model.perimeter();
+        if (ring != null) {
+            for (double[] p : ring)
+                if (p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3])
+                    return true;
+            return false;
+        }
+        final GeoPoint s = model.startPoint();
+        return s == null || (s.getLatitude() >= b[0] && s.getLatitude() <= b[2]
+                && s.getLongitude() >= b[1] && s.getLongitude() <= b[3]);
+    }
+
+    /**
+     * Run model with the start somewhere else: the run worked and drew 380 miles from
+     * the map on screen, four times over, and looked like nothing (operator, 2026-12-31).
+     */
+    private void askWhere() {
+        final double[] b = viewBox();
+        final double[][] ring = model.perimeter();
+        final GeoPoint s = model.startPoint();
+        final double lat = ring != null ? ring[0][0] : s.getLatitude(), lon = ring != null ? ring[0][1] : s.getLongitude();
+        final double m = com.atakmap.android.firecast.DetectionFeed.metersBetween(
+                new double[] { (b[0] + b[2]) / 2, (b[1] + b[3]) / 2 }, lat, lon);
+        new android.app.AlertDialog.Builder(getMapView().getContext())
+                .setTitle("The Start Is Not on This Map")
+                .setMessage("It is " + Units.formatBig(m) + " from here.")
+                .setPositiveButton("Pick a new point", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialog, int which) {
+                        pickPoint();
+                    }
+                })
+                .setNeutralButton("Run it there", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialog, int which) {
+                        runModel();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
     /**
      * Gives the whole map to a tap. Hidden, not closed: closing the page brings back
      * whatever pane was under it, and Atmosphere came up over the map the operator was
@@ -867,13 +929,6 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
 
     /** Start the run from: a point, a perimeter drawn, or a shape already on the map (operator's names, 2026-11-02). */
     private void chooseStart() {
-        // A run holds the start until it ends. This used to close the page and drop the
-        // tap without a word (s10-dev-3, 2026-12-31).
-        if (model.isRunning()) {
-            android.widget.Toast.makeText(getMapView().getContext(),
-                    "A model is running. Choose the start when it is done.", android.widget.Toast.LENGTH_LONG).show();
-            return;
-        }
         final GeoPoint start = model.startPoint();
         final java.util.List<String> items = new java.util.ArrayList<>();
         // Three ways in, in the order a crew meets them; anything already on the map is a
@@ -888,11 +943,7 @@ public class ModelReceiver extends DropDownReceiver implements OnStateListener, 
                     public void onClick(android.content.DialogInterface dialog, int which) {
                         switch (which) {
                             case 0:
-                                // The page gives way to the map so the tap lands on it.
-                                closeFeds();
-                                model.clearPerimeter();
-                                stepAside();
-                                model.pickStart();
+                                pickPoint();
                                 break;
                             case 1:
                                 closeFeds();
