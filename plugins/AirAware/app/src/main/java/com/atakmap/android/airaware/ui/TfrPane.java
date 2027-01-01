@@ -2014,14 +2014,14 @@ public class TfrPane implements TfrManager.Listener {
      *
      * <p>The target is the Labels gate, so the restriction arrives with its name on it.
      * That gate is stored as what ATAK's scale bar reads, so it is converted with the
-     * bar's width, see {@link ScaleBar#resolutionFor}.
+     * widest bar ATAK can draw, see {@link ScaleBar#landingPixels}.
      *
      * @return meters per pixel
      */
     private double goToResolution(Tfr t) {
         final long gate = manager.labelBarMeters();
         double res = ScaleBar.resolutionFor(gate > 0 ? gate : 16093L,
-                ScaleBar.barPixels(mapView));
+                ScaleBar.landingPixels(mapView));
 
         // A restriction bigger than that has to be shown whole instead; a Go to that
         // framed the middle of a 200 mile ring would be worse than the one before it.

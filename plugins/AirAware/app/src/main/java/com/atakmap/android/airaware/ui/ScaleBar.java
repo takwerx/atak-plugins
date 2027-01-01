@@ -125,6 +125,30 @@ public final class ScaleBar {
     }
 
     /**
+     * The width to plan a landing zoom with. With {@code "Enable Map Scale Rounding"} on,
+     * ATAK draws the bar at any width from its minimum to its maximum, to get a round
+     * number. Only the maximum makes sure that the bar reads the gate or less: the minimum
+     * landed Go to at a 25 km bar for a 16 km gate (ops #3011).
+     */
+    public static double landingPixels(MapView mv) {
+        final ScaleWidget w = widget(mv);
+        if (w != null) {
+            try {
+                return landingWidth(w.isVisible() && w.isRounded(), w.getMinWidth(),
+                        w.getMaxWidth());
+            } catch (LinkageError | RuntimeException e) {
+                Log.w(TAG, "no scale bar width; using the fallback", e);
+            }
+        }
+        return FALLBACK_BAR_PIXELS;
+    }
+
+    /** The widest bar ATAK can draw: its maximum with rounding on, else its fixed width. */
+    public static double landingWidth(boolean rounded, double minWidth, double maxWidth) {
+        return rounded ? Math.max(fixedWidth(minWidth), maxWidth) : fixedWidth(minWidth);
+    }
+
+    /**
      * The map resolution where the bar reads {@code barMeters} or less. It comes from the
      * bar's width and not from the current view: that view's terrain and curve put the
      * landing beyond the gate (ops #3010).

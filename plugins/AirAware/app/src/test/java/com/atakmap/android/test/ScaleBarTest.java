@@ -47,4 +47,19 @@ public class ScaleBarTest {
     public void goToLandsAtTheGateByTheBarWidth() {
         assertEquals(16093 / 420.0, ScaleBar.resolutionFor(16093, 420), 0.001);
     }
+
+    /** With rounding on, ATAK drew 25 km where Go to aimed at a 16 km gate (ops #3011). */
+    @Test
+    public void goToLandsInsideTheGateWithRoundingOn() {
+        final double min = 360, max = 800;
+        final double res = ScaleBar.resolutionFor(16093, ScaleBar.landingWidth(true, min, max));
+        for (double drawn = min; drawn <= max; drawn += 20)
+            assertTrue("bar of " + drawn + " px", drawn * res <= 16093.001);
+    }
+
+    @Test
+    public void landingWidthIsTheFixedWidthWithRoundingOff() {
+        assertEquals(360, ScaleBar.landingWidth(false, 360, 800), 0);
+        assertEquals(360, ScaleBar.landingWidth(true, 360, 0), 0);
+    }
 }
