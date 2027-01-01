@@ -1,11 +1,11 @@
 ATAK Plugin — AirAware
 
-**Download AirAware 0.9** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download AirAware 0.10** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
 - **ATAK-CIV 5.6:** https://github.com/takwerx/air-aware/releases/download/v0.9/ATAK-Plugin-AirAware-0.9--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/air-aware/releases/download/v0.9/ATAK-Plugin-AirAware-0.9--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/air-aware/releases/download/v0.9/ATAK-Plugin-AirAware-0.9--5.8.0-civ-release.apk
-- **ATAK-CIV 5.9:** https://github.com/takwerx/air-aware/releases/download/v0.9/ATAK-Plugin-AirAware-0.9--5.9.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/air-aware/releases/download/v0.10/ATAK-Plugin-AirAware-0.10--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/air-aware/releases/download/v0.10/ATAK-Plugin-AirAware-0.10--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/air-aware/releases/download/v0.10/ATAK-Plugin-AirAware-0.10--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/air-aware/releases
 
@@ -77,6 +77,11 @@ hides it and never deletes it.
 
 _________________________________________________________________
 STATUS
+
+Version 0.10, for ATAK-CIV 5.7, 5.8 and 5.9: with ATAK's scale bar turned off,
+distance readings now measure the ground under the bar, so they match the bar.
+The zoom limits use this reading. "Go to" now stops at a zoom where the
+restriction's name shows.
 
 Version 0.9: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
 The same plugin as 0.8; nothing else changed.
