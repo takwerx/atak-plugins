@@ -59,8 +59,9 @@ STATUS
 Version 0.10, for ATAK-CIV 5.7, 5.8 and 5.9: with ATAK's scale bar turned off,
 distance readings now measure the ground under the bar, so they match the bar.
 Zoomed out to the whole globe, the zoom line says "hidden" one time, not two.
-The "Drawn at" distance no longer moves when you zoom, and a zoom button
-pressed at globe zoom saves the correct distance.
+The "Drawn at" distance no longer moves when you zoom, unless ATAK's
+"Enable Map Scale Rounding" is on. A zoom button pressed at globe zoom saves the
+correct distance.
 
 Version 0.9, for ATAK-CIV 5.7, 5.8 and 5.9: zoomed out to the whole globe, where ATAK
 hides its scale bar, the panel says the scale bar is "hidden" instead of
