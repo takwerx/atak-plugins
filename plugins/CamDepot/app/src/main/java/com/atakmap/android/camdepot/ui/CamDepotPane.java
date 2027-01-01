@@ -561,7 +561,7 @@ public final class CamDepotPane implements CameraStore.Listener {
         lookReachButton.setText("Within " + lookReachLabel(lookReachBig).toLowerCase(Locale.US));
         final double limit = layer.getMaxResolution();
         gateFold.label("Zoom gate", limit == Double.MAX_VALUE ? "Always drawn"
-                : ScaleBar.describe(limit * scaleBarPixels()) + " or closer");
+                : ScaleBar.describe(limit * ScaleBar.barPixels(mapView)) + " or closer");
     }
 
     public void dispose() {
@@ -869,7 +869,7 @@ public final class CamDepotPane implements CameraStore.Listener {
                                         for (int i = 0; i < PRESET_BAR_BIG.length; i++) {
                                             if (presetLabel(i).equals(value)) {
                                                 setThreshold(presetMeters(i)
-                                                        / scaleBarPixels());
+                                                        / ScaleBar.barPixels(mapView));
                                                 return;
                                             }
                                         }
@@ -1511,24 +1511,12 @@ public final class CamDepotPane implements CameraStore.Listener {
         final String bar = ScaleBar.text(mapView);
         final double limit = layer.getMaxResolution();
         if (limit == Double.MAX_VALUE) {
-            zoomLabel.setText("Always drawn  ·  scale bar: " + bar);
+            zoomLabel.setText(ScaleBar.gateLine(null, bar, true));
             return;
         }
-        final String at = ScaleBar.describe(limit * scaleBarPixels());
-        zoomLabel.setText(String.format(Locale.US,
-                "Drawn at %s or closer  ·  scale bar now: %s%s",
-                at, bar,
-                mapView.getMapResolution() <= limit ? "" : "  — hidden"));
+        final String at = ScaleBar.describe(limit * ScaleBar.barPixels(mapView));
+        zoomLabel.setText(ScaleBar.gateLine(at, bar, layer.isWithinZoom()));
         updateFoldHeads();
-    }
-
-    /** Pixels the scale bar spans, derived so the quoted threshold matches its text. */
-    private double scaleBarPixels() {
-        final double res = mapView.getMapResolution();
-        if (res <= 0)
-            return 200;
-        final double m = ScaleBar.meters(mapView);
-        return m > 0 ? m / res : 200;
     }
 
     /**
