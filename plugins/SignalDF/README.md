@@ -1,11 +1,11 @@
 ATAK Plugin — Signal DF
 
-**Download Signal DF 0.4** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Signal DF 0.5** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
 - **ATAK-CIV 5.6:** https://github.com/takwerx/signal-df/releases/download/v0.4/ATAK-Plugin-SignalDF-0.4--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/signal-df/releases/download/v0.4/ATAK-Plugin-SignalDF-0.4--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/signal-df/releases/download/v0.4/ATAK-Plugin-SignalDF-0.4--5.8.0-civ-release.apk
-- **ATAK-CIV 5.9:** https://github.com/takwerx/signal-df/releases/download/v0.4/ATAK-Plugin-SignalDF-0.4--5.9.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/signal-df/releases/download/v0.5/ATAK-Plugin-SignalDF-0.5--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/signal-df/releases/download/v0.5/ATAK-Plugin-SignalDF-0.5--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/signal-df/releases/download/v0.5/ATAK-Plugin-SignalDF-0.5--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/signal-df/releases
 
@@ -58,6 +58,10 @@ between several operators so one crew's receivers all contribute to one fix.
 
 _________________________________________________________________
 STATUS
+
+Version 0.5, for ATAK-CIV 5.7, 5.8 and 5.9: with ATAK's scale bar turned off,
+distance readings now measure the ground under the bar, so they match the bar.
+The length of the bearing lines uses this reading.
 
 Version 0.4: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
 The same plugin as 0.3; nothing else changed.
