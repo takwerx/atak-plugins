@@ -846,7 +846,7 @@ public final class CamDepotPane implements CameraStore.Listener {
                     public void onClick(View v) {
                         // Whatever the operator is looking at right now becomes the
                         // threshold. No scale to interpret: they set it by example.
-                        setThreshold(mapView.getMapResolution());
+                        setThreshold(ScaleBar.resolution(mapView));
                     }
                 });
 

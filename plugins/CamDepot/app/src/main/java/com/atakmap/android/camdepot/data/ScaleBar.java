@@ -157,6 +157,56 @@ public final class ScaleBar {
         return head + "  ·  scale bar now: " + bar + (drawn ? "" : "  — hidden");
     }
 
+    /** A limit hides only this far past it, so small terrain changes do not flicker the map. */
+    private static final double LIMIT_SLACK = 1.02;
+
+    /**
+     * Meters under the bar for each bar pixel: the unit a zoom limit is saved in. It is
+     * not the map resolution, which was 13 % higher in hills (ops #3028).
+     */
+    public static double resolution(MapView mv) {
+        return meters(mv) / barPixels(mv);
+    }
+
+    public static double resolution(boolean shown, double widgetScale, double groundMeters,
+            double mapResolution, double barPixels) {
+        return barMeters(shown, widgetScale, groundMeters, mapResolution, barPixels) / barPixels;
+    }
+
+    public static boolean within(double resolution, double limit) {
+        return resolution <= limit * LIMIT_SLACK;
+    }
+
+    /** The distance the bar spans, in meters. */
+    private static double meters(MapView mv) {
+        final ScaleWidget w = widget(mv);
+        boolean shown = false;
+        double scale = 0;
+        if (w != null) {
+            try {
+                shown = w.isVisible();
+                scale = w.getScale();
+            } catch (LinkageError | RuntimeException e) {
+                Log.w(TAG, "no scale bar value; measuring the ground", e);
+                shown = false;
+            }
+        }
+        final double px = barPixels(mv);
+        return barMeters(shown, scale, shown ? 0 : groundMeters(mv, px),
+                mv == null ? 1 : mv.getMapResolution(), px);
+    }
+
+    /**
+     * The widget's distance while ATAK shows the bar. With the bar turned off ATAK stops
+     * updating the widget, so its value is an old one.
+     */
+    public static double barMeters(boolean shown, double widgetScale, double groundMeters,
+            double mapResolution, double barPixels) {
+        if (shown && usable(widgetScale))
+            return widgetScale;
+        return barOffMeters(groundMeters, mapResolution, barPixels);
+    }
+
     /** What the bar would read when ATAK is not drawing one, in the bar's units. */
     public static String barOffText(double groundMeters, double resolution, double barPixels) {
         return describe(barOffMeters(groundMeters, resolution, barPixels));

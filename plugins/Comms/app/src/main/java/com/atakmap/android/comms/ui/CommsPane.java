@@ -420,7 +420,7 @@ public final class CommsPane implements CatalogStore.Listener, SiteLayer.Listene
             @Override
             public void onClick(View v) {
                 // Whatever the operator is looking at right now becomes the threshold.
-                setThreshold(mapView.getMapResolution());
+                setThreshold(ScaleBar.resolution(mapView));
             }
         });
         controls.findViewById(R.id.zoom_preset).setOnClickListener(new View.OnClickListener() {
@@ -818,8 +818,11 @@ public final class CommsPane implements CatalogStore.Listener, SiteLayer.Listene
 
     private void updateZoomLabel() {
         final double limit = layer.getMaxResolution();
+        final double meters = limit * ScaleBar.barPixels(mapView);
+        // Below one mi/km/NM, say it as the scale bar does (765 m, not 0.8 km).
         final String drawsAt = limit >= Float.MAX_VALUE / 2 ? null
-                : Units.formatBig(limit * ScaleBar.barPixels(mapView));
+                : meters < Units.bigToMeters(1) * 0.995 ? ScaleBar.describe(meters)
+                : Units.formatBig(meters);
         zoomLabel.setText(ScaleBar.gateLine(drawsAt, ScaleBar.text(mapView), layer.isWithinZoom()));
     }
 

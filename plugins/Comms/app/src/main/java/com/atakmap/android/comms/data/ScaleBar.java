@@ -157,8 +157,28 @@ public final class ScaleBar {
         return head + " · now " + bar + (drawn ? "" : " (zoom in to see them)");
     }
 
-    /** The distance the bar spans, in meters — what a threshold is compared against. */
-    public static double meters(MapView mv) {
+    /** A limit hides only this far past it, so small terrain changes do not flicker the map. */
+    private static final double LIMIT_SLACK = 1.02;
+
+    /**
+     * Meters under the bar for each bar pixel: the unit a zoom limit is saved in. It is
+     * not the map resolution, which was 13 % higher in hills (ops #3028).
+     */
+    public static double resolution(MapView mv) {
+        return meters(mv) / barPixels(mv);
+    }
+
+    public static double resolution(boolean shown, double widgetScale, double groundMeters,
+            double mapResolution, double barPixels) {
+        return barMeters(shown, widgetScale, groundMeters, mapResolution, barPixels) / barPixels;
+    }
+
+    public static boolean within(double resolution, double limit) {
+        return resolution <= limit * LIMIT_SLACK;
+    }
+
+    /** The distance the bar spans, in meters. */
+    private static double meters(MapView mv) {
         final ScaleWidget w = widget(mv);
         boolean shown = false;
         double scale = 0;
@@ -166,8 +186,9 @@ public final class ScaleBar {
             try {
                 shown = w.isVisible();
                 scale = w.getScale();
-            } catch (RuntimeException e) {
-                // fall through to arithmetic
+            } catch (LinkageError | RuntimeException e) {
+                Log.w(TAG, "no scale bar value; measuring the ground", e);
+                shown = false;
             }
         }
         final double px = barPixels(mv);
