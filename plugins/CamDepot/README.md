@@ -1,11 +1,11 @@
 ATAK Plugin — Cam Depot
 
-**Download Cam Depot 1.10** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Cam Depot 1.11** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
 - **ATAK-CIV 5.6:** https://github.com/takwerx/cam-depot/releases/download/v1.9/ATAK-Plugin-CamDepot-1.9--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/cam-depot/releases/download/v1.10/ATAK-Plugin-CamDepot-1.10--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/cam-depot/releases/download/v1.10/ATAK-Plugin-CamDepot-1.10--5.8.0-civ-release.apk
-- **ATAK-CIV 5.9:** https://github.com/takwerx/cam-depot/releases/download/v1.10/ATAK-Plugin-CamDepot-1.10--5.9.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/cam-depot/releases/download/v1.11/ATAK-Plugin-CamDepot-1.11--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/cam-depot/releases/download/v1.11/ATAK-Plugin-CamDepot-1.11--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/cam-depot/releases/download/v1.11/ATAK-Plugin-CamDepot-1.11--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/cam-depot/releases
 
@@ -59,6 +59,13 @@ source submission zip).
 
 _________________________________________________________________
 STATUS
+
+Version 1.11, for ATAK-CIV 5.7, 5.8 and 5.9: with ATAK's scale bar turned off,
+distance readings now measure the ground under the bar, so they match the bar.
+Zoomed out to the whole globe, the zoom line says "hidden" one time, not two.
+The "Drawn at" distance no longer moves when you zoom, unless ATAK's
+"Enable Map Scale Rounding" is on. A zoom button pressed at globe zoom saves the
+correct distance.
 
 Version 1.10, for ATAK-CIV 5.7, 5.8 and 5.9: zoomed out to the whole globe, where ATAK
 hides its scale bar, the panel says the scale bar is "hidden" instead of
