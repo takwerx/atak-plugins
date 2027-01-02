@@ -443,7 +443,7 @@ public class EvacZone implements IPlugin {
             @Override
             public void onClick(View view) {
                 // Whatever the operator is looking at right now becomes the threshold.
-                manager.setZoomThreshold(mapView.getMapResolution());
+                manager.setZoomThreshold(com.atakmap.android.evaczone.ScaleBar.resolution(mapView));
                 updateZoomLabel();
             }
         });

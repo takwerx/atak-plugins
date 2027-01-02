@@ -65,7 +65,6 @@ public final class DamAreaOverlay {
     private static final String PREF_GATE = "weather.layer.damareas.gate";
     /** Default gate: 15 of the big unit on the scale bar; a dam's area runs for miles. */
     private static final double DEFAULT_BIG = 15d;
-    private static final double GATE_SLACK = 1.01;
     /** At most this many half-degree tiles in view: about 100 miles across. */
     private static final int MAX_TILES = 9;
     private static final long MOVE_SETTLE_MS = 700L;
@@ -138,6 +137,7 @@ public final class DamAreaOverlay {
             // GL thread: post and coalesce, touch nothing here.
             mapView.removeCallbacks(moveSettled);
             mapView.postDelayed(moveSettled, MOVE_SETTLE_MS);
+            mapView.postDelayed(moveSettled, ScaleBar.TERRAIN_SETTLE_MS);
         }
     };
 
@@ -333,7 +333,7 @@ public final class DamAreaOverlay {
 
     /** Whether the view holds more tiles than the layer draws, when the gate lets it. */
     public boolean tooWide() {
-        if (mapView.getMapResolution() > gate() * GATE_SLACK)
+        if (!ScaleBar.within(ScaleBar.resolution(mapView), gate()))
             return false;
         final GeoBounds b = mapView.getBounds();
         return b != null && tiles(b) == null;
@@ -373,8 +373,7 @@ public final class DamAreaOverlay {
             return;
         final boolean inCa = DamAreas.touchesCalifornia(b.getWest(), b.getSouth(),
                 b.getEast(), b.getNorth());
-        final double res = mapView.getMapResolution();
-        final boolean gated = res > gate() * GATE_SLACK;
+        final boolean gated = !ScaleBar.within(ScaleBar.resolution(mapView), gate());
         final List<String> want = gated || !inCa ? null : tiles(b);
         if (!inCa) {
             show(false);

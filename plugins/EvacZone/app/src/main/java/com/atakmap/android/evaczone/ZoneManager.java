@@ -61,6 +61,8 @@ public class ZoneManager {
     private final Context pluginContext;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    /** Apart from {@link #worker}, which a slow fetch holds for a long time. */
+    private final ExecutorService zoomWorker = Executors.newSingleThreadExecutor();
     private final File root, iconDir, layersDir;
     private String lineGlyph, polygonGlyph;
     private final List<ZoneLayer> layers = new ArrayList<>();
@@ -118,11 +120,45 @@ public class ZoneManager {
                 }
             };
 
+    /** Terrain still loads after the map stops, so the bar is read once more. */
+    private static final long SETTLE_MS = 3000L;
+
+    private final Runnable zoomTick = new Runnable() {
+        @Override
+        public void run() {
+            if (!started)
+                return;
+            applyZoom();
+            if (listener != null)
+                listener.onMapMoved();
+        }
+    };
+
+    /** One reading of the bar for every layer. Main thread. */
+    private void applyZoom() {
+        final boolean in = visibility.withinZoom(mapView);
+        for (final ZoneLayer l : snapshot())
+            if (l.setInZoom(in) && !zoomWorker.isShutdown())
+                zoomWorker.execute(new Runnable() {
+                    @Override
+                    public void run() {
+                        l.applyZoomToStore();
+                    }
+                });
+    }
+
+    private void applyZoomSoon() {
+        applyZoom();
+        main.removeCallbacks(zoomTick);
+        main.postDelayed(zoomTick, SETTLE_MS);
+    }
+
     private final Runnable moveTick = new Runnable() {
         @Override
         public void run() {
             if (!started)
                 return;
+            applyZoomSoon();
             if (listener != null)
                 listener.onMapMoved();
             // "Map Center" means where the map is NOW: the radius follows the pan,
@@ -244,6 +280,7 @@ public class ZoneManager {
     public void setZoomThreshold(double metersPerPixel) {
         visibility.maxResolution = metersPerPixel;
         visibility.save();
+        applyZoomSoon();
         applyVisibility();
     }
 
@@ -279,6 +316,8 @@ public class ZoneManager {
         public void run() {
             if (!started)
                 return;
+            // A scale bar setting can change with no map move.
+            applyZoom();
             final long now = System.currentTimeMillis();
             for (ZoneLayer l : snapshot()) {
                 final int min = l.source.refreshMin;
@@ -433,6 +472,7 @@ public class ZoneManager {
         main.removeCallbacks(timer);
         main.removeCallbacks(moveTick);
         main.removeCallbacks(selfTick);
+        main.removeCallbacks(zoomTick);
         try {
             mapView.removeOnMapMovedListener(moved);
             if (selfWatched != null)
@@ -453,6 +493,7 @@ public class ZoneManager {
             layers.clear();
         }
         worker.shutdownNow();
+        zoomWorker.shutdown();
     }
 
     // ---- catalog ------------------------------------------------------------------
@@ -539,6 +580,7 @@ public class ZoneManager {
                 l.presetMaster(mapOn);
                 l.presetCounties(countiesFor(s.st));
                 l.setCountyList(c.countiesOf(s.st));
+                l.setInZoom(visibility.withinZoom(mapView));
                 try {
                     l.attach();
                 } catch (Exception e) {
@@ -633,6 +675,7 @@ public class ZoneManager {
                 l.presetMaster(mapOn);
                 l.presetCounties(countiesFor(s.st));
                 l.setCountyList(c.countiesOf(s.st));
+                l.setInZoom(visibility.withinZoom(mapView));
                 try {
                     l.attach();
                     synchronized (layers) {
@@ -646,6 +689,7 @@ public class ZoneManager {
         } catch (Exception e) {
             Log.w(TAG, "state restore failed", e);
         }
+        main.postDelayed(zoomTick, SETTLE_MS);
         changed();
     }
 

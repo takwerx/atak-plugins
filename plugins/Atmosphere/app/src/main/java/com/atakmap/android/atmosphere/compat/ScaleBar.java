@@ -124,8 +124,33 @@ public final class ScaleBar {
         return null;
     }
 
-    /** The distance the bar spans, in meters — what a threshold is compared against. */
+    /** Terrain can load after the map stops; check a limit one more time after this. */
+    public static final long TERRAIN_SETTLE_MS = 3000L;
+
+    /** A bar reading moves a little as terrain loads; "Use this zoom" must still show. */
+    private static final double LIMIT_SLACK = 1.02;
+
+    /**
+     * Bar meters per bar pixel: what a zoom limit is saved and compared as. The map's
+     * own resolution ignores terrain and is up to 1.5x coarser than the bar in hills
+     * (ops #3028).
+     */
+    public static double resolution(MapView mv) {
+        final double px = barPixels(mv);
+        return meters(mv, px) / px;
+    }
+
+    /** Whether something with this limit is drawn at this {@link #resolution}. */
+    public static boolean within(double resolution, double limit) {
+        return resolution <= limit * LIMIT_SLACK;
+    }
+
+    /** The distance the bar spans, in meters. */
     public static double meters(MapView mv) {
+        return meters(mv, barPixels(mv));
+    }
+
+    private static double meters(MapView mv, double px) {
         final ScaleWidget w = widget(mv);
         boolean shown = false;
         double scale = 0;
@@ -137,7 +162,6 @@ public final class ScaleBar {
                 // fall through to arithmetic
             }
         }
-        final double px = barPixels(mv);
         return barMeters(shown, scale, shown ? 0 : groundMeters(mv, px),
                 mv == null ? 1 : mv.getMapResolution(), px);
     }
@@ -157,7 +181,7 @@ public final class ScaleBar {
         if (w != null) {
             try {
                 final boolean rounded = w.isVisible() && w.isRounded();
-                final double px = barWidth(rounded, w.getScale(), mv.getMapResolution(),
+                final double px = barWidth(rounded, w.getScale(), w.getWidth(),
                         w.getMinWidth(), lastRoundedWidth);
                 if (rounded)
                     lastRoundedWidth = px;
@@ -170,10 +194,10 @@ public final class ScaleBar {
     }
 
     /** The width ATAK drew for a rounded bar, or the fixed width of a bar that is not. */
-    public static double barWidth(boolean rounded, double scale, double resolution,
+    public static double barWidth(boolean rounded, double scale, double drawn,
             double minWidth, double lastRounded) {
-        if (rounded && usable(scale) && usable(resolution))
-            return scale / resolution;
+        if (rounded && usable(scale) && usable(drawn))
+            return drawn;
         return rounded && usable(lastRounded) ? lastRounded : fixedWidth(minWidth);
     }
 
@@ -213,7 +237,7 @@ public final class ScaleBar {
     /**
      * What a layer's count leaves out at this zoom, for its status line: "Not on the
      * map at this zoom: zoom in to 16 mi to see them.", or empty when the layer draws.
-     * A gate is a map resolution, meters per pixel; one of 1e12 or more means
+     * A gate is a {@link #resolution}; one of 1e12 or more means
      * "always". A count the map does not show reads as a fault: on the signed 0.16 the
      * stations status said "253 stations, 2 at criteria" over an empty map, in the
      * middle of a weather event (operator, 2026-10-15: "can't turn the stations on").
@@ -221,8 +245,8 @@ public final class ScaleBar {
     public static String zoomInHint(MapView mv, double gate) {
         if (!(gate < 1e12) || mv == null)
             return "";
-        final double res = mv.getMapResolution();
-        if (res <= 0 || gate >= res)
+        final double res = resolution(mv);
+        if (res <= 0 || within(res, gate))
             return "";
         return "Not on the map at this zoom: zoom in to " + describe(gate * barPixels(mv))
                 + " to see them.";

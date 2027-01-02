@@ -68,7 +68,6 @@ public final class FloodZoneOverlay {
     private static final String PREF_GATE = "weather.layer.floodzones.gate";
     /** Default gate: 3 of the big unit or closer on the scale bar (PLAN, 2026-11-14). */
     private static final double DEFAULT_BIG = 3d;
-    private static final double GATE_SLACK = 1.01;
     /**
      * The layer's own limit past any gate: more tiles than this in view and it says to
      * zoom in. 30 tiles is about 6 by 5 of them, 35 miles across at mid latitudes, and
@@ -166,6 +165,7 @@ public final class FloodZoneOverlay {
             // GL thread: post and coalesce, touch nothing here.
             mapView.removeCallbacks(moveSettled);
             mapView.postDelayed(moveSettled, MOVE_SETTLE_MS);
+            mapView.postDelayed(moveSettled, ScaleBar.TERRAIN_SETTLE_MS);
         }
     };
 
@@ -299,7 +299,7 @@ public final class FloodZoneOverlay {
         // Only when the zoom gate lets the zones through: zoomed out past the gate,
         // the gate is the reason and its own line already says "hidden". Both at once
         // read "hidden -- hidden, the view is too wide" (s10-dev-2, 2026-11-14).
-        if (mapView.getMapResolution() > gate() * GATE_SLACK)
+        if (!ScaleBar.within(ScaleBar.resolution(mapView), gate()))
             return false;
         final GeoBounds b = mapView.getBounds();
         return b != null && tiles(b) == null;
@@ -340,8 +340,7 @@ public final class FloodZoneOverlay {
         final GeoBounds b = mapView.getBounds();
         if (b == null)
             return;
-        final double res = mapView.getMapResolution();
-        final boolean gated = res > gate() * GATE_SLACK;
+        final boolean gated = !ScaleBar.within(ScaleBar.resolution(mapView), gate());
         final List<String> want = gated ? null : tiles(b);
         if (gated || want == null) {
             show(false);

@@ -75,7 +75,6 @@ public final class FireZoneOverlay {
     private static final double DEFAULT_BIG = 50d;
     private static final double DEFAULT_LABEL_BIG = 15d;
     private double gate, labelGate;
-    private static final double GATE_SLACK = 1.01;
     private static final long MOVE_SETTLE_MS = 700L;
     /** The warnings are asked for again this often while the layer is on. */
     private static final long ALERTS_POLL_MS = 10 * 60 * 1000L;
@@ -134,6 +133,7 @@ public final class FireZoneOverlay {
             // GL thread: post and coalesce, touch nothing here.
             mapView.removeCallbacks(moveSettled);
             mapView.postDelayed(moveSettled, MOVE_SETTLE_MS);
+            mapView.postDelayed(moveSettled, ScaleBar.TERRAIN_SETTLE_MS);
         }
     };
 
@@ -313,14 +313,11 @@ public final class FireZoneOverlay {
         if (b == null)
             return;
         final double w = b.getWest(), e = b.getEast(), s = b.getSouth(), n = b.getNorth();
-        final double res = mapView.getMapResolution();
+        final double res = ScaleBar.resolution(mapView);
         // A gate of "Always" is the largest float, which every resolution is under.
         final boolean bad = Double.isNaN(w) || Double.isNaN(e) || Double.isNaN(s)
                 || Double.isNaN(n) || e <= w;
-        // One percent of slack: "Use this zoom" stores the gate as a float, and the
-        // map read back at that same zoom is a hair coarser, which hid the zones at
-        // exactly the zoom the operator had just picked (2026-09-29, 180 mi).
-        final boolean gated = res > gate * GATE_SLACK;
+        final boolean gated = !ScaleBar.within(res, gate);
         if (!bad)
             Log.d(TAG, String.format(Locale.US, "view %.1f deg, res %.1f, gate %.1f%s",
                     e - w, res, gate, gated ? " (gated)" : ""));
@@ -342,7 +339,7 @@ public final class FireZoneOverlay {
             return;
         }
         final double span = e - w;
-        final boolean labels = res <= labelGate * GATE_SLACK;
+        final boolean labels = ScaleBar.within(res, labelGate);
         boolean refetch = force || region == null
                 || w < region[0] || s < region[1] || e > region[2] || n > region[3];
         if (!refetch)

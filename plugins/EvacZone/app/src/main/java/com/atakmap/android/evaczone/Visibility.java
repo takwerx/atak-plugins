@@ -22,19 +22,11 @@ public final class Visibility {
     /** The MODE, not the point: "Map Center" means wherever the map is now. */
     static final String PREF_FROM_MAP = "evaczone_radius_from_map";
 
-    /**
-     * A hair of tolerance, and it is load bearing. "Use this zoom" stores the CURRENT
-     * resolution as the threshold, so the scale you were looking at must count as
-     * within it; the threshold is persisted as a float while the comparison is in
-     * double, so after a restart it comes back a fraction below what was set.
-     */
-    static final double ZOOM_EPSILON = 1.001;
-
     /** The slider's top, in the operator's own big unit. */
     public static final int RADIUS_MAX = 50;
 
     private final SharedPreferences prefs;
-    /** Zones draw at or below this many meters per pixel; MAX_VALUE means always. */
+    /** Zones draw at or below this many bar meters per bar pixel; MAX_VALUE means always. */
     public double maxResolution = Double.MAX_VALUE;
     /** Radius in the operator's big unit (miles, km or NM); 0 is off. */
     public int radiusBig;
@@ -87,6 +79,7 @@ public final class Visibility {
     }
 
     public boolean withinZoom(MapView mv) {
-        return maxResolution == Double.MAX_VALUE || mv.getMapResolution() <= maxResolution * ZOOM_EPSILON;
+        return maxResolution == Double.MAX_VALUE
+                || ScaleBar.within(ScaleBar.resolution(mv), maxResolution);
     }
 }
