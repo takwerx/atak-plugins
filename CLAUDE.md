@@ -979,6 +979,20 @@ code lets an MDM hold every target of a release, it does not pick the right
 one: the 5.8 build installs on any phone and only ATAK refuses to load it, so
 the MDM assigns each build to a device group by ATAK version.
 
+**`-PversionCodeOverride=<n>` replaces the derived code (takwerx/atak-plugins#52,
+ops #3149).** Every plugin's `app/build.gradle` takes it, and `new-plugin.sh`
+writes it into a new plugin. It is for a fleet that an MDM update lane seeded
+with codes above the derived ones (git-timestamp codes are about 1.79e9; the
+highest derived code today is Cam Depot's 110005080), so the derived code would
+be a downgrade there. Pass it on the command line of an own-fleet build, for
+example `./gradlew assembleCivRelease -PversionCodeOverride=1798400000`. `n`
+must be a whole number from 1 to 2100000000; anything else (`abc`, empty, `1.5`,
+`-5`, `0`, `2100000001`) fails the build. Never set it in `gradle.properties` and
+never use it for a tak.gov submission zip: without the property the code is the
+derived one, and `submission-zip.sh` fails the zip on any other.
+`scripts/test-version-code-override.sh` checks the default, the override and the
+refusals for every plugin with no ATAK SDK.
+
 `scripts/check-version-code.sh <Plugin>` holds the rest of the rule, and it
 is the rule: the version is above every release in `~/atak-dist/signed/` (a
 resubmission is a new version; `--target` lets one target that was never
