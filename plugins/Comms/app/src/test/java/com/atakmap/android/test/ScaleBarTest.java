@@ -115,6 +115,15 @@ public class ScaleBarTest {
         assertEquals(866, ScaleBar.resolution(true, Double.NaN, 0, zoom, px) * px, 0.001);
     }
 
+    /** Rounding on: ATAK stretches the bar, and its drawn width is the one to use (ops #3028). */
+    @Test
+    public void withRoundingOnTheWidthIsTheOneAtakDrew() {
+        assertEquals(766, ScaleBar.barWidth(true, 25000, 766, 420, 0), 0);
+        assertEquals(420, ScaleBar.barWidth(false, 25000, 766, 420, 766), 0);
+        assertEquals(766, ScaleBar.barWidth(true, Double.NaN, 9000, 420, 766), 0);
+        assertEquals(420, ScaleBar.barWidth(true, Double.NaN, 9000, 420, 0), 0);
+    }
+
     @Test
     public void aLimitHidesOnlyTwoPercentPastIt() {
         assertTrue(ScaleBar.within(765, 765));
