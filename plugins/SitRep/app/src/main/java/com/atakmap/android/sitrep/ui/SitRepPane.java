@@ -979,8 +979,8 @@ public final class SitRepPane {
         for (int i = 0; i < gateTiles.size(); i++)
             gateTiles.get(i).setTextColor(Math.abs(gateValues[i] - gate) < 0.5
                     ? plugin.getResources().getColor(R.color.state_on) : 0xFFFFFFFF);
-        gateNow.setText("Scale bar now " + com.atakmap.android.sitrep.ScaleBar.text(mapView)
-                + (manager.placesGated() ? ": places hidden." : ": places shown."));
+        gateNow.setText(com.atakmap.android.sitrep.ScaleBar.gateLine(
+                com.atakmap.android.sitrep.ScaleBar.text(mapView), manager.placesGated()));
     }
 
     private void paintTiles(List<Button> tiles) {

@@ -1,11 +1,11 @@
 ATAK Plugin — Sit Rep
 
-**Download Sit Rep 0.12** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Sit Rep 0.13** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
 - **ATAK-CIV 5.6:** https://github.com/takwerx/sit-rep/releases/download/v0.11/ATAK-Plugin-SitRep-0.11--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/sit-rep/releases/download/v0.12/ATAK-Plugin-SitRep-0.12--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/sit-rep/releases/download/v0.12/ATAK-Plugin-SitRep-0.12--5.8.0-civ-release.apk
-- **ATAK-CIV 5.9:** https://github.com/takwerx/sit-rep/releases/download/v0.12/ATAK-Plugin-SitRep-0.12--5.9.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/sit-rep/releases/download/v0.13/ATAK-Plugin-SitRep-0.13--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/sit-rep/releases/download/v0.13/ATAK-Plugin-SitRep-0.13--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/sit-rep/releases/download/v0.13/ATAK-Plugin-SitRep-0.13--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/sit-rep/releases
 
@@ -49,6 +49,12 @@ and others), with an Open or Get button.
 
 _________________________________________________________________
 STATUS
+
+Version 0.13, for ATAK-CIV 5.7, 5.8 and 5.9: with ATAK's scale bar turned off,
+distance readings now measure the ground under the bar, so they match the bar.
+The places zoom limit uses this reading. Zoomed out to the whole globe, the
+zoom line says "hidden" one time, not two. If you used "Use this zoom" with the
+bar off, use it again.
 
 Version 0.12, for ATAK-CIV 5.7, 5.8 and 5.9: zoomed out to the whole globe, where ATAK
 hides its scale bar, the panel says the scale bar is "hidden" instead of
