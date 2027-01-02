@@ -1271,9 +1271,9 @@ public final class CamDepotPane implements CameraStore.Listener {
     /** Restore the operator's threshold, or a sensible default on first run. */
     private double savedThreshold() {
         try {
-            return android.preference.PreferenceManager
+            return ScaleBar.savedLimit(android.preference.PreferenceManager
                     .getDefaultSharedPreferences(mapView.getContext())
-                    .getFloat(PREF_ZOOM, 500f);
+                    .getFloat(PREF_ZOOM, 500f));
         } catch (RuntimeException e) {
             return 500;
         }

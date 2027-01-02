@@ -105,4 +105,12 @@ public class ScaleBarTest {
         assertFalse(ScaleBar.within(781, 765));
         assertTrue(ScaleBar.within(1e9, Double.MAX_VALUE));
     }
+
+    /** "Always" is saved as a float and came back as infinity after a restart (ops #3028). */
+    @Test
+    public void alwaysIsStillAlwaysAfterARestart() {
+        assertEquals(Double.MAX_VALUE, ScaleBar.savedLimit((float) Double.MAX_VALUE), 0);
+        assertEquals(Double.MAX_VALUE, ScaleBar.savedLimit(Float.MAX_VALUE), 0);
+        assertEquals(500, ScaleBar.savedLimit(500f), 0);
+    }
 }

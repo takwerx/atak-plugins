@@ -177,6 +177,11 @@ public final class ScaleBar {
         return resolution <= limit * LIMIT_SLACK;
     }
 
+    /** "Always" is Double.MAX_VALUE in memory, and a float preference turns that into infinity. */
+    public static double savedLimit(float stored) {
+        return stored >= Float.MAX_VALUE / 2 ? Double.MAX_VALUE : stored;
+    }
+
     /** The distance the bar spans, in meters. */
     private static double meters(MapView mv) {
         final ScaleWidget w = widget(mv);
