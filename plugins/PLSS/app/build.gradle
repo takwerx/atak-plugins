@@ -22,8 +22,17 @@ buildscript {
     // 1.3 on ATAK 5.8.0 -> 10300 * 10000 + 5080 = 103005080: every target of a
     // release gets its own code, and every release is above the last on every
     // target. submission-zip.sh fails the zip when the APK disagrees.
+    // -PversionCodeOverride=<n> replaces the derived code, for a fleet whose
+    // phones already hold a higher one (an own-fleet build for an MDM update
+    // lane; never for a tak.gov submission zip, which submission-zip.sh checks
+    // against the derived code). n must be a whole number from 1 to 2100000000.
     ext.PLUGIN_VERSION_CODE = project.hasProperty('versionCodeOverride')
-            ? (project.property('versionCodeOverride') as int)
+            ? { ->
+        def o = project.property('versionCodeOverride') as int
+        if (o < 1 || o > 2100000000)
+            throw new GradleException("-PversionCodeOverride=$o is not a valid versionCode: use a whole number from 1 to 2100000000")
+        return o
+    }()
             : { ->
         def p = (PLUGIN_VERSION.tokenize('.') + ['0', '0']).collect { it as int }
         def a = (ATAK_VERSION.tokenize('.').takeWhile { it.isInteger() } + ['0', '0']).collect { it as int }
