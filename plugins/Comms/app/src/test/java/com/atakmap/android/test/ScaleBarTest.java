@@ -1,6 +1,7 @@
 package com.atakmap.android.test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -102,5 +103,32 @@ public class ScaleBarTest {
     public void barOffTheGroundUnderTheBarWinsOverTheZoom() {
         assertEquals(765, ScaleBar.barMeters(false, 230200, 765, 866.0 / 420, 420), 0.001);
         assertEquals(ScaleBar.describe(765), ScaleBar.barOffText(765, 866.0 / 420, 420));
+    }
+
+    /** "Use this zoom" saved 866 m on a hill where the bar read 765 m (ops #3028). */
+    @Test
+    public void useThisZoomSavesTheDistanceTheBarReads() {
+        final double px = 420;
+        final double zoom = 866 / px;
+        assertEquals(765, ScaleBar.resolution(true, 765, 0, zoom, px) * px, 0.001);
+        assertEquals(765, ScaleBar.resolution(false, 230200, 765, zoom, px) * px, 0.001);
+        assertEquals(866, ScaleBar.resolution(true, Double.NaN, 0, zoom, px) * px, 0.001);
+    }
+
+    /** Rounding on: ATAK stretches the bar, and its drawn width is the one to use (ops #3028). */
+    @Test
+    public void withRoundingOnTheWidthIsTheOneAtakDrew() {
+        assertEquals(766, ScaleBar.barWidth(true, 25000, 766, 420, 0), 0);
+        assertEquals(420, ScaleBar.barWidth(false, 25000, 766, 420, 766), 0);
+        assertEquals(766, ScaleBar.barWidth(true, Double.NaN, 9000, 420, 766), 0);
+        assertEquals(420, ScaleBar.barWidth(true, Double.NaN, 9000, 420, 0), 0);
+    }
+
+    @Test
+    public void aLimitHidesOnlyTwoPercentPastIt() {
+        assertTrue(ScaleBar.within(765, 765));
+        assertTrue(ScaleBar.within(780, 765));
+        assertFalse(ScaleBar.within(781, 765));
+        assertTrue(ScaleBar.within(1e9, Double.MAX_VALUE));
     }
 }

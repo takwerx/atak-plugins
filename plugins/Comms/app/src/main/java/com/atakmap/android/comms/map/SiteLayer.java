@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.os.Looper;
 
 import com.atakmap.android.comms.data.Nets;
+import com.atakmap.android.comms.data.ScaleBar;
 import com.atakmap.android.comms.model.Catalog.Site;
 import com.atakmap.android.ipc.AtakBroadcast;
 import com.atakmap.android.maps.MapGroup;
@@ -256,7 +257,7 @@ public final class SiteLayer {
 
     // ---- zoom gating ----------------------------------------------------------
 
-    /** @param metersPerPixel sites draw at or below this; larger means zoomed out */
+    /** @param metersPerPixel scale bar meters for each bar pixel; sites draw at or below it */
     public void setMaxResolution(double metersPerPixel) {
         maxResolution = metersPerPixel;
         applyZoomGate();
@@ -276,7 +277,7 @@ public final class SiteLayer {
     }
 
     public boolean isWithinZoom() {
-        return mapView.getMapResolution() <= maxResolution * 1.001;
+        return ScaleBar.within(ScaleBar.resolution(mapView), maxResolution);
     }
 
     private void applyZoomGate() {
@@ -300,12 +301,15 @@ public final class SiteLayer {
         for (String id : new ArrayList<>(markers.keySet()))
             if (!wanted.contains(id))
                 remove(id);
-        if (mapOn)
+        if (mapOn) {
+            // One scale bar reading for the pass: with the bar off it reads the terrain.
+            final boolean within = isWithinZoom();
             for (Site s : sites)
-                put(s);
+                put(s, within);
+        }
     }
 
-    private Marker put(Site s) {
+    private Marker put(Site s, boolean within) {
         Marker m = markers.get(s.id);
         if (m == null) {
             m = create(s);
@@ -314,7 +318,7 @@ public final class SiteLayer {
         }
         update(m, s);
         shown.put(s.id, s);
-        m.setVisible(isWithinZoom());
+        m.setVisible(within);
         return m;
     }
 

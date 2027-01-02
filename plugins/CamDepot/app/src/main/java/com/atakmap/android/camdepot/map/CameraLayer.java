@@ -1,5 +1,6 @@
 package com.atakmap.android.camdepot.map;
 
+import com.atakmap.android.camdepot.data.ScaleBar;
 import com.atakmap.android.camdepot.model.Camera;
 import com.atakmap.android.cot.detail.SensorDetailHandler;
 import com.atakmap.coremap.maps.assets.Icon;
@@ -294,7 +295,7 @@ public final class CameraLayer {
 
     // ---- zoom gating ------------------------------------------------------
 
-    /** @param metersPerPixel cameras draw at or below this; larger means zoomed out */
+    /** @param metersPerPixel scale bar meters for each bar pixel; cameras draw at or below it */
     public void setMaxResolution(double metersPerPixel) {
         this.maxResolution = metersPerPixel;
         applyZoomGate();
@@ -331,25 +332,10 @@ public final class CameraLayer {
         return mapOn;
     }
 
-    /**
-     * A hair of tolerance, and it is load bearing.
-     *
-     * <p>"Use this zoom" stores the CURRENT resolution as the threshold, so the
-     * scale you were looking at must count as within it. The threshold is persisted
-     * as a float while the comparison is in double, so after a restart the value
-     * comes back a fraction BELOW what was set -- and a strict compare then hides
-     * everything at the exact position the operator chose. Seen with the panel
-     * reading "Drawn at 5.08 mi or closer, scale bar now: 5.08 mi -- hidden", which
-     * is the plugin disagreeing with itself on screen.
-     *
-     * <p>0.1% is thousands of times larger than float rounding error and far below
-     * anything an operator could perceive on a scale bar.
-     */
-    private static final double ZOOM_EPSILON = 1.001;
-
+    /** Reads the scale bar: call it one time for a pass, not one time for each marker. */
     public boolean isWithinZoom() {
         return !gateEnabled
-                || mapView.getMapResolution() <= maxResolution * ZOOM_EPSILON;
+                || ScaleBar.within(ScaleBar.resolution(mapView), maxResolution);
     }
 
     private void applyZoomGate() {
@@ -514,6 +500,7 @@ public final class CameraLayer {
         @Override
         public void run() {
             int n = 0;
+            final boolean within = isWithinZoom();
             while (!pending.isEmpty() && n++ < BATCH) {
                 final Camera c = pending.remove(0);
                 if (markers.containsKey(c.id))
@@ -523,7 +510,7 @@ public final class CameraLayer {
                 group.addItem(m);
                 update(m, c);
                 shown.put(c.id, c);
-                m.setVisible(isWithinZoom());
+                m.setVisible(within);
             }
             // Register video entries ONCE, when the queue is empty -- not per batch.
             //

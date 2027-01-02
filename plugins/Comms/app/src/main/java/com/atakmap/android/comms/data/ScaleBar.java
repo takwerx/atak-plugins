@@ -120,22 +120,39 @@ public final class ScaleBar {
         return null;
     }
 
+    /** The drawn width the last time a rounded bar had a reading; for the globe view. */
+    private static double lastRoundedWidth;
+
     /**
      * Screen pixels the scale bar spans: what turns a zoom threshold into a bar
-     * reading and back. ATAK draws the bar at a fixed width, so this does not depend
-     * on the zoom. Dividing the live reading by the map resolution did: the globe
-     * view has no reading, so the same threshold was quoted as a shorter distance.
+     * reading and back, so use it for <b>both</b> ends of one. With "Enable Map Scale
+     * Rounding" on, ATAK stretches the bar to a round number, and the width it drew is
+     * the one that agrees with the bar (ops #3011). Do not work it out from the zoom:
+     * in hills the map resolution is not the ground under the bar (ops #3028).
      */
     public static double barPixels(MapView mv) {
         final ScaleWidget w = widget(mv);
         if (w != null) {
             try {
-                return fixedWidth(w.getMinWidth());
+                final boolean rounded = w.isVisible() && w.isRounded();
+                final double px = barWidth(rounded, w.getScale(), w.getWidth(),
+                        w.getMinWidth(), lastRoundedWidth);
+                if (rounded)
+                    lastRoundedWidth = px;
+                return px;
             } catch (LinkageError | RuntimeException e) {
                 Log.w(TAG, "no scale bar width; using the fallback", e);
             }
         }
         return FALLBACK_BAR_PIXELS;
+    }
+
+    /** The width ATAK drew for a rounded bar, or the fixed width of a bar that is not. */
+    public static double barWidth(boolean rounded, double scale, double drawn,
+            double minWidth, double lastRounded) {
+        if (rounded && usable(scale) && usable(drawn))
+            return drawn;
+        return rounded && usable(lastRounded) ? lastRounded : fixedWidth(minWidth);
     }
 
     /** The widget's width, or the fallback when it is not a usable number. */
@@ -157,8 +174,28 @@ public final class ScaleBar {
         return head + " · now " + bar + (drawn ? "" : " (zoom in to see them)");
     }
 
-    /** The distance the bar spans, in meters — what a threshold is compared against. */
-    public static double meters(MapView mv) {
+    /** A limit hides only this far past it, so small terrain changes do not flicker the map. */
+    private static final double LIMIT_SLACK = 1.02;
+
+    /**
+     * Meters under the bar for each bar pixel: the unit a zoom limit is saved in. It is
+     * not the map resolution, which was 13 % higher in hills (ops #3028).
+     */
+    public static double resolution(MapView mv) {
+        return meters(mv) / barPixels(mv);
+    }
+
+    public static double resolution(boolean shown, double widgetScale, double groundMeters,
+            double mapResolution, double barPixels) {
+        return barMeters(shown, widgetScale, groundMeters, mapResolution, barPixels) / barPixels;
+    }
+
+    public static boolean within(double resolution, double limit) {
+        return resolution <= limit * LIMIT_SLACK;
+    }
+
+    /** The distance the bar spans, in meters. */
+    private static double meters(MapView mv) {
         final ScaleWidget w = widget(mv);
         boolean shown = false;
         double scale = 0;
@@ -166,8 +203,9 @@ public final class ScaleBar {
             try {
                 shown = w.isVisible();
                 scale = w.getScale();
-            } catch (RuntimeException e) {
-                // fall through to arithmetic
+            } catch (LinkageError | RuntimeException e) {
+                Log.w(TAG, "no scale bar value; measuring the ground", e);
+                shown = false;
             }
         }
         final double px = barPixels(mv);
