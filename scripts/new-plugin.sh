@@ -96,7 +96,9 @@ cat > "$DEST/.version-code.block" <<'EOF'
     // 1.3 on ATAK 5.8.0 -> 10300 * 10000 + 5080 = 103005080: every target of a
     // release gets its own code, and every release is above the last on every
     // target. submission-zip.sh fails the zip when the APK disagrees.
-    ext.PLUGIN_VERSION_CODE = { ->
+    ext.PLUGIN_VERSION_CODE = project.hasProperty('versionCodeOverride')
+            ? (project.property('versionCodeOverride') as int)
+            : { ->
         def p = (PLUGIN_VERSION.tokenize('.') + ['0', '0']).collect { it as int }
         def a = (ATAK_VERSION.tokenize('.').takeWhile { it.isInteger() } + ['0', '0']).collect { it as int }
         if (p[1] > 99 || p[2] > 99 || a[0] > 9 || a[1] > 99 || a[2] > 9)
