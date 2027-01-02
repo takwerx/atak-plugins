@@ -402,6 +402,14 @@ public class TfrManager {
         }
         mapView.addOnMapMovedListener(moved);
         main.postDelayed(tick, TICK_MS);
+        // The gates once now, so the first frame already follows the limits (ops #3155).
+        main.post(new Runnable() {
+            @Override
+            public void run() {
+                if (started)
+                    applyGate();
+            }
+        });
         // Airspace rode entirely on the map moving, so after a plugin reload the map had
         // restrictions and no airspace until the operator happened to pan -- which is
         // exactly how it looked to them, as 3D not working. The tiles are on disk, so
@@ -419,6 +427,12 @@ public class TfrManager {
             public void run() {
                 if (!started)
                     return;
+                // The gates ran only when the map moved or a setting changed, so a cold
+                // start with the map at globe zoom drew every name until the operator
+                // opened the pane (ops #3155). Each pass applies them, and the last pass
+                // too: at globe zoom the map never reports bounds, and that is the case
+                // that has to be gated.
+                applyGate();
                 final GeoBounds b = mapView.getBounds();
                 final boolean ready = b != null && !Double.isNaN(b.getNorth())
                         && !Double.isNaN(b.getSouth());

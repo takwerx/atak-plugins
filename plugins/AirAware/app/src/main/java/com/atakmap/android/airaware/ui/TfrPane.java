@@ -2001,13 +2001,7 @@ public class TfrPane implements TfrManager.Listener {
             return;
         }
         final GeoPoint at = new GeoPoint(c[0], c[1]);
-        final double res = goToResolution(t);
-        if (res <= 0) {
-            // The scale could not be worked out; a pan is still better than nothing.
-            mapView.getMapController().panTo(at, true);
-            return;
-        }
-        double scale = mapView.mapResolutionAsMapScale(res);
+        double scale = mapView.mapResolutionAsMapScale(goToResolution(t));
         // Clamped without assuming which of the two is the larger number.
         final double lo = Math.min(mapView.getMinMapScale(), mapView.getMaxMapScale());
         final double hi = Math.max(mapView.getMinMapScale(), mapView.getMaxMapScale());
@@ -2019,24 +2013,15 @@ public class TfrPane implements TfrManager.Listener {
      * The map resolution a Go to should land on, in meters per pixel.
      *
      * <p>The target is the Labels gate, so the restriction arrives with its name on it.
-     * That gate is stored as what ATAK's scale bar reads, not as a resolution, so the
-     * conversion is taken from the live pair rather than from an assumed bar width:
-     * the bar currently spans {@code barMeters} at {@code resolution}, so the bar is
-     * {@code barMeters / resolution} pixels wide whatever ATAK decided to draw.
+     * That gate is stored as what ATAK's scale bar reads, so it is converted with the
+     * widest bar ATAK can draw, see {@link ScaleBar#landingPixels}.
      *
-     * @return meters per pixel, or 0 when the map cannot be measured right now
+     * @return meters per pixel
      */
     private double goToResolution(Tfr t) {
-        final double nowRes = mapView.getMapResolution();
-        final double nowBar = ScaleBar.meters(mapView);
-        if (!(nowRes > 0) || !(nowBar > 0))
-            return 0;
-        final double barPixels = nowBar / nowRes;
-        if (!(barPixels > 0))
-            return 0;
-
         final long gate = manager.labelBarMeters();
-        double res = (gate > 0 ? gate : 16093L) / barPixels;
+        double res = ScaleBar.resolutionFor(gate > 0 ? gate : 16093L,
+                ScaleBar.landingPixels(mapView));
 
         // A restriction bigger than that has to be shown whole instead; a Go to that
         // framed the middle of a 200 mile ring would be worse than the one before it.
