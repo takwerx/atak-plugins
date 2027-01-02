@@ -27,7 +27,7 @@ public final class ScaleBar {
 
     private static final String TAG = "CommsScaleBar";
 
-    /** Roughly the bar's own width; only used by the fallback. */
+    /** Roughly the bar's own width; used when the widget cannot be found. */
     private static final double FALLBACK_BAR_PIXELS = 200;
 
     private static ScaleWidget cached;
@@ -109,6 +109,43 @@ public final class ScaleBar {
             if (Character.isDigit(t.charAt(i)))
                 return t;
         return null;
+    }
+
+    /**
+     * Screen pixels the scale bar spans: what turns a zoom threshold into a bar
+     * reading and back. ATAK draws the bar at a fixed width, so this does not depend
+     * on the zoom. Dividing the live reading by the map resolution did: the globe
+     * view has no reading, so the same threshold was quoted as a shorter distance.
+     */
+    public static double barPixels(MapView mv) {
+        final ScaleWidget w = widget(mv);
+        if (w != null) {
+            try {
+                return fixedWidth(w.getMinWidth());
+            } catch (LinkageError | RuntimeException e) {
+                Log.w(TAG, "no scale bar width; using the fallback", e);
+            }
+        }
+        return FALLBACK_BAR_PIXELS;
+    }
+
+    /** The widget's width, or the fallback when it is not a usable number. */
+    public static double fixedWidth(double width) {
+        return width > 0 ? width : FALLBACK_BAR_PIXELS;
+    }
+
+    /**
+     * The line about the zoom threshold. {@code drawsAt} is null for "Always". With
+     * no bar reading, "hidden" describes the sites and is said one time.
+     */
+    public static String gateLine(String drawsAt, String bar, boolean drawn) {
+        final boolean noBar = HIDDEN.equals(bar);
+        if (drawsAt == null)
+            return noBar ? "Sites are always drawn" : "Sites are always drawn · scale bar now " + bar;
+        final String head = "Sites draw when the scale bar reads " + drawsAt + " or less";
+        if (noBar)
+            return drawn ? head : head + " · hidden at this zoom (zoom in to see them)";
+        return head + " · now " + bar + (drawn ? "" : " (zoom in to see them)");
     }
 
     /** The distance the bar spans, in meters — what a threshold is compared against. */

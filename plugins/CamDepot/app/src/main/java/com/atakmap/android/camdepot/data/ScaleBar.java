@@ -27,7 +27,7 @@ public final class ScaleBar {
 
     private static final String TAG = "CamDepotScaleBar";
 
-    /** Roughly the bar's own width; only used by the fallback. */
+    /** Roughly the bar's own width; used when the widget cannot be found. */
     private static final double FALLBACK_BAR_PIXELS = 200;
 
     private static ScaleWidget cached;
@@ -111,19 +111,41 @@ public final class ScaleBar {
         return null;
     }
 
-    /** The distance the bar spans, in meters — what a threshold is compared against. */
-    public static double meters(MapView mv) {
+    /**
+     * Screen pixels the scale bar spans: what turns a zoom threshold into a bar
+     * reading and back. ATAK draws the bar at a fixed width, so this does not depend
+     * on the zoom. Dividing the live reading by the map resolution did: the globe
+     * view has no reading, so the same threshold was quoted as a shorter distance.
+     */
+    public static double barPixels(MapView mv) {
         final ScaleWidget w = widget(mv);
         if (w != null) {
             try {
-                final double s = w.getScale();
-                if (s > 0)
-                    return s;
-            } catch (RuntimeException e) {
-                // fall through
+                return fixedWidth(w.getMinWidth());
+            } catch (LinkageError | RuntimeException e) {
+                Log.w(TAG, "no scale bar width; using the fallback", e);
             }
         }
-        return (mv == null ? 1 : mv.getMapResolution()) * FALLBACK_BAR_PIXELS;
+        return FALLBACK_BAR_PIXELS;
+    }
+
+    /** The widget's width, or the fallback when it is not a usable number. */
+    public static double fixedWidth(double width) {
+        return width > 0 ? width : FALLBACK_BAR_PIXELS;
+    }
+
+    /**
+     * The line under the zoom buttons. {@code drawnAt} is null for "Always". With no
+     * bar reading, "hidden" describes the layer and is said one time.
+     */
+    public static String gateLine(String drawnAt, String bar, boolean drawn) {
+        final boolean noBar = HIDDEN.equals(bar);
+        if (drawnAt == null)
+            return noBar ? "Always drawn" : "Always drawn  ·  scale bar: " + bar;
+        final String head = "Drawn at " + drawnAt + " or closer";
+        if (noBar)
+            return drawn ? head : head + "  ·  hidden at this zoom";
+        return head + "  ·  scale bar now: " + bar + (drawn ? "" : "  — hidden");
     }
 
     /** Format a bar-width distance the way ATAK would, in the operator's units. */

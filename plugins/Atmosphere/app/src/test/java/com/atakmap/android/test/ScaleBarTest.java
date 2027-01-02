@@ -42,4 +42,43 @@ public class ScaleBarTest {
         assertEquals("2 NM", ScaleBar.reading("2 NM"));
         assertEquals("1000 ft", ScaleBar.reading("1000 ft"));
     }
+
+    /** The quoted distance moved with the zoom: globe view has no reading (ops #2996). */
+    @Test
+    public void barWidthDoesNotComeFromTheZoom() {
+        assertEquals(200, ScaleBar.barPixels(null), 0);
+        assertEquals(527, ScaleBar.fixedWidth(527), 0);
+        assertEquals(200, ScaleBar.fixedWidth(0), 0);
+        assertEquals(200, ScaleBar.fixedWidth(Double.NaN), 0);
+    }
+
+    @Test
+    public void globeViewSaysHiddenOneTime() {
+        assertEquals("Zones drawn at 5 mi or closer  ·  hidden at this zoom",
+                ScaleBar.gateLine("Zones", "5 mi", ScaleBar.HIDDEN, false));
+        assertEquals("Zones drawn at 5 mi or closer",
+                ScaleBar.gateLine("Zones", "5 mi", ScaleBar.HIDDEN, true));
+        assertEquals("Zones always drawn",
+                ScaleBar.gateLine("Zones", null, ScaleBar.HIDDEN, true));
+    }
+
+    @Test
+    public void tooWideAlsoSaysHiddenOneTime() {
+        final String want = "Zones drawn at 5 mi or closer  — hidden, the view is too wide; "
+                + "zones draw at 90 mi or closer";
+        assertEquals(want, ScaleBar.tooWide(
+                ScaleBar.gateLine("Zones", "5 mi", ScaleBar.HIDDEN, false), "zones", "90 mi"));
+        assertEquals(want, ScaleBar.tooWide(
+                ScaleBar.gateLine("Zones", "5 mi", ScaleBar.HIDDEN, true), "zones", "90 mi"));
+    }
+
+    @Test
+    public void withAReadingTheLineIsUnchanged() {
+        assertEquals("Zones drawn at 5 mi or closer  ·  scale bar now 2 mi",
+                ScaleBar.gateLine("Zones", "5 mi", "2 mi", true));
+        assertEquals("Zones drawn at 5 mi or closer  ·  scale bar now 9 mi  — hidden",
+                ScaleBar.gateLine("Zones", "5 mi", "9 mi", false));
+        assertEquals("Zones always drawn  ·  scale bar now 9 mi",
+                ScaleBar.gateLine("Zones", null, "9 mi", true));
+    }
 }

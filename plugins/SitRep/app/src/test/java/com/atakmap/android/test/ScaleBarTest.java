@@ -42,4 +42,16 @@ public class ScaleBarTest {
         assertEquals("2 NM", ScaleBar.reading("2 NM"));
         assertEquals("1000 ft", ScaleBar.reading("1000 ft"));
     }
+
+    @Test
+    public void globeViewSaysHiddenOneTime() {
+        assertEquals("Places hidden at this zoom.", ScaleBar.gateLine(ScaleBar.HIDDEN, true));
+        assertEquals("Places shown.", ScaleBar.gateLine(ScaleBar.HIDDEN, false));
+    }
+
+    @Test
+    public void withAReadingTheLineIsUnchanged() {
+        assertEquals("Scale bar now 9 mi: places hidden.", ScaleBar.gateLine("9 mi", true));
+        assertEquals("Scale bar now 2 mi: places shown.", ScaleBar.gateLine("2 mi", false));
+    }
 }

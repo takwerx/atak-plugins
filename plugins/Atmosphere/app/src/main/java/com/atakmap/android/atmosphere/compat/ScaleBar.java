@@ -31,15 +31,7 @@ public final class ScaleBar {
 
     private static final String TAG = "AtmosphereScaleBar";
 
-    /**
-     * Roughly the bar's own width.
-     *
-     * <p>Public, and used for <b>both</b> ends of a threshold: turning a preset like
-     * "5 mi" into a resolution, and turning a stored resolution back into text. It
-     * has to be the same constant both ways. Describing a fixed gate through the
-     * live bar width instead makes the button's own label change as the operator
-     * zooms, which reads as the setting drifting on its own.
-     */
+    /** Roughly the bar's own width; used when the widget cannot be found. */
     public static final double FALLBACK_BAR_PIXELS = 200;
 
     private static ScaleWidget cached;
@@ -135,7 +127,59 @@ public final class ScaleBar {
                 // fall through
             }
         }
-        return (mv == null ? 1 : mv.getMapResolution()) * FALLBACK_BAR_PIXELS;
+        return (mv == null ? 1 : mv.getMapResolution()) * barPixels(mv);
+    }
+
+    /**
+     * Screen pixels the scale bar spans: what turns a zoom threshold into a bar
+     * reading and back, so use it for <b>both</b> ends of one. ATAK draws the bar at
+     * a fixed width, so this does not depend on the zoom. Dividing the live reading
+     * by the map resolution did: the globe view has no reading, so the same threshold
+     * was quoted as a shorter distance.
+     */
+    public static double barPixels(MapView mv) {
+        final ScaleWidget w = widget(mv);
+        if (w != null) {
+            try {
+                return fixedWidth(w.getMinWidth());
+            } catch (LinkageError | RuntimeException e) {
+                Log.w(TAG, "no scale bar width; using the fallback", e);
+            }
+        }
+        return FALLBACK_BAR_PIXELS;
+    }
+
+    /** The widget's width, or the fallback when it is not a usable number. */
+    public static double fixedWidth(double width) {
+        return width > 0 ? width : FALLBACK_BAR_PIXELS;
+    }
+
+    private static final String HIDDEN_BY_GATE = "  — hidden";
+    private static final String HIDDEN_AT_GLOBE = "  ·  hidden at this zoom";
+
+    /**
+     * The line under a gate button. {@code drawnAt} is null for "Always". With no bar
+     * reading, "hidden" describes the layer and is said one time.
+     */
+    public static String gateLine(String what, String drawnAt, String bar, boolean drawn) {
+        final boolean noBar = HIDDEN.equals(bar);
+        final String head = drawnAt == null ? what + " always drawn"
+                : what + " drawn at " + drawnAt + " or closer";
+        final boolean shown = drawn || drawnAt == null;
+        if (noBar)
+            return shown ? head : head + HIDDEN_AT_GLOBE;
+        return head + "  ·  scale bar now " + bar + (shown ? "" : HIDDEN_BY_GATE);
+    }
+
+    /** A gate line for a layer the view is too wide to fetch; still one "hidden". */
+    public static String tooWide(String line, String noun, String widest) {
+        String head = line;
+        if (head.endsWith(HIDDEN_BY_GATE))
+            head = head.substring(0, head.length() - HIDDEN_BY_GATE.length());
+        else if (head.endsWith(HIDDEN_AT_GLOBE))
+            head = head.substring(0, head.length() - HIDDEN_AT_GLOBE.length());
+        return head + HIDDEN_BY_GATE + ", the view is too wide; " + noun + " draw at "
+                + widest + " or closer";
     }
 
     /**
@@ -152,9 +196,8 @@ public final class ScaleBar {
         final double res = mv.getMapResolution();
         if (res <= 0 || gate >= res)
             return "";
-        final double bar = meters(mv);
-        final double px = bar > 0 ? bar / res : FALLBACK_BAR_PIXELS;
-        return "Not on the map at this zoom: zoom in to " + describe(gate * px) + " to see them.";
+        return "Not on the map at this zoom: zoom in to " + describe(gate * barPixels(mv))
+                + " to see them.";
     }
 
     /** Format a bar-width distance the way ATAK would, in the operator's units. */
