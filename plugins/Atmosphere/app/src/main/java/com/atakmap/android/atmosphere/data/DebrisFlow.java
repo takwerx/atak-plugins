@@ -27,6 +27,20 @@ public final class DebrisFlow {
     public static final String HOST = "earthquake.usgs.gov";
     private static final String BASE = "https://" + HOST + "/arcgis/rest/services/ls/pwfdf/MapServer/";
 
+    /**
+     * The USGS's own copy of the same service on ArcGIS Online, kept by its landslide
+     * program: the same layer numbers and fields, loaded by hand, last on 2026-11-14.
+     * It stands in when the USGS server does not answer (down on 2027-01-01).
+     */
+    public static final String COPY_HOST = "services.arcgis.com";
+    private static final String COPY = "https://" + COPY_HOST
+            + "/v01gqwM5QqNysAAi/arcgis/rest/services/USGS_Post_Fire_Hazard_Assessment_Data/FeatureServer/";
+
+    /** The same request to the copy, or null for a URL that is not the USGS server's. */
+    public static String copyOf(String url) {
+        return url != null && url.startsWith(BASE) ? COPY + url.substring(BASE.length()) : null;
+    }
+
     /** Every fire assessed, nationally. */
     public static final String FIRES_URL = BASE + "0/query?where=1%3D1"
             + "&outFields=fire,location,status,Fire_ID,Rainfall,start_date,assessment_date,ScienceBaseURL"
@@ -206,7 +220,9 @@ public final class DebrisFlow {
             final JSONObject g = f.optJSONObject("geometry");
             if (p == null || g == null)
                 continue;
-            out.add(new Perimeter(StormReports.text(p, "fire_id"), p.optLong("start_date", 0),
+            // The ArcGIS copy spells this layer's field "Fire_ID".
+            final String id = StormReports.text(p, "fire_id");
+            out.add(new Perimeter(id.isEmpty() ? StormReports.text(p, "Fire_ID") : id, p.optLong("start_date", 0),
                     p.optLong("assessment_date", 0), g));
         }
         return out;

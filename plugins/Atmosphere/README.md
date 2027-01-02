@@ -279,7 +279,8 @@ PORTS REQUIRED
     www.nhc.noaa.gov                hurricane advisories
     api.avalanche.org               avalanche forecast zones
     wcc.sc.egov.usda.gov            snow stations (NRCS)
-    services.arcgis.com             EPA AirNow air quality areas
+    services.arcgis.com             EPA AirNow air quality areas; the USGS's copy of
+                                    the debris flow data when its server is down
     services3.arcgis.com            the interagency weather station feed, the
                                     Energy Release Component, the RAWS a
                                     rainfall report names

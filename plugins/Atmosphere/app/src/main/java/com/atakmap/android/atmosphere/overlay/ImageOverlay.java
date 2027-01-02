@@ -29,6 +29,15 @@ public abstract class ImageOverlay {
     private static final int MAX_PX = 1024;
     private static final int MAX_RETRIES = 2;
     private static final long RETRY_MS = 3000L;
+    /**
+     * After the quick tries, slower ones. On 2027-01-01 NOAA's picture server failed
+     * about three requests in four for hours, and a layer that stopped after three
+     * tries stayed empty until the next poll.
+     */
+    private static final int MAX_SLOW_RETRIES = 8;
+    private static final long SLOW_RETRY_MS = 30_000L;
+    /** How long a server that failed is passed over where the layer has a second one. */
+    private static final long SERVER_REST_MS = 10 * 60 * 1000L;
 
     public interface Listener {
         void onStatus(String status);
@@ -46,6 +55,8 @@ public abstract class ImageOverlay {
     private String pendingKey;
     /** Failed answers in a row for the picture being asked for; reset by a success. */
     private int failures;
+    /** Until when the layer's second server is asked first. */
+    private long serverDownUntil;
 
     private final Runnable moveSettled = new Runnable() {
         @Override
@@ -155,6 +166,20 @@ public abstract class ImageOverlay {
      */
     protected void getPicture(String url, Http.BitmapCallback callback) {
         Http.getBitmap(url, egress.userAgent(), callback);
+    }
+
+    /**
+     * The same picture from a second server, for when the first does not answer: what
+     * {@link #getPicture} is asked for next, or null when there is no second server
+     * (the default). The answer is drawn as it comes, with no repaint and no fill.
+     */
+    protected String backupUrl(double west, double south, double east, double north, int px, int py) {
+        return null;
+    }
+
+    /** What the status says once the second server's picture is up. */
+    protected String backupShown() {
+        return shown();
     }
 
     /** A fill picture could not be had; the server's picture stays as it came. */
@@ -362,6 +387,11 @@ public abstract class ImageOverlay {
         final int mine = generation;
         final int wide = px, high = py;
         status("Getting the " + noun() + "…");
+        final String backup = backupUrl(rw, rs, re, rn, px, py);
+        if (backup != null && System.currentTimeMillis() < serverDownUntil) {
+            getBackup(backup, null, key, mine, r);
+            return;
+        }
         getPicture(url(rw, rs, re, rn, px, py), new Http.BitmapCallback() {
             @Override
             public void onSuccess(Bitmap bitmap) {
@@ -390,22 +420,68 @@ public abstract class ImageOverlay {
 
             @Override
             public void onFailure(String error) {
-                if (key.equals(pendingKey))
-                    pendingKey = null;
-                if (mine != generation || !on)
+                if (mine != generation || !on || backup == null || !key.equals(pendingKey)) {
+                    failed(error, key, mine);
                     return;
-                failures++;
-                if (failures <= MAX_RETRIES) {
-                    Log.w(tag, "picture failed (" + error + "), retry " + failures + " in "
-                            + RETRY_MS * failures + " ms");
-                    status("Getting the " + noun() + "… (trying again)");
-                    mapView.removeCallbacks(retry);
-                    mapView.postDelayed(retry, RETRY_MS * failures);
-                } else {
-                    status(capitalize(noun()) + ": " + error);
                 }
+                Log.w(tag, "picture failed (" + error + "), asking the second server");
+                serverDownUntil = System.currentTimeMillis() + SERVER_REST_MS;
+                getBackup(backup, error, key, mine, r);
             }
         });
+    }
+
+    /** The second server's picture; {@code error} is why the first was left, null when it was not asked. */
+    private void getBackup(String url, final String error, final String key, final int mine, final GeoBounds r) {
+        getPicture(url, new Http.BitmapCallback() {
+            @Override
+            public void onSuccess(Bitmap bitmap) {
+                if (mine != generation || !on || bitmap == null || !key.equals(pendingKey)) {
+                    // The map moved on, or the layer went off, while this one came.
+                    if (bitmap != null)
+                        bitmap.recycle();
+                    return;
+                }
+                pendingKey = null;
+                region = r;
+                fetchedAt = System.currentTimeMillis();
+                failures = 0;
+                layer.setImage(translucent(bitmap, alpha()), r);
+                Log.d(tag, "picture from the second server for " + key);
+                status(backupShown());
+            }
+
+            @Override
+            public void onFailure(String second) {
+                Log.w(tag, "the second server failed too (" + second + ")");
+                // Only for the picture still wanted: one the map moved past says nothing
+                // about the server, and the first one is no better for it.
+                if (mine == generation && key.equals(pendingKey))
+                    serverDownUntil = 0;
+                failed(error == null ? second : error, key, mine);
+            }
+        });
+    }
+
+    /** No picture: a few quick tries, then slow ones, then the next poll or map move. */
+    private void failed(String error, String key, int mine) {
+        final boolean current = key.equals(pendingKey);
+        if (current)
+            pendingKey = null;
+        if (mine != generation || !on || !current)
+            return;
+        failures++;
+        if (failures > MAX_RETRIES + MAX_SLOW_RETRIES) {
+            status(capitalize(noun()) + ": " + error);
+            return;
+        }
+        final boolean quick = failures <= MAX_RETRIES;
+        final long wait = quick ? RETRY_MS * failures : SLOW_RETRY_MS;
+        Log.w(tag, "picture failed (" + error + "), retry " + failures + " in " + wait + " ms");
+        status(quick ? "Getting the " + noun() + "… (trying again)"
+                : capitalize(noun()) + ": " + error + ". Trying again every 30 seconds.");
+        mapView.removeCallbacks(retry);
+        mapView.postDelayed(retry, wait);
     }
 
     /**

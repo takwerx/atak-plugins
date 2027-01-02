@@ -417,6 +417,14 @@ public abstract class OutlookOverlay {
         return false;
     }
 
+    /**
+     * The same data from a second server, asked once when a request fails; null for
+     * none (the default). The answer is read as the first server's would be. Main thread.
+     */
+    protected String secondServer(int index, String url) {
+        return null;
+    }
+
     /** Extra request headers, "Accept-Encoding: gzip" for a feed that compresses well. None by default. */
     protected Map<String, String> headers(int index) {
         return new HashMap<>();
@@ -689,6 +697,8 @@ public abstract class OutlookOverlay {
         }
         final String url = urls[index];
         final Http.Callback cb = new Http.Callback() {
+            private boolean askedSecond;
+
             @Override
             public void onSuccess(final String body) {
                 if (mine != generation || !on) {
@@ -751,6 +761,13 @@ public abstract class OutlookOverlay {
                 Log.w(tag, "request " + index + ": " + error);
                 if (mine != generation)
                     return;
+                final String second = on && !askedSecond ? secondServer(index, url) : null;
+                if (second != null) {
+                    askedSecond = true;
+                    Log.w(tag, "request " + index + ": asking the second server");
+                    ask(index, second, this);
+                    return;
+                }
                 if (optional(index)) {
                     got.addAll(skipped(index, url, error));
                     fetch(index + 1, got, mine);

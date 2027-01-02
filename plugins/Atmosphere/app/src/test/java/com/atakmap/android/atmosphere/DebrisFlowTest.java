@@ -59,4 +59,21 @@ public class DebrisFlowTest {
         assertTrue(DebrisFlow.perimetersUrl(-118, 33.5, -116.5, 35, "2023-10-11").contains("/MapServer/9/query"));
         assertTrue(DebrisFlow.FIRES_URL.contains("/MapServer/0/query"));
     }
+
+    @Test
+    public void theCopyIsAskedTheSameQuestion() {
+        final String u = DebrisFlow.basinsForFireUrl("brd2024", 2000), c = DebrisFlow.copyOf(u);
+        assertTrue(c.startsWith("https://services.arcgis.com/v01gqwM5QqNysAAi/"));
+        assertEquals(u.substring(u.indexOf("/4/query")), c.substring(c.indexOf("/4/query")));
+        assertEquals("brd2024", DebrisFlow.fireIdOf(c));
+        // The copy has no copy: a second failure ends the request.
+        org.junit.Assert.assertNull(DebrisFlow.copyOf(c));
+    }
+
+    @Test
+    public void thePerimeterIdReadsInEitherSpelling() {
+        for (String key : new String[] { "fire_id", "Fire_ID" })
+            assertEquals("brd2024", DebrisFlow.parsePerimeters("{\"features\":[{\"properties\":{\"" + key
+                    + "\":\"brd2024\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[]}}]}").get(0).fireId);
+    }
 }
