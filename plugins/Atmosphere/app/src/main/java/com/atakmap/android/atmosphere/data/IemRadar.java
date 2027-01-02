@@ -129,6 +129,44 @@ public final class IemRadar {
                 + String.format(Locale.US, "#%.4f,%.4f,%.4f,%.4f,%d,%d", west, south, east, north, px, py);
     }
 
+    /** The newest hour worth asking for: the relay has an hour's picture about an hour after it ends. */
+    public static long newest(long now) {
+        return hourOf(now - HOUR);
+    }
+
+    /**
+     * The pictures that add up to the hours before a moment, newest first, the longest
+     * the relay keeps first: 7 days is 72 + 72 + 24 h. Each is {hours, its end}. Null
+     * when the stretch reaches further back than the relay does.
+     */
+    public static List<long[]> stretch(int hours, long endMs, long now) {
+        final List<long[]> out = new ArrayList<>();
+        long end = hourOf(endMs);
+        int left = hours;
+        while (left > 0) {
+            int take = 1;
+            for (int h : HOURS)
+                if (h <= left)
+                    take = h;
+            if (end < since(now))
+                return null;
+            out.add(new long[] { take, end });
+            end -= take * HOUR;
+            left -= take;
+        }
+        return out;
+    }
+
+    /**
+     * A pixel of the sum: its color in each picture read back to inches and added up;
+     * NaN when any of them has no reading there.
+     */
+    public static void add(double[] inches, int[] picture) {
+        for (int i = 0; i < inches.length; i++)
+            if ((picture[i] >>> 24) != 0)
+                inches[i] += inches(picture[i]);
+    }
+
     /** A picture to build from the relay's tiles. */
     public static final class Spec {
         public final String indexUrl;

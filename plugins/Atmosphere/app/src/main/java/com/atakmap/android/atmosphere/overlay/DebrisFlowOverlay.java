@@ -69,6 +69,33 @@ public final class DebrisFlowOverlay extends OutlookOverlay {
     /** Written on the worker as the fires arrive, read there as the basins do. */
     private List<DebrisFlow.Fire> fires = new ArrayList<>();
     private volatile int firesNational;
+    /** How long the USGS's ArcGIS copy is asked after its own server failed. */
+    private static final long COPY_MS = 30 * 60 * 1000L;
+    private volatile long copyUntil;
+    /** What is drawn came from the copy. */
+    private volatile boolean fromCopy;
+
+    /** The URL to ask for: the USGS server's, or its copy's while that server is down. */
+    private String at(String url) {
+        final String copy = fromCopy ? DebrisFlow.copyOf(url) : null;
+        return copy == null ? url : copy;
+    }
+
+    @Override
+    protected String secondServer(int index, String url) {
+        final String copy = DebrisFlow.copyOf(url);
+        if (copy == null) {
+            // The copy failed: the next refresh starts with the USGS server again.
+            copyUntil = 0;
+            return null;
+        }
+        // The rest of this refresh goes to the copy too, not through a timeout each.
+        fromCopy = true;
+        copyUntil = System.currentTimeMillis() + COPY_MS;
+        for (int i = index; i < urls.size(); i++)
+            urls.set(i, at(urls.get(i)));
+        return copy;
+    }
 
     public DebrisFlowOverlay(MapView mapView, Context pluginContext, EgressPolicy egress) {
         super(mapView, pluginContext, egress, TAG, LAYER_ID, "Debris Flow");
@@ -142,10 +169,11 @@ public final class DebrisFlowOverlay extends OutlookOverlay {
     protected void onRefreshStart() {
         urls.clear();
         received.clear();
-        urls.add(DebrisFlow.FIRES_URL);
+        fromCopy = System.currentTimeMillis() < copyUntil;
+        urls.add(at(DebrisFlow.FIRES_URL));
         for (String id : shown) {
-            urls.add(DebrisFlow.perimetersForFireUrl(id));
-            urls.add(DebrisFlow.basinsForFireUrl(id, 0));
+            urls.add(at(DebrisFlow.perimetersForFireUrl(id)));
+            urls.add(at(DebrisFlow.basinsForFireUrl(id, 0)));
         }
     }
 
@@ -251,7 +279,7 @@ public final class DebrisFlowOverlay extends OutlookOverlay {
         received.put(fireId, have);
         if (!got.isEmpty() && !fireId.isEmpty()
                 && com.atakmap.android.atmosphere.data.StormReports.exceeded(body))
-            urls.add(DebrisFlow.basinsForFireUrl(fireId, have));
+            urls.add(at(DebrisFlow.basinsForFireUrl(fireId, have)));
         for (DebrisFlow.Basin b : got) {
             if (b.hazard < 0)
                 continue;
@@ -328,6 +356,9 @@ public final class DebrisFlowOverlay extends OutlookOverlay {
         }
         b.append("\nHazard for one 15-minute burst of rain at the rate the USGS set for each fire;"
                 + " the burn stays hazardous for two to five years.");
+        if (fromCopy)
+            b.append("\nThe USGS server is not answering. This is the USGS's own copy, which can miss"
+                    + " the newest fires.");
         return b.toString();
     }
 

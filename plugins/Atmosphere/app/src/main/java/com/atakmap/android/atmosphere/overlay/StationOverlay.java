@@ -375,13 +375,9 @@ public final class StationOverlay {
         return ScaleBar.bigToMeters(big) / barPixels();
     }
 
-    /** How many pixels ATAK's scale bar spans right now. */
+    /** How many pixels ATAK's scale bar spans. */
     public double barPixels() {
-        final double res = mapView.getMapResolution();
-        if (res <= 0)
-            return ScaleBar.FALLBACK_BAR_PIXELS;
-        final double m = ScaleBar.meters(mapView);
-        return m > 0 ? m / res : ScaleBar.FALLBACK_BAR_PIXELS;
+        return ScaleBar.barPixels(mapView);
     }
 
     /** Whether something gated at this resolution is on screen at the moment. */

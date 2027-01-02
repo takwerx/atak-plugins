@@ -98,4 +98,43 @@ public class IemRadarTest {
         assertEquals(IemRadar.hourOf(now - 45L * 24 * 3_600_000L) + 3_600_000L, IemRadar.since(now));
         assertEquals(1_791_662_400_000L, IemRadar.since(1_791_700_000_000L));
     }
+
+    private static String parts(int hours, long end, long now) {
+        final java.util.List<long[]> got = IemRadar.stretch(hours, end, now);
+        if (got == null)
+            return null;
+        final StringBuilder b = new StringBuilder();
+        long at = end;
+        for (long[] p : got) {
+            // Each picture ends where the one before it begins: no hour twice, none left out.
+            assertEquals(at, p[1]);
+            at -= p[0] * 3_600_000L;
+            b.append(p[0]).append(' ');
+        }
+        assertEquals(end - hours * 3_600_000L, at);
+        return b.toString().trim();
+    }
+
+    @Test
+    public void stretchAddsUpToItsHours() {
+        final long now = 1_798_855_200_000L, end = IemRadar.newest(now);   // 2027-01-02 02:00 UTC
+        assertEquals(now - 3_600_000L, end);
+        assertEquals("1", parts(1, end, now));
+        assertEquals("1 1 1 1 1 1", parts(6, end, now));
+        assertEquals("24", parts(24, end, now));
+        assertEquals("72", parts(72, end, now));
+        assertEquals("72 72 24", parts(168, end, now));
+        assertEquals("72 72 72 72 72 72 72 72 72 72", parts(720, end, now));
+        assertNull("past the 45 days kept", parts(60 * 24, end, now));
+    }
+
+    @Test
+    public void sumsReadEachPictureAndKeepNoData() {
+        final double[] in = new double[3];
+        IemRadar.add(in, new int[] { 0xFF42FE00, 0, 0xFF909090 });   // 22 mm, dry, no data
+        IemRadar.add(in, new int[] { 0xFF42FE00, 0, 0xFF42FE00 });
+        assertEquals(44 / 25.4, in[0], 1e-9);
+        assertEquals(0, in[1], 0);
+        assertTrue(Double.isNaN(in[2]));
+    }
 }

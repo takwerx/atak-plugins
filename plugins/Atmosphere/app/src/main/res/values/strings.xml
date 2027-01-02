@@ -158,7 +158,7 @@
     <string name="debrisflow_on">Debris Flow ON</string>
     <string name="debrisflow_off">Debris Flow OFF</string>
     <string name="debrisflow_allow_title">Show debris-flow hazard?</string>
-    <string name="debrisflow_allow_text">Atmosphere will ask the USGS which burned areas it has assessed for debris flows and, when the map is zoomed in, for the hazard of each stream basin in the area the map shows. The map\'s extent is sent; your position is not.\n\nServer: earthquake.usgs.gov</string>
+    <string name="debrisflow_allow_text">Atmosphere will ask the USGS which burned areas it has assessed for debris flows and, when the map is zoomed in, for the hazard of each stream basin in the area the map shows. The map\'s extent is sent; your position is not.\n\nServers: earthquake.usgs.gov, and services.arcgis.com for the USGS\'s own copy when that server does not answer</string>
     <string name="credit_debrisflow">Post-fire debris-flow assessments from the USGS Landslide Hazards Program (%1$s)</string>
     <string name="quakes_on">Earthquakes ON</string>
     <string name="quakes_off">Earthquakes OFF</string>
@@ -291,7 +291,7 @@
     <string name="raintotals_opacity_heading">Transparency</string>
     <string name="raintotals_off">Rain Totals OFF</string>
     <string name="raintotals_allow_title">Show rain totals?</string>
-    <string name="raintotals_allow_text">Atmosphere will ask the National Weather Service for its picture of the rain that fell over the part of the map you are looking at: the hourly radar estimate for the last hour to three days, and the River Forecast Centers\' gauge-corrected analysis for the last seven or thirty days and since October 1 or January 1, in inches. For a past date and time in the last 45 days, and for the last seven days where a River Forecast Center has not produced its analysis, the radar estimate of those hours comes from takwerx\'s server, which keeps the Iowa Environmental Mesonet\'s hourly copy of it, by the 2-degree squares under the map. The map view is sent, not your position.\n\nServers: mapservices.weather.noaa.gov, and mapdepot.takwerx.org for a past date and time or to fill the last seven days</string>
+    <string name="raintotals_allow_text">Atmosphere will ask the National Weather Service for its picture of the rain that fell over the part of the map you are looking at: the hourly radar estimate for the last hour to three days, and the River Forecast Centers\' gauge-corrected analysis for the last seven or thirty days and since October 1 or January 1, in inches. For a past date and time in the last 45 days, and for the last seven days where a River Forecast Center has not produced its analysis, the radar estimate of those hours comes from takwerx\'s server, which keeps the Iowa Environmental Mesonet\'s hourly copy of it, by the 2-degree squares under the map. The map view is sent, not your position.\n\nServers: mapservices.weather.noaa.gov, and mapdepot.takwerx.org for a past date and time, to fill the last seven days, or when the NWS server does not answer</string>
     <string name="credit_raintotals">Rain totals from the NWS MRMS radar estimate and the River Forecast Centers\' precipitation analysis (%1$s)</string>
     <string name="rain_off">Rain OFF</string>
     <string name="rain_allow_title">Show the rain forecast?</string>

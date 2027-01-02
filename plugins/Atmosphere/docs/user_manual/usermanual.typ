@@ -3,7 +3,7 @@
 
 #show: userguide.with(
    plugin-name: "Atmosphere",
-   plugin-version: "0.29",
+   plugin-version: "1.0",
    platform: "ATAK",
    platform-version: "5.8.0",
 )
@@ -816,6 +816,8 @@ numbers only.
   The radar is good at where it rained and fair on how much: a sprinkle shows
   where a gauge caught nothing. Use it for where it rained and a gauge for how
   much. The *Transparency* slider lets the map show through. Lower 48 only.
+  When the NWS server does not answer, the last hour to 30 days come from our
+  saved copy of the radar, and the status line says so.
 ]
 ]
 
@@ -996,6 +998,7 @@ the flooded ground.
   Tap a basin for the likelihood of a debris flow, the volume it would carry,
   the storm it is for and the fire; tap a fire for when it burned, when it was
   assessed and the USGS record. A burn stays hazardous for two to five years.
+  When the USGS server does not answer, its ArcGIS copy is used.
   This layer sends the area the map shows, never your position.
 ]
 ]

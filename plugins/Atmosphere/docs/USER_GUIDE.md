@@ -1,12 +1,12 @@
 # Atmosphere for ATAK — User Guide
 
-**Version 0.29 · takwerx**
+**Version 1.0 · takwerx**
 
-**Download Atmosphere 0.29** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Atmosphere 1.0** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v0.29/ATAK-Plugin-Atmosphere-0.29--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v0.29/ATAK-Plugin-Atmosphere-0.29--5.8.0-civ-release.apk
-- **ATAK-CIV 5.9:** https://github.com/takwerx/atmosphere/releases/download/v0.29/ATAK-Plugin-Atmosphere-0.29--5.9.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v1.0/ATAK-Plugin-Atmosphere-1.0--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v1.0/ATAK-Plugin-Atmosphere-1.0--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/atmosphere/releases/download/v1.0/ATAK-Plugin-Atmosphere-1.0--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/atmosphere/releases
 
@@ -488,7 +488,8 @@ assessed and the USGS record. **Hide the area** on the same page takes the
 basins off again; more than one fire can be shown at once, and the set is
 remembered. The status line names the fires shown and counts their basins by
 hazard. A burn stays hazardous for two to five years, until the slopes grow
-back.
+back. When the USGS server does not answer, the layer uses the USGS's own copy
+on ArcGIS Online, which can miss the newest fires; the status line says so.
 
 <img src="screenshots/99_debrisflow_layer_block.png" width="420"> <img src="screenshots/103_debrisflow_fires.jpg" width="420">
 
@@ -574,7 +575,10 @@ Atmosphere gets it: the picture is of the hour at or before the time you pick,
 shape of the storm, fair on how much: a sprinkle often shows where a gauge
 caught nothing, and a 1 km square with no rain is left clear, so light rain
 leaves square gaps. Use it for where it rained and a gauge for how much. The
-**Transparency** slider lets the map show through. Lower 48 only.
+**Transparency** slider lets the map show through. Lower 48 only. When the NWS server does not
+answer, the periods from the last hour to the last 30 days are drawn from
+takwerx's saved copy of the radar estimate, and the status line says so and
+gives the time it ends. Since Oct 1 and Since Jan 1 have no saved copy.
 
 <img src="screenshots/109_raintotals_block.jpg" width="420">
 

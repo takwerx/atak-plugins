@@ -385,13 +385,181 @@ public final class RainTotalsOverlay extends ImageOverlay {
         }
     }
 
+    /** What a stretch added up from the relay's pictures is asked for as; no server sees it. */
+    private static final String SUM = "relay-sum:";
+    /** Hours each window covers, in {@link #WINDOWS}' order; 0 for those the relay cannot add up. */
+    private static final int[] WINDOW_HOURS = { 1, 6, 24, 72, 168, 720, 0, 0, 0 };
+    /**
+     * How many hours back the newest picture is looked for. On 2027-01-01 the relay
+     * was down for six and a half hours.
+     */
+    private static final int STEP_BACK = 12;
+    /** When the stretch drawn from the relay ends. Main thread. */
+    private long backupEndMs;
+    /** Counts the sums asked for, so the worker drops one the map has already moved past. */
+    private final java.util.concurrent.atomic.AtomicInteger sums = new java.util.concurrent.atomic.AtomicInteger();
+
+    /**
+     * NOAA's picture server failed most requests on 2027-01-01 while the relay had the
+     * same radar estimate, hour by hour, so the relay stands in for it. The two season
+     * windows reach further back than the relay's 45 days and have no second server.
+     */
+    @Override
+    protected String backupUrl(double west, double south, double east, double north, int px, int py) {
+        final int hours = WINDOW_HOURS[window];
+        return hours == 0 ? null
+                : SUM + window + String.format(Locale.US, "#%.4f,%.4f,%.4f,%.4f,%d,%d", west, south, east, north, px, py);
+    }
+
+    @Override
+    protected String backupShown() {
+        final int hours = WINDOW_HOURS[window];
+        final String what = "NOAA's rain server is not answering. Showing takwerx's saved copy of the NWS radar"
+                + " estimate: rain that fell in the " + RainGaugesOverlay.hoursWords(hours) + " before "
+                + RainGaugesOverlay.momentName(backupEndMs) + ", in inches, lower 48 only.";
+        return window < MRMS_FUNCTIONS.length ? what
+                : what + " It is radar alone, not corrected by the rain gauges. Grey: no radar reading.";
+    }
+
+    /** The stretch added up and painted in its window's key, on the worker. */
+    private void getSum(final String url, final Http.BitmapCallback callback) {
+        final ExecutorService w = worker, fetch = tileFetch;
+        if (w == null || fetch == null)
+            return;
+        final String ua = egress.userAgent();
+        final int hash = url.indexOf('#');
+        final int win = Integer.parseInt(url.substring(SUM.length(), hash));
+        final String box = url.substring(hash);
+        final int mine = sums.incrementAndGet();
+        try {
+            w.execute(new Runnable() {
+                @Override
+                public void run() {
+                    Bitmap bitmap = null;
+                    String error = null;
+                    long end = 0;
+                    try {
+                        final long now = System.currentTimeMillis();
+                        end = newestHeld(WINDOW_HOURS[win], now, ua);
+                        bitmap = sum(win, end, now, box, fetch, ua, mine);
+                    } catch (IOException e) {
+                        error = Http.words(e);
+                    } catch (InterruptedException e) {
+                        return;
+                    } catch (RuntimeException e) {
+                        Log.e("AtmosphereRainTotals", "radar sum failed hard", e);
+                        error = "request failed";
+                    }
+                    final Bitmap b = bitmap;
+                    final String err = error;
+                    final long ended = end;
+                    mapView.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (err != null) {
+                                callback.onFailure(err);
+                                return;
+                            }
+                            backupEndMs = ended;
+                            callback.onSuccess(b);
+                        }
+                    });
+                }
+            });
+        } catch (java.util.concurrent.RejectedExecutionException stopped) {
+            // The plugin is stopping.
+        }
+    }
+
+    /** The newest hour the relay holds the stretch's first picture for. */
+    private long newestHeld(int hours, long now, String ua) throws IOException {
+        final long newest = IemRadar.newest(now);
+        for (int back = 0; ; back++) {
+            final long end = newest - back * 3_600_000L;
+            final List<long[]> parts = IemRadar.stretch(hours, end, now);
+            if (parts == null)
+                throw new IOException("the radar for these hours is not kept");
+            try {
+                relayFile(IemRadar.indexUrl((int) parts.get(0)[0], end), ua);
+                return end;
+            } catch (Http.StatusException e) {
+                if (e.status != 404 || back >= STEP_BACK)
+                    throw e;
+            }
+        }
+    }
+
+    private Bitmap sum(int win, long end, long now, String box, ExecutorService fetch, String ua, int mine)
+            throws IOException, InterruptedException {
+        final List<long[]> parts = IemRadar.stretch(WINDOW_HOURS[win], end, now);
+        if (parts == null)
+            throw new IOException("the radar for these hours is not kept");
+        double[] inches = null;
+        int w = 0, h = 0;
+        for (long[] part : parts) {
+            if (mine != sums.get())
+                throw new IOException("the map moved on");
+            final IemRadar.Spec spec = IemRadar.Spec.parse(IemRadar.indexUrl((int) part[0], part[1]) + box);
+            final int[] px = spec == null ? null : pixels(spec, fetch, ua, true);
+            if (px == null)
+                throw new IOException("the radar for these hours could not be read");
+            if (inches == null) {
+                w = spec.px;
+                h = spec.py;
+                inches = new double[w * h];
+            }
+            IemRadar.add(inches, px);
+        }
+        return Bitmap.createBitmap(paintSum(win, inches), w, h, Bitmap.Config.ARGB_8888);
+    }
+
+    /**
+     * Inches in a window's own key. Where the radar has no reading the RFC windows are
+     * grey, as the RFC draws what it lacks, and the radar windows clear, as NWS does.
+     */
+    static int[] paintSum(int win, double[] inches) {
+        final boolean radar = win < MRMS_FUNCTIONS.length;
+        final int[] out = new int[inches.length];
+        for (int i = 0; i < inches.length; i++) {
+            if (Double.isNaN(inches[i])) {
+                out[i] = radar ? 0 : RFC_GREY;
+                continue;
+            }
+            final Integer key = radar ? colorIn(LEGEND_MRMS, FROM_MRMS, inches[i])
+                    : colorIn(LEGEND_RFC, FROM_RFC, inches[i]);
+            out[i] = key == null ? 0 : key;
+        }
+        return out;
+    }
+
     /** How far back the 7-day fill ends: the newest hour the relay is sure to hold. */
     private static final long FILL_LAG_MS = 2 * 3_600_000L;
     /** Tiles fetched at once for a past picture; a picture of the map's box is up to a few dozen. */
-    private static final int TILE_FETCHERS = 4;
+    private static final int TILE_FETCHERS = 8;
+    /**
+     * The relay's files already had, by URL: an hour's picture never changes, and 30
+     * days is ten pictures of a few dozen tiles each, asked for again at every map move.
+     */
+    private static final int HELD_BYTES = 6 * 1024 * 1024;
+    private final android.util.LruCache<String, byte[]> held = new android.util.LruCache<String, byte[]>(HELD_BYTES) {
+        @Override
+        protected int sizeOf(String url, byte[] body) {
+            return url.length() * 2 + body.length;
+        }
+    };
+
+    private byte[] relayFile(String url, String ua) throws IOException {
+        byte[] body = held.get(url);
+        if (body == null) {
+            body = Http.fetchBytes(url, ua);
+            held.put(url, body);
+        }
+        return body;
+    }
+
     /**
      * Builds a past picture from the relay's tiles, one picture at a time, off main;
-     * and fetches its tiles four at a time. Made at start and shut down at stop, so a
+     * and fetches its tiles eight at a time. Made at start and shut down at stop, so a
      * reloaded plugin leaves no thread pinning the old generation.
      */
     private ExecutorService worker, tileFetch;
@@ -411,6 +579,7 @@ public final class RainTotalsOverlay extends ImageOverlay {
         if (worker != null) {
             worker.shutdownNow();
             worker = null;
+            held.evictAll();
         }
         if (tileFetch != null) {
             tileFetch.shutdownNow();
@@ -437,6 +606,10 @@ public final class RainTotalsOverlay extends ImageOverlay {
      */
     @Override
     protected void getPicture(final String url, final Http.BitmapCallback callback) {
+        if (url.startsWith(SUM)) {
+            getSum(url, callback);
+            return;
+        }
         final IemRadar.Spec spec = IemRadar.Spec.parse(url);
         if (spec == null) {
             super.getPicture(url, callback);
@@ -502,9 +675,20 @@ public final class RainTotalsOverlay extends ImageOverlay {
     }
 
     /** The picture of a spec, on the worker. */
-    private static Bitmap build(IemRadar.Spec spec, ExecutorService fetch, final String ua)
+    private Bitmap build(IemRadar.Spec spec, ExecutorService fetch, String ua)
             throws IOException, InterruptedException {
-        final IemRadar.Index index = IemRadar.Index.parse(new String(Http.fetchBytes(spec.indexUrl, ua), "UTF-8"));
+        final int[] px = pixels(spec, fetch, ua, false);
+        return px == null ? null : Bitmap.createBitmap(px, spec.px, spec.py, Bitmap.Config.ARGB_8888);
+    }
+
+    /**
+     * A spec's pixels in the mesonet's ramp, or null when its index is unreadable. With
+     * {@code whole}, a tile that could not be had fails the picture: in a sum it would
+     * take the place's rain from every other picture with it.
+     */
+    private int[] pixels(IemRadar.Spec spec, ExecutorService fetch, final String ua, boolean whole)
+            throws IOException, InterruptedException {
+        final IemRadar.Index index = IemRadar.Index.parse(new String(relayFile(spec.indexUrl, ua), "UTF-8"));
         if (index == null)
             return null;
         final IemRadar.Plan plan = IemRadar.plan(spec.west, spec.south, spec.east, spec.north, spec.px, spec.py);
@@ -523,7 +707,7 @@ public final class RainTotalsOverlay extends ImageOverlay {
                 fetches.add(fetch.submit(new Callable<byte[]>() {
                     @Override
                     public byte[] call() throws IOException {
-                        return Http.fetchBytes(u, ua);
+                        return relayFile(u, ua);
                     }
                 }));
             }
@@ -554,9 +738,11 @@ public final class RainTotalsOverlay extends ImageOverlay {
                 b.recycle();
                 IemRadar.paint(plan, t, px, 0, out);
             }
+            if (missing > 0 && whole)
+                throw new IOException(missing + " of " + rain.size() + " radar squares did not come");
             if (missing > 0)
                 Log.w("AtmosphereRainTotals", missing + " of " + rain.size() + " radar tiles missing, drawn as no data");
-            return Bitmap.createBitmap(out, spec.px, spec.py, Bitmap.Config.ARGB_8888);
+            return out;
         } finally {
             for (Future<byte[]> f : fetches)
                 f.cancel(true);

@@ -43,4 +43,14 @@ public class RainFillTest {
         final int g = RainTotalsOverlay.RFC_GREY;
         assertEquals(2, RainTotalsOverlay.greyCount(new int[] { g, 0xFF7D7D7E, g, 0 }));
     }
+
+    @Test
+    public void theRelaysSumIsPaintedInTheWindowsOwnKey() {
+        final double[] in = { 2.95, 0.004, Double.NaN };
+        // Last 24 h is the radar key: "2.5 to 3 in"; no reading is clear.
+        org.junit.Assert.assertArrayEquals(new int[] { 0xFFF0D200, 0, 0 }, RainTotalsOverlay.paintSum(2, in));
+        // Last 30 days is the RFC key: "2 to 3 in"; no reading is grey, never dry.
+        org.junit.Assert.assertArrayEquals(new int[] { 0xFFFAFA00, 0, RainTotalsOverlay.RFC_GREY },
+                RainTotalsOverlay.paintSum(5, in));
+    }
 }
