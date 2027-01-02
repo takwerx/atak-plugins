@@ -219,6 +219,7 @@ public final class StationOverlay {
     private boolean utilityOn, utilityInFlight;
     /** Whether the last rebuild was zoomed in far enough to write the utility stations. */
     private volatile boolean utilityWasShown;
+    private volatile boolean stationsWasShown;
     private double utilityGate;
     private final StationFavorites favorites;
     /** The fire weather zones around the origin, and where they were asked for. */
@@ -295,7 +296,7 @@ public final class StationOverlay {
     }
 
     /** How wide the map may be, in miles, and still draw the stations. 0 is always. */
-    /** Coarsest meters per pixel at which the stations still draw. */
+    /** Coarsest {@link #resolution} at which the stations still draw. */
     public double stationGate() {
         return stationGate;
     }
@@ -313,11 +314,11 @@ public final class StationOverlay {
      * and that view is the threshold. Cam Depot's control, and the reason for it.
      */
     public void setStationGateToThisView() {
-        setStationGate(mapView.getMapResolution());
+        setStationGate(resolution());
     }
 
     public void setLabelGateToThisView() {
-        setLabelGate(mapView.getMapResolution());
+        setLabelGate(resolution());
     }
 
     public void setStationGate(double metersPerPixel) {
@@ -325,7 +326,7 @@ public final class StationOverlay {
             return;
         stationGate = metersPerPixel;
         remember(PREF_GATE_STATIONS, metersPerPixel);
-        redraw();                   // the gate lives on the feature set: rewrite it
+        redraw();                   // past the gate nothing is written
     }
 
     public void setLabelGate(double metersPerPixel) {
@@ -382,12 +383,12 @@ public final class StationOverlay {
 
     /** Whether something gated at this resolution is on screen at the moment. */
     public boolean drawingNow(double gate) {
-        return gate >= mapView.getMapResolution();
+        return ScaleBar.within(resolution(), gate);
     }
 
-    /** The map's current resolution, for describing a gate in the operator's terms. */
+    /** The scale bar's current resolution: what a gate is saved and compared as. */
     public double resolution() {
-        return mapView.getMapResolution();
+        return ScaleBar.resolution(mapView);
     }
 
     /** Which stations are drawn: all of them, the ones worth watching, or Red Flag. */
@@ -702,8 +703,7 @@ public final class StationOverlay {
      * the zoom decides which.
      */
     private boolean applyLabelBand() {
-        final boolean wanted = labels
-                && mapView.getMapResolution() <= labelGate;
+        final boolean wanted = labels && drawingNow(labelGate);
         if (wanted == labelsWanted)
             return false;
         labelsWanted = wanted;
@@ -727,9 +727,10 @@ public final class StationOverlay {
             // 1,436 ms, 1,351 then 1,135 (XCover, 2026-09-26).
             if (labelsWanted && !crossed && (labeledSetChanged() || turned()))
                 redraw();
-            // Only the utility stations in view at their zoom are written, so a zoom
-            // across their gate needs them written, or taken away.
-            else if (!crossed && utilityOn && utilityShownNow() != utilityWasShown)
+            // Nothing is written past a gate, so a zoom across one needs the stations
+            // written, or taken away.
+            else if (!crossed && (drawingNow(stationGate) != stationsWasShown
+                    || (utilityOn && utilityShownNow() != utilityWasShown)))
                 redraw();
             // Even when nothing is refetched, anything ordered by distance from the
             // map is now in the wrong order.
@@ -773,6 +774,7 @@ public final class StationOverlay {
                     // GL thread. Nothing is touched here but the callback queue.
                     mapView.removeCallbacks(bandSettled);
                     mapView.postDelayed(bandSettled, SETTLE_MS);
+                    mapView.postDelayed(bandSettled, ScaleBar.TERRAIN_SETTLE_MS);
                 }
             };
 
@@ -796,7 +798,7 @@ public final class StationOverlay {
     public void start() {
         started = true;
         features.attach();
-        labelsWanted = labels && mapView.getMapResolution() <= labelGate;
+        labelsWanted = labels && drawingNow(labelGate);
         mapView.addOnMapMovedListener(moved);
         final SharedPreferences p = MapCompat.prefs();
         if (p != null && p.getBoolean(PREF_ON, false) && egress.isLayerEnabled(LAYER_ID))
@@ -1081,16 +1083,14 @@ public final class StationOverlay {
                         labeled.add(s.wxId);
             lastLabeled = labeled;
         }
-        // A feature set's coarsest resolution has to be a real number: MAX_VALUE has
-        // no level of detail to become, and the hit test then never reaches the layer.
-        final double gate = isAlways(stationGate) ? 100_000d : stationGate;
         final List<AtmosphereFeatures.Drawn> drawn = new ArrayList<>();
         int critical = 0;
         int stations = 0;
         int utility = 0;
         int utilityCritical = 0;
         // Never coarser than the stations' own gate: zoomed out past it, nothing draws.
-        final double utilityAt = Math.min(gate, isAlways(utilityGate) ? ALWAYS : utilityGate);
+        final double utilityAt = Math.min(isAlways(stationGate) ? ALWAYS : stationGate,
+                isAlways(utilityGate) ? ALWAYS : utilityGate);
         final boolean utilityShown = drawingNow(utilityAt);
         utilityWasShown = utilityShown;
         for (Raws.Station s : held) {
@@ -1138,13 +1138,16 @@ public final class StationOverlay {
             // criteria on their own and ATAK's own switches work on one at a time;
             // the utility stations are one set of their own.
             if (add(drawn, s, fromUtility ? UTILITY_SET : StationIcons.stateLabel(color), a,
-                    color, system, labelThis, rotation, fromUtility ? utilityAt : gate,
-                    FINEST) && !fromUtility)
+                    color, system, labelThis, rotation, ALWAYS, FINEST) && !fromUtility)
                 stations++;
         }
         if (mine != generation || !on)
             return;
-        features.rewrite(drawn);
+        // ATAK rounds a set's limit to a whole zoom level and goes by the map zoom, not
+        // the bar, so past the limit nothing is written (ops #3176).
+        final boolean stationsShown = drawingNow(stationGate);
+        stationsWasShown = stationsShown;
+        features.rewrite(stationsShown ? drawn : new ArrayList<AtmosphereFeatures.Drawn>());
         final int n = stations;
         final int total = held.size();
         final int red = critical;

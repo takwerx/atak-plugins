@@ -1,6 +1,7 @@
 package com.atakmap.android.test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
@@ -129,9 +130,35 @@ public class ScaleBarTest {
     /** Rounding on: a 13.7 km bar is drawn wider and reads 25 km; the limit must say 25 (ops #3011). */
     @Test
     public void withRoundingOnTheWidthIsTheOneAtakDrew() {
-        final double res = 13700.0 / 420;
-        assertEquals(25000, res * ScaleBar.barWidth(true, 25000, res, 420, 0), 0.001);
-        assertEquals(420, ScaleBar.barWidth(false, 25000, res, 420, 766), 0);
+        assertEquals(766, ScaleBar.barWidth(true, 25000, 766, 420, 0), 0);
+        assertEquals(420, ScaleBar.barWidth(false, 25000, 766, 420, 766), 0);
+    }
+
+    /** In hills the map zoom is not the ground under the bar: never work the width out from it. */
+    @Test
+    public void withRoundingOnInHillsTheWidthIsNotWorkedOutFromTheZoom() {
+        assertEquals(520, ScaleBar.barWidth(true, 25000, 520, 420, 0), 0);
+    }
+
+    /** ATAK draws a set past its own limit, so the plugin must write nothing there (ops #3176). */
+    @Test
+    public void pastTheLimitIsNotWithinIt() {
+        assertFalse(ScaleBar.within(300, 200));
+        assertFalse(ScaleBar.within(205, 200));
+        assertTrue(ScaleBar.within(200, 200));
+        assertTrue(ScaleBar.within(100, 200));
+    }
+
+    /** The limit is saved as a float: the zoom just picked must still be within it. */
+    @Test
+    public void theZoomJustPickedIsWithinItsOwnLimit() {
+        assertTrue(ScaleBar.within(305.7481131, (float) 305.7481131));
+    }
+
+    @Test
+    public void alwaysIsWithinAtAnyZoom() {
+        assertTrue(ScaleBar.within(100_000, Float.MAX_VALUE));
+        assertTrue(ScaleBar.within(100_000, Double.MAX_VALUE));
     }
 
     /** Globe view has no reading: keep the last drawn width, so the limit text does not change. */

@@ -92,7 +92,7 @@ public final class SnotelOverlay {
         public void run() {
             if (!on)
                 return;
-            final boolean wanted = mapView.getMapResolution() <= gsdForBig(LABEL_BIG_MILES);
+            final boolean wanted = pillsWanted();
             final boolean crossed = wanted != labelsWanted;
             labelsWanted = wanted;
             if (!ensureRegion(false) && (crossed || (labelsWanted && labeledSetChanged())))
@@ -105,6 +105,7 @@ public final class SnotelOverlay {
         public void onMapMoved(AtakMapView v, boolean animate) {
             mapView.removeCallbacks(settled);
             mapView.postDelayed(settled, SETTLE_MS);
+            mapView.postDelayed(settled, ScaleBar.TERRAIN_SETTLE_MS);
         }
     };
 
@@ -167,7 +168,7 @@ public final class SnotelOverlay {
         generation++;
         pendingKey = null;
         if (value) {
-            labelsWanted = mapView.getMapResolution() <= gsdForBig(LABEL_BIG_MILES);
+            labelsWanted = pillsWanted();
             mapView.addOnMapMovedListener(moved);
             if (national.isEmpty())
                 fetchStations();
@@ -191,6 +192,10 @@ public final class SnotelOverlay {
 
     private double gsdForBig(double big) {
         return ScaleBar.bigToMeters(big) / ScaleBar.barPixels(mapView);
+    }
+
+    private boolean pillsWanted() {
+        return ScaleBar.within(ScaleBar.resolution(mapView), gsdForBig(LABEL_BIG_MILES));
     }
 
     /** The national list, once a session; 408 KB on the large-request thread. */

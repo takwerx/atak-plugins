@@ -207,16 +207,16 @@ public final class GaugeOverlay {
     }
 
     public boolean drawingNow(double gate) {
-        return gate >= mapView.getMapResolution();
+        return ScaleBar.within(resolution(), gate);
     }
 
     public double resolution() {
-        return mapView.getMapResolution();
+        return ScaleBar.resolution(mapView);
     }
 
     /** Put the pills on or take them off, if the zoom has crossed the line. */
     private boolean applyLabelBand() {
-        final boolean wanted = labels && mapView.getMapResolution() <= labelGate;
+        final boolean wanted = labels && drawingNow(labelGate);
         if (wanted == labelsWanted)
             return false;
         labelsWanted = wanted;
@@ -286,7 +286,7 @@ public final class GaugeOverlay {
     public void start() {
         started = true;
         features.attach();
-        labelsWanted = labels && mapView.getMapResolution() <= labelGate;
+        labelsWanted = labels && drawingNow(labelGate);
         mapView.addOnMapMovedListener(moved);
         final SharedPreferences p = MapCompat.prefs();
         if (p != null && p.getBoolean(PREF_ON, false) && egress.isLayerEnabled(LAYER_ID))
@@ -457,8 +457,9 @@ public final class GaugeOverlay {
                         labeled.add(b.lid);
             lastLabeled = labeled;
         }
-        // A feature set's coarsest resolution has to be a real number.
-        final double maxGsd = isAlways(gate) ? 100_000d : gate;
+        // ATAK rounds a set's limit to a whole zoom level and goes by the map zoom, not
+        // the bar. So it always draws, and past the limit nothing is written (ops #3176).
+        final double maxGsd = 100_000d;
         final List<AtmosphereFeatures.Drawn> drawn = new ArrayList<>();
         int flooding = 0;
         for (Nwps.Gauge g : held) {
@@ -496,7 +497,9 @@ public final class GaugeOverlay {
         }
         if (mine != generation || !on)
             return;
-        features.rewrite(drawn);
+        final boolean shown = drawingNow(gate);
+        wasShown = shown;
+        features.rewrite(shown ? drawn : new ArrayList<AtmosphereFeatures.Drawn>());
         final int n = drawn.size();
         final int total = held.size();
         final int high = flooding;
@@ -697,6 +700,8 @@ public final class GaugeOverlay {
                 && g.longitude >= view[1] && g.longitude <= view[3];
     }
 
+    private volatile boolean wasShown;
+
     private final Runnable settled = new Runnable() {
         @Override
         public void run() {
@@ -705,7 +710,8 @@ public final class GaugeOverlay {
             final boolean crossed = applyLabelBand();
             followMapCenter();
             // Which gauges are on screen decides which carry a label; once.
-            if (labelsWanted && !crossed && labeledSetChanged())
+            if (!crossed && (drawingNow(gate) != wasShown
+                    || (labelsWanted && labeledSetChanged())))
                 redraw();
             final Listener l = listener;
             if (l != null)
@@ -720,6 +726,7 @@ public final class GaugeOverlay {
                     // GL thread. Nothing is touched here but the callback queue.
                     mapView.removeCallbacks(settled);
                     mapView.postDelayed(settled, SETTLE_MS);
+                    mapView.postDelayed(settled, ScaleBar.TERRAIN_SETTLE_MS);
                 }
             };
 

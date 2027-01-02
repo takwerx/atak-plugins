@@ -135,7 +135,7 @@ public final class ScaleBar {
         if (w != null) {
             try {
                 final boolean rounded = w.isVisible() && w.isRounded();
-                final double px = barWidth(rounded, w.getScale(), mv.getMapResolution(),
+                final double px = barWidth(rounded, w.getScale(), w.getWidth(),
                         w.getMinWidth(), lastRoundedWidth);
                 if (rounded)
                     lastRoundedWidth = px;
@@ -147,12 +147,53 @@ public final class ScaleBar {
         return FALLBACK_BAR_PIXELS;
     }
 
-    /** The width ATAK drew for a rounded bar, or the fixed width of a bar that is not. */
-    public static double barWidth(boolean rounded, double scale, double resolution,
+    /**
+     * The width ATAK drew for a rounded bar, or the fixed width of a bar that is not.
+     * Not {@code scale / map resolution}: the zoom does not know the terrain (ops #3028).
+     */
+    public static double barWidth(boolean rounded, double scale, double drawn,
             double minWidth, double lastRounded) {
-        if (rounded && usable(scale) && usable(resolution))
-            return scale / resolution;
+        if (rounded && usable(scale) && usable(drawn))
+            return drawn;
         return rounded && usable(lastRounded) ? lastRounded : fixedWidth(minWidth);
+    }
+
+    /** Terrain is measured again as it loads, so a saved reading gets this much room. */
+    private static final double LIMIT_SLACK = 1.02;
+
+    /** Ground meters per bar pixel, as the bar reads: the unit of a zoom limit (ops #3028). */
+    public static double resolution(MapView mv) {
+        final double px = barPixels(mv);
+        return meters(mv, px) / px;
+    }
+
+    public static boolean within(double resolution, double limit) {
+        return resolution <= limit * LIMIT_SLACK;
+    }
+
+    private static double meters(MapView mv, double px) {
+        final ScaleWidget w = widget(mv);
+        boolean shown = false;
+        double scale = 0;
+        if (w != null) {
+            try {
+                shown = w.isVisible();
+                scale = w.getScale();
+            } catch (LinkageError | RuntimeException e) {
+                Log.w(TAG, "no scale bar distance; measuring the ground", e);
+                shown = false;
+            }
+        }
+        return barMeters(shown, scale, shown ? 0 : groundMeters(mv, px),
+                mv == null ? 0 : mv.getMapResolution(), px);
+    }
+
+    /** The bar's own distance while ATAK draws it, else the ground under where it would be. */
+    public static double barMeters(boolean shown, double widgetScale, double groundMeters,
+            double mapResolution, double barPixels) {
+        if (shown && usable(widgetScale))
+            return widgetScale;
+        return barOffMeters(groundMeters, mapResolution, barPixels);
     }
 
     /** The widget's width, or the fallback when it is not a usable number. */

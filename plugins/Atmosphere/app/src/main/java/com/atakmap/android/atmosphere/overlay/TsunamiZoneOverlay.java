@@ -69,7 +69,6 @@ public final class TsunamiZoneOverlay {
     private static final String PREF_GATE = "weather.layer.tsunami.gate";
     /** Default gate: 50 of the big unit on the scale bar, a region of coast. */
     private static final double DEFAULT_BIG = 50d;
-    private static final double GATE_SLACK = 1.01;
     /**
      * At most this many half-degree squares in view, about 10 degrees across. The
      * count includes empty ocean; only the squares the manifest lists (145 for the
@@ -154,6 +153,7 @@ public final class TsunamiZoneOverlay {
             // GL thread: post and coalesce, touch nothing here.
             mapView.removeCallbacks(moveSettled);
             mapView.postDelayed(moveSettled, MOVE_SETTLE_MS);
+            mapView.postDelayed(moveSettled, ScaleBar.TERRAIN_SETTLE_MS);
         }
     };
 
@@ -295,7 +295,7 @@ public final class TsunamiZoneOverlay {
 
     /** Whether the view holds more tiles than the layer draws, when the gate lets it. */
     public boolean tooWide() {
-        if (mapView.getMapResolution() > gate() * GATE_SLACK)
+        if (!ScaleBar.within(ScaleBar.resolution(mapView), gate()))
             return false;
         final GeoBounds b = mapView.getBounds();
         return b != null && tiles(b) == null;
@@ -335,8 +335,7 @@ public final class TsunamiZoneOverlay {
             return;
         final List<String> states = TsunamiZones.statesIn(b.getWest(), b.getSouth(),
                 b.getEast(), b.getNorth());
-        final double res = mapView.getMapResolution();
-        final boolean gated = res > gate() * GATE_SLACK;
+        final boolean gated = !ScaleBar.within(ScaleBar.resolution(mapView), gate());
         final List<String> want = gated || states.isEmpty() ? null : tiles(b);
         if (states.isEmpty()) {
             show(false);

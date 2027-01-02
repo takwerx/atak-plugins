@@ -269,8 +269,11 @@ public class ZoneLayer {
     /** Where the radius is measured from; null when the radius is off. */
     private GeoPoint filterFrom;
     private double filterRadius;
-    /** The feature set's own resolution gate: zones draw at or below this many m/px. */
+    /** The saved zoom limit. The plugin compares it with the bar; the store gets it only at detach, for an older build. */
     private double zoomGate = Double.MAX_VALUE;
+    private volatile boolean inZoom = true;
+    /** Finer than any zoom the map has, so ATAK draws nothing from a set with this limit. */
+    private static final double HIDDEN_GSD = 0.001;
     /** Zones in the store after the radius filter; {@link #count} is the same number. */
     public volatile int shown;
     /** Zones the radius left out last rewrite. */
@@ -285,10 +288,46 @@ public class ZoneLayer {
         }
     }
 
+    /** Any thread. True when the limit was crossed: {@link #applyZoomToStore} must follow. */
+    public boolean setInZoom(boolean in) {
+        final boolean crossed = inZoom != in;
+        inZoom = in;
+        return crossed;
+    }
+
     /**
-     * Applies the radius and the zoom gate. The gate is a property of the feature set
-     * and changes in place; a changed radius rewrites the store from the memory copy,
-     * no network. Worker thread.
+     * Shows or hides the zones with ATAK's own limit. Hiding the layer or the sets
+     * instead left the zone names on the map. Worker thread.
+     */
+    public void applyZoomToStore() {
+        synchronized (lock) {
+            if (store == null)
+                return;
+            boolean bulk = false;
+            try {
+                store.acquireModifyLock(true);
+                bulk = true;
+                applyGateLocked(zoomLimit());
+                // A new limit alone does not make ATAK draw again until the map moves.
+                for (Long id : existingSets())
+                    store.setFeatureSetVisible(id, true);
+                Log.d(TAG, source.id + ": zones " + (inZoom ? "inside" : "past") + " the zoom limit");
+            } catch (Exception e) {
+                Log.w(TAG, "zoom limit not applied", e);
+            } finally {
+                if (bulk)
+                    store.releaseModifyLock();
+            }
+        }
+    }
+
+    private double zoomLimit() {
+        return inZoom ? Double.MAX_VALUE : HIDDEN_GSD;
+    }
+
+    /**
+     * Applies the radius and records the zoom limit. A changed radius rewrites the
+     * store from the memory copy, no network. Worker thread.
      */
     public void applyVisibility(GeoPoint from, double radiusMeters, double maxResolution) {
         synchronized (lock) {
@@ -296,12 +335,9 @@ public class ZoneLayer {
                 return;
             final GeoPoint newFrom = radiusMeters > 0 ? from : null;
             final boolean radiusChanged = radiusMeters != filterRadius || !samePoint(newFrom, filterFrom);
-            final boolean gateChanged = maxResolution != zoomGate;
             filterFrom = newFrom;
             filterRadius = radiusMeters;
             zoomGate = maxResolution;
-            if (gateChanged)
-                applyGateLocked();
             if (radiusChanged && layerOn && !cache.isEmpty())
                 rewriteStore();
         }
@@ -315,10 +351,10 @@ public class ZoneLayer {
     }
 
     /** Lock held. */
-    private void applyGateLocked() {
+    private void applyGateLocked(double gate) {
         for (Long id : existingSets()) {
             try {
-                store.updateFeatureSet(id, zoomGate, 0d);
+                store.updateFeatureSet(id, gate, 0d);
             } catch (Exception e) {
                 Log.w(TAG, "zoom gate on set " + id, e);
             }
@@ -409,6 +445,9 @@ public class ZoneLayer {
         // store only ever holds what is shown: drop what should not be before the map sees it.
         dedupeSets();
         pruneHidden();
+        // ATAK's own limit goes by the map zoom, which does not know the terrain, and is
+        // rounded to a whole zoom level (ops #3028, #3176). So it is only on or off here.
+        applyGateLocked(zoomLimit());
         mapView.getMapOverlayManager().addFilesOverlay(overlay);
         mapView.addLayer(MapView.RenderStack.VECTOR_OVERLAYS, layer);
         // The store holds zones and their label points; the pane counts zones. After a
@@ -481,8 +520,11 @@ public class ZoneLayer {
                     mapView.removeLayer(MapView.RenderStack.VECTOR_OVERLAYS, layer);
                 if (overlay != null)
                     mapView.getMapOverlayManager().removeOverlay(overlay);
-                if (store != null)
+                if (store != null) {
+                    // An older build reads this limit as the saved one.
+                    applyGateLocked(zoomGate);
                     store.dispose();
+                }
             } catch (Exception e) {
                 Log.w(TAG, "detach " + source.id, e);
             }
@@ -601,7 +643,7 @@ public class ZoneLayer {
                     listed.add(zi);
                     Long fsid = sets.get(pf.setName);
                     if (fsid == null) {
-                        fsid = newSet(pf.setName, Math.min(pf.minGsd, zoomGate));
+                        fsid = newSet(pf.setName, Math.min(pf.minGsd, zoomLimit()));
                         sets.put(pf.setName, fsid);
                     }
                     zi.featureId = store.insertFeature(new Feature(fsid, pf.name, pf.geometry, pf.style, pf.attrs,
