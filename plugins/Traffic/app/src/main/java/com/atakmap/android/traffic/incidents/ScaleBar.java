@@ -7,6 +7,7 @@ import com.atakmap.android.widgets.ScaleWidget;
 import com.atakmap.coremap.conversions.Span;
 import com.atakmap.coremap.conversions.SpanUtilities;
 import com.atakmap.coremap.log.Log;
+import com.atakmap.coremap.maps.coords.GeoPoint;
 
 /**
  * Reads the same number as ATAK's scale bar in the lower left.
@@ -27,8 +28,12 @@ public final class ScaleBar {
 
     private static final String TAG = "Traffic511";
 
-    /** Roughly the bar's own width; only used by the fallback. */
+    /** Roughly the bar's own width; used when the widget does not give one. */
     private static final double FALLBACK_BAR_PIXELS = 200;
+
+    /** Where ATAK draws the bar's line: fixed pixels from the left and the bottom. */
+    private static final float BAR_X = 24f;
+    private static final float BAR_ABOVE_BOTTOM = 18.5f;
 
     private static ScaleWidget cached;
     private static boolean lookupFailed;
@@ -76,41 +81,110 @@ public final class ScaleBar {
         final ScaleWidget w = widget(mv);
         if (w != null) {
             try {
-                final String t = w.getText();
-                if (t != null && !t.trim().isEmpty())
-                    return t.trim();
+                // Bar turned off in ATAK's settings: ATAK stops updating the widget, so its
+                // text is the last one it drew. Measure the ground under the bar instead.
+                if (w.isVisible()) {
+                    final String t = w.getText();
+                    if (t != null && !t.trim().isEmpty())
+                        return t.trim();
+                }
             } catch (RuntimeException e) {
                 // fall through to arithmetic
             }
         }
-        return approximate(mv == null ? 0 : mv.getMapResolution());
+        return approximate(mv);
     }
 
     /** The distance the bar spans, in meters — what a threshold is compared against. */
     public static double meters(MapView mv) {
         final ScaleWidget w = widget(mv);
+        boolean shown = false;
+        double scale = 0;
         if (w != null) {
             try {
-                final double s = w.getScale();
-                if (s > 0)
-                    return s;
+                shown = w.isVisible();
+                scale = w.getScale();
             } catch (RuntimeException e) {
-                // fall through
+                // fall through to arithmetic
             }
         }
-        return (mv == null ? 1 : mv.getMapResolution()) * FALLBACK_BAR_PIXELS;
+        final double px = barPixels(mv);
+        return barMeters(shown, scale, shown ? 0 : groundMeters(mv, px),
+                mv == null ? 1 : mv.getMapResolution(), px);
+    }
+
+    /**
+     * The widget's distance while ATAK shows the bar. With the bar turned off ATAK stops
+     * updating the widget, so its value is an old one (ops #3009).
+     */
+    public static double barMeters(boolean shown, double widgetScale, double groundMeters,
+            double resolution, double barPixels) {
+        if (shown && usable(widgetScale))
+            return widgetScale;
+        return barOffMeters(groundMeters, resolution, barPixels);
+    }
+
+    /** What the bar would read when ATAK is not drawing one, in the bar's units. */
+    public static String barOffText(double groundMeters, double resolution, double barPixels) {
+        return describe(barOffMeters(groundMeters, resolution, barPixels));
+    }
+
+    /**
+     * The ground under the bar, as ATAK measures it. The zoom alone does not know the
+     * terrain height and was 13 % high at close zoom in hills (ops #3010).
+     */
+    public static double barOffMeters(double groundMeters, double resolution, double barPixels) {
+        return usable(groundMeters) ? groundMeters : resolution * barPixels;
+    }
+
+    private static boolean usable(double meters) {
+        return meters > 0 && !Double.isInfinite(meters);
+    }
+
+    /** Distance between the two ends of the bar on the terrain, or 0 if either misses. */
+    private static double groundMeters(MapView mv, double barPixels) {
+        if (mv == null)
+            return 0;
+        try {
+            final float y = mv.getHeight() - BAR_ABOVE_BOTTOM;
+            final GeoPoint a = mv.inverseWithElevation(BAR_X, y).get();
+            final GeoPoint b = mv.inverseWithElevation(BAR_X + (float) barPixels, y).get();
+            return a.isValid() && b.isValid() ? a.distanceTo(b) : 0;
+        } catch (LinkageError | RuntimeException e) {
+            Log.w(TAG, "no ground distance under the bar; using the zoom", e);
+            return 0;
+        }
+    }
+
+    /** Screen pixels the scale bar spans. ATAK draws it at a fixed width. */
+    public static double barPixels(MapView mv) {
+        final ScaleWidget w = widget(mv);
+        if (w != null) {
+            try {
+                return fixedWidth(w.getMinWidth());
+            } catch (LinkageError | RuntimeException e) {
+                Log.w(TAG, "no scale bar width; using the fallback", e);
+            }
+        }
+        return FALLBACK_BAR_PIXELS;
+    }
+
+    /** The widget's width, or the fallback when it is not a usable number. */
+    public static double fixedWidth(double width) {
+        return width > 0 ? width : FALLBACK_BAR_PIXELS;
     }
 
     /** Format a bar-width distance the way ATAK would, in the operator's units. */
     public static String describe(double barMeters) {
         try {
             return SpanUtilities.formatType(Units.type(), barMeters, Span.METER);
-        } catch (RuntimeException e) {
+        } catch (LinkageError | RuntimeException e) {
             return Math.round(barMeters) + " m";
         }
     }
 
-    private static String approximate(double metersPerPixel) {
-        return describe(metersPerPixel * FALLBACK_BAR_PIXELS);
+    private static String approximate(MapView mv) {
+        final double px = barPixels(mv);
+        return barOffText(groundMeters(mv, px), mv == null ? 0 : mv.getMapResolution(), px);
     }
 }
