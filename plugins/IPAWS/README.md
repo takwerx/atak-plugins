@@ -1,11 +1,11 @@
 ATAK Plugin - IPAWS Alerts
 
-**Download IPAWS Alerts 0.8** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download IPAWS Alerts 0.9** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
 - **ATAK-CIV 5.6:** https://github.com/takwerx/ipaws-alerts/releases/download/v0.7/ATAK-Plugin-IPAWS-0.7--5.6.0-civ-release.apk
-- **ATAK-CIV 5.7:** https://github.com/takwerx/ipaws-alerts/releases/download/v0.8/ATAK-Plugin-IPAWS-0.8--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/ipaws-alerts/releases/download/v0.8/ATAK-Plugin-IPAWS-0.8--5.8.0-civ-release.apk
-- **ATAK-CIV 5.9:** https://github.com/takwerx/ipaws-alerts/releases/download/v0.8/ATAK-Plugin-IPAWS-0.8--5.9.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/ipaws-alerts/releases/download/v0.9/ATAK-Plugin-IPAWS-0.9--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/ipaws-alerts/releases/download/v0.9/ATAK-Plugin-IPAWS-0.9--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/ipaws-alerts/releases/download/v0.9/ATAK-Plugin-IPAWS-0.9--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/ipaws-alerts/releases
 
@@ -54,6 +54,11 @@ originators and requires a signed agreement with FEMA.
 
 _________________________________________________________________
 STATUS
+
+Version 0.9, for ATAK-CIV 5.7, 5.8 and 5.9: with ATAK's scale bar turned off,
+distance readings now measure the ground under the bar, so they match the bar.
+The zoom limit and "Use this zoom" use this reading. If you used "Use this
+zoom" with the bar off, use it again.
 
 Version 0.8: a **When** setting to look at the alerts that apply at a later date
 and time. It shows only alerts NWS has already issued, and says so on screen.
