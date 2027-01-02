@@ -81,7 +81,8 @@ STATUS
 Version 0.10, for ATAK-CIV 5.7, 5.8 and 5.9: with ATAK's scale bar turned off,
 distance readings now measure the ground under the bar, so they match the bar.
 The zoom limits use this reading. "Go to" now stops at a zoom where the
-restriction's name shows.
+restriction's name shows. Names and limits now follow your saved limits right
+after ATAK starts.
 
 Version 0.9: rebuilt for ATAK-CIV 5.9, next to the 5.6, 5.7 and 5.8 builds.
 The same plugin as 0.8; nothing else changed.
