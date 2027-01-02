@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # test-version-code-override: every plugin's PLUGIN_VERSION_CODE must (1) derive exactly the
 # documented code when no property is given, (2) take -PversionCodeOverride=<int> when given,
-# and (3) refuse a value that is not a whole number, rather than build with a wrong code
+# and (3) refuse a value that is not a whole number from 1 to 2100000000 (so not abc, empty,
+# 1.5, -5, 0 or 2100000001), rather than build with a wrong code
 # (ops #3149, takwerx/atak-plugins#52). Needs no ATAK SDK and no network: it takes the
 # `buildscript { ... }` block that holds PLUGIN_VERSION_CODE out of each app/build.gradle and
 # evaluates that block, and only that block, in an empty Gradle project.
@@ -57,14 +58,16 @@ for p in "${PLUGINS[@]}"; do
   want="$(expected_code "$G")"
   got="$(probe "$D")"
   over="$(probe "$D" -PversionCodeOverride=1798400000)"
+  lo="$(probe "$D" -PversionCodeOverride=1)"; hi="$(probe "$D" -PversionCodeOverride=2100000000)"
   bad=""
-  for v in abc "" 1.5 2200000000; do
+  for v in abc "" 1.5 2200000000 -5 0 2100000001; do
     [ -z "$(probe "$D" "-PversionCodeOverride=$v")" ] || bad="$bad '$v'"
   done
 
   msg=""
   [ "$got" = "$want" ]        || msg="$msg default code is '$got', wanted $want;"
   [ "$over" = "1798400000" ]  || msg="$msg override gave '$over', wanted 1798400000;"
+  [ "$lo" = "1" ] && [ "$hi" = "2100000000" ] || msg="$msg the ends of the range gave '$lo' and '$hi', wanted 1 and 2100000000;"
   [ -z "$bad" ]               || msg="$msg a bad override still built:$bad;"
   if [ -z "$msg" ]; then echo "ok   $p (default $want, override 1798400000, bad values refused)"; else echo "FAIL $p:$msg"; fail=1; fi
 done
