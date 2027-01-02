@@ -1,10 +1,10 @@
 ATAK Plugin — Atmosphere
 
-**Download Atmosphere 0.30** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
+**Download Atmosphere 1.0** (pick the one matching your ATAK-CIV version, sideload, then load it in ATAK's Plugins manager):
 
-- **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v0.30/ATAK-Plugin-Atmosphere-0.30--5.7.0-civ-release.apk
-- **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v0.30/ATAK-Plugin-Atmosphere-0.30--5.8.0-civ-release.apk
-- **ATAK-CIV 5.9:** https://github.com/takwerx/atmosphere/releases/download/v0.30/ATAK-Plugin-Atmosphere-0.30--5.9.0-civ-release.apk
+- **ATAK-CIV 5.7:** https://github.com/takwerx/atmosphere/releases/download/v1.0/ATAK-Plugin-Atmosphere-1.0--5.7.0-civ-release.apk
+- **ATAK-CIV 5.8:** https://github.com/takwerx/atmosphere/releases/download/v1.0/ATAK-Plugin-Atmosphere-1.0--5.8.0-civ-release.apk
+- **ATAK-CIV 5.9:** https://github.com/takwerx/atmosphere/releases/download/v1.0/ATAK-Plugin-Atmosphere-1.0--5.9.0-civ-release.apk
 
 All releases: https://github.com/takwerx/atmosphere/releases
 
@@ -116,7 +116,13 @@ Capabilities:
 _________________________________________________________________
 STATUS
 
-Version 0.30, for ATAK-CIV 5.7, 5.8 and 5.9: with ATAK's scale bar turned off,
+Version 1.0, for ATAK-CIV 5.7, 5.8 and 5.9: when the NWS rain server does not
+answer, Rain Totals for the last hour to 30 days come from takwerx's saved copy
+of the NWS radar. When the USGS debris-flow server does not answer, Debris Flow
+uses the USGS's own copy, which can miss the newest fires. The status line says
+which one is shown, and Debris Flow asks for permission again. Rain Totals and
+Snow Depth try again every 30 seconds after a failure.
+With ATAK's scale bar turned off,
 distance readings now measure the ground under the bar, so they match the bar.
 Zoomed out to the whole globe, the zoom line says "hidden" one time, not two.
 The "drawn at" distance no longer moves when you zoom, unless ATAK's

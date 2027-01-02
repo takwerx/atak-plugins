@@ -63,7 +63,7 @@ public final class EgressPolicy {
      * phone that allowed them in 0.14 had never seen those named (security review,
      * 2026-10-14). PSPS moved from Cal OES's own server to takwerx's relay in 0.17,
      * and the mesonet's part of the two rain layers in 0.18. Debris Flow took on the
-     * USGS's copy on ArcGIS Online after 0.30.
+     * USGS's copy on ArcGIS Online in 1.0.
      */
     private static String key(String layerId) {
         if (layerId.equals("raingauges") || layerId.equals("raintotals"))
